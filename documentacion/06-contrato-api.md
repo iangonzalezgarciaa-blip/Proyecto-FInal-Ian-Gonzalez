@@ -158,6 +158,8 @@ El cliente nunca define el total definitivo. El servidor vuelve a consultar el p
 
 ### 8. Atención personalizada
 
+El campo descripcion recibido al crear una solicitud se guarda como el primer registro de mensajes_atencion. El servidor crea la solicitud y su primer mensaje dentro de una misma transacción, para no dejar casos abiertos sin su descripción inicial.
+
 | Método y ruta | Acceso | Request | Response |
 |---|---|---|---|
 | GET /solicitudes-atencion | Creador o personal autorizado | Consulta opcional: estado, pagina y limite. | 200 ListaSolicitudes visibles para la cuenta. |
