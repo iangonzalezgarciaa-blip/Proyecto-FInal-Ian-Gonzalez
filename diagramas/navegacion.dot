@@ -1,0 +1,33 @@
+digraph THAIGAX_NAVEGACION {
+  graph [rankdir=LR, bgcolor="#E1E5DF", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="Arial", label="THAIGAX · Navegación pública y privada", labelloc=t, fontsize=20, fontcolor="#26332E"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=10, color="#718679", fillcolor="#F0F2ED", fontcolor="#26332E", margin="0.14,0.09"];
+  edge [color="#718679", arrowsize=0.7, fontname="Arial", fontsize=9, fontcolor="#52685B"];
+  subgraph cluster_publicas {
+    label="PANTALLAS PÚBLICAS"; color="#718679"; style="rounded";
+    INICIO [label="Inicio\nBuscador y categorías"];
+    CATALOGO [label="Galería de servicios"];
+    DETALLE [label="Detalle del servicio"];
+    PARTIDAS [label="Catálogo de partidas"];
+    COMUNIDAD [label="Comunidad\nlectura pública"];
+    REGISTRO [label="Registro"];
+    ACCESO [label="Inicio de sesión"];
+  }
+  subgraph cluster_privadas {
+    label="PANTALLAS PRIVADAS"; color="#718588"; style="rounded";
+    PERFIL [label="Mi perfil"];
+    PEDIDOS [label="Pedidos y pago\nsimulado"];
+    FAVORITOS [label="Favoritos"];
+    ATENCION [label="Solicitudes privadas"];
+    PROVEEDOR [label="Panel de proveedor\noperaciones de servicios"];
+    DIRECTOR [label="Panel de Director de Juego\npublicar y gestionar partidas"];
+    ADMIN [label="Administración\nmoderación y auditoría"];
+  }
+  INICIO -> CATALOGO; INICIO -> PARTIDAS; INICIO -> COMUNIDAD; INICIO -> REGISTRO;
+  CATALOGO -> DETALLE; DETALLE -> ACCESO [label="contratar"];
+  PARTIDAS -> ACCESO [label="reservar plaza"]; COMUNIDAD -> ACCESO [label="participar"];
+  REGISTRO -> ACCESO; ACCESO -> PERFIL [label="sesión válida"];
+  PERFIL -> PEDIDOS; PERFIL -> FAVORITOS; PERFIL -> ATENCION;
+  PERFIL -> PROVEEDOR [label="perfil aprobado"];
+  PERFIL -> DIRECTOR [label="Director aprobado"];
+  PERFIL -> ADMIN [label="permiso administrativo"];
+}

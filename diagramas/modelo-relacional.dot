@@ -1,0 +1,24 @@
+digraph THAIGAX_DATOS {
+  graph [rankdir=LR, bgcolor="#E1E5DF", pad="0.25", nodesep="0.28", ranksep="0.65", splines=ortho, fontname="Arial", label="THAIGAX · Modelo relacional de PostgreSQL", labelloc=t, fontsize=20, fontcolor="#26332E"];
+  node [shape=record, style="filled", fontname="Arial", fontsize=9, color="#718679", fillcolor="#F0F2ED", fontcolor="#26332E", margin="0.08,0.06"];
+  edge [color="#718588", arrowsize=0.65, fontname="Arial", fontsize=8, fontcolor="#52685B"];
+  usuarios [label="{USUARIOS|id PK\lnombre_visible\lcorreo_normalizado UK\lhash_contrasena\lestado\l}"];
+  roles [label="{ROLES|id PK\lcodigo UK\lnombre\l}"];
+  usuarios_roles [label="{USUARIOS_ROLES|id_usuario FK\lid_rol FK\l}"];
+  proveedores [label="{PROVEEDORES|id PK\lid_usuario FK\lalias UK\lestado\l}"];
+  categorias [label="{CATEGORIAS|id PK\lid_categoria_padre FK\lalias UK\lnombre\l}"];
+  servicios [label="{SERVICIOS|id PK\lid_proveedor FK\lid_categoria FK\ltitulo / estado\l}"];
+  paquetes [label="{PAQUETES_SERVICIO|id PK\lid_servicio FK\lprecio_usd_centavos\ldias_entrega\l}"];
+  pedidos [label="{PEDIDOS|id PK\lid_cliente FK\lid_proveedor FK\ltotal_usd_centavos\lestado\l}"];
+  elementos [label="{ELEMENTOS_PEDIDO|id PK\lid_pedido FK\lid_servicio FK\lcopia_condiciones\l}"];
+  pagos [label="{INTENTOS_PAGO|id PK\lid_pedido FK\lreferencia\lestatus\l}"];
+  resenas [label="{RESENAS|id PK\lid_pedido FK\lid_autor FK\lpuntuacion\l}"];
+  foros [label="{ESPACIOS / TEMAS / RESPUESTAS|id_espacio\lid_autor\lcontenido / estado\l}"];
+  atencion [label="{SOLICITUDES / MENSAJES|id_creador FK\lid_solicitud FK\lid_autor\lestado\l}"];
+  partidas [label="{PARTIDAS|id PK\lid_proveedor FK\lfecha_inicio / zona_horaria\lcupo / precio_usd_centavos\l}"];
+  reservas [label="{RESERVAS_PARTIDA|id PK\lid_partida FK\lid_usuario FK\lestatus\l}"];
+  auditoria [label="{REGISTROS_AUDITORIA|id PK\lid_actor FK\laccion / entidad\lfecha_creacion\l}"];
+  usuarios -> usuarios_roles; roles -> usuarios_roles; usuarios -> proveedores; proveedores -> servicios; categorias -> servicios; servicios -> paquetes;
+  usuarios -> pedidos [label="cliente"]; proveedores -> pedidos [label="proveedor"]; pedidos -> elementos; pedidos -> pagos; pedidos -> resenas;
+  usuarios -> foros [label="autor"]; usuarios -> atencion [label="creador"]; proveedores -> partidas; partidas -> reservas; usuarios -> reservas [label="participante"]; usuarios -> auditoria;
+}

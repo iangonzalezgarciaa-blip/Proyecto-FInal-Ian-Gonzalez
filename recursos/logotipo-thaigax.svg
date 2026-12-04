@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 76" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">THAIGAX</title>
+<desc id="descripcion">Símbolo geométrico de dos trazos enlazados junto al nombre THAIGAX.</desc>
+<g fill="none" stroke="#718679" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 38c0-13 9-22 22-22h12c13 0 22 9 22 22S59 60 46 60H34c-13 0-22-9-22-22Z"/>
+<path d="M43 38c0-13 9-22 22-22h12c13 0 22 9 22 22S90 60 77 60H65c-13 0-22-9-22-22Z" stroke="#718588"/>
+</g>
+<text x="116" y="49" font-family="Manrope,Trebuchet MS,sans-serif" font-size="34" font-weight="800" letter-spacing="1.5" fill="#26332E">THAIGAX</text>
+</svg>

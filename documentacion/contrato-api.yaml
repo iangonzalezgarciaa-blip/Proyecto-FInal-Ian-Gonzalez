@@ -1,0 +1,515 @@
+openapi: 3.1.0
+info:
+  title: API de THAIGAX
+  version: 1.0.0
+  description: Contrato preliminar de la API REST del proyecto THAIGAX. Los pagos académicos son simulados.
+servers:
+  - url: /api/v1
+paths:
+  /salud:
+    get:
+      summary: Comprobar el estado general del servidor
+      responses:
+        '200':
+          description: Servidor disponible
+  /usuarios/registro:
+    post:
+      summary: Registrar una cuenta nueva
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistroUsuario'
+      responses:
+        '201':
+          description: Cuenta creada
+        '400':
+          description: Datos inválidos
+        '409':
+          description: El correo ya está registrado
+  /usuarios/inicio-sesion:
+    post:
+      summary: Iniciar sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccesoUsuario'
+      responses:
+        '200':
+          description: Sesión iniciada; se entrega token de acceso y cookie de renovación protegida
+        '401':
+          description: Credenciales inválidas
+        '429':
+          description: Límite de intentos superado
+  /usuarios/renovar-sesion:
+    post:
+      summary: Renovar una sesión mediante cookie protegida y rotativa
+      responses:
+        '200':
+          description: Sesión renovada
+        '401':
+          description: Sesión inválida, vencida o revocada
+  /usuarios/cerrar-sesion:
+    post:
+      security:
+        - bearerAuth: []
+      summary: Revocar la sesión actual
+      responses:
+        '204':
+          description: Sesión cerrada
+  /usuarios/mi-perfil:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Consultar el perfil propio
+      responses:
+        '200':
+          description: Perfil del usuario
+        '401':
+          description: Falta autenticación
+    patch:
+      security:
+        - bearerAuth: []
+      summary: Modificar el perfil propio
+      responses:
+        '200':
+          description: Perfil actualizado
+        '400':
+          description: Datos inválidos
+  /categorias:
+    get:
+      summary: Listar categorías activas
+      responses:
+        '200':
+          description: Categorías disponibles
+    post:
+      security:
+        - bearerAuth: []
+      summary: Crear categoría
+      responses:
+        '201':
+          description: Categoría creada
+        '403':
+          description: Se requiere permiso administrativo
+  /servicios:
+    get:
+      summary: Buscar y paginar servicios publicados
+      parameters:
+        - in: query
+          name: texto
+          schema:
+            type: string
+            maxLength: 120
+        - in: query
+          name: categoria
+          schema:
+            type: string
+        - in: query
+          name: pagina
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: limite
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Servicios encontrados
+    post:
+      security:
+        - bearerAuth: []
+      summary: Crear una publicación como proveedor aprobado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoServicio'
+      responses:
+        '201':
+          description: Publicación creada
+        '401':
+          description: Falta autenticación
+        '403':
+          description: El perfil no está autorizado como proveedor
+  /servicios/{idServicio}:
+    parameters:
+      - in: path
+        name: idServicio
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Consultar el detalle público de un servicio
+      responses:
+        '200':
+          description: Detalle del servicio
+        '404':
+          description: Servicio no encontrado
+    patch:
+      security:
+        - bearerAuth: []
+      summary: Modificar una publicación propia
+      responses:
+        '200':
+          description: Publicación actualizada
+        '403':
+          description: No es propietario ni administrador
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Archivar una publicación
+      responses:
+        '204':
+          description: Publicación archivada conservando historial
+  /servicios/{idServicio}/paquetes:
+    post:
+      security:
+        - bearerAuth: []
+      summary: Crear un paquete para un servicio propio
+      parameters:
+        - in: path
+          name: idServicio
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Paquete creado
+        '403':
+          description: No autorizado
+  /paquetes/{idPaquete}:
+    parameters:
+      - in: path
+        name: idPaquete
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      security:
+        - bearerAuth: []
+      summary: Modificar paquete propio
+      responses:
+        '200':
+          description: Paquete actualizado
+        '403':
+          description: No autorizado
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Desactivar paquete propio
+      responses:
+        '204':
+          description: Paquete desactivado
+  /pedidos:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Listar pedidos relacionados con la cuenta
+      responses:
+        '200':
+          description: Pedidos autorizados
+    post:
+      security:
+        - bearerAuth: []
+      summary: Crear pedido con copia del precio y condiciones aceptadas
+      responses:
+        '201':
+          description: Pedido creado
+        '409':
+          description: Paquete no disponible
+  /pedidos/{idPedido}/intentos-de-pago:
+    post:
+      security:
+        - bearerAuth: []
+      summary: Crear un intento de pago simulado
+      description: No acepta ni almacena números de tarjeta, códigos de seguridad ni claves bancarias.
+      parameters:
+        - in: path
+          name: idPedido
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Resultado de simulación
+        '403':
+          description: La cuenta no es la compradora del pedido
+  /favoritos:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Consultar favoritos propios
+      responses:
+        '200':
+          description: Favoritos
+    post:
+      security:
+        - bearerAuth: []
+      summary: Guardar un servicio como favorito
+      responses:
+        '201':
+          description: Favorito guardado
+  /favoritos/{idServicio}:
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Quitar un servicio de favoritos
+      parameters:
+        - in: path
+          name: idServicio
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Favorito quitado
+  /foros:
+    get:
+      summary: Listar espacios de conversación públicos
+      responses:
+        '200':
+          description: Espacios disponibles
+  /foros/{idForo}/temas:
+    parameters:
+      - in: path
+        name: idForo
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Consultar temas de un espacio
+      responses:
+        '200':
+          description: Temas del espacio
+    post:
+      security:
+        - bearerAuth: []
+      summary: Crear tema
+      responses:
+        '201':
+          description: Tema creado
+        '401':
+          description: Se requiere iniciar sesión
+  /temas/{idTema}/respuestas:
+    parameters:
+      - in: path
+        name: idTema
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Leer respuestas de un tema
+      responses:
+        '200':
+          description: Respuestas
+    post:
+      security:
+        - bearerAuth: []
+      summary: Responder un tema
+      responses:
+        '201':
+          description: Respuesta creada
+  /partidas:
+    get:
+      summary: Buscar partidas publicadas
+      responses:
+        '200':
+          description: Partidas disponibles
+    post:
+      security:
+        - bearerAuth: []
+      summary: Publicar partida como Director de Juego aprobado
+      responses:
+        '201':
+          description: Partida publicada
+        '403':
+          description: El perfil no está autorizado
+  /partidas/{idPartida}:
+    parameters:
+      - in: path
+        name: idPartida
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Consultar detalle de una partida
+      responses:
+        '200':
+          description: Detalle de la partida
+        '404':
+          description: Partida no encontrada
+    patch:
+      security:
+        - bearerAuth: []
+      summary: Modificar partida propia
+      responses:
+        '200':
+          description: Partida actualizada
+        '403':
+          description: No autorizado
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Cancelar una partida propia
+      responses:
+        '204':
+          description: Partida cancelada
+  /partidas/{idPartida}/reservas:
+    post:
+      security:
+        - bearerAuth: []
+      summary: Reservar plaza con comprobación transaccional de cupo
+      parameters:
+        - in: path
+          name: idPartida
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Plaza reservada
+        '409':
+          description: No hay cupos o ya existe una reserva
+  /solicitudes-atencion:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Listar solicitudes propias o asignadas
+      responses:
+        '200':
+          description: Solicitudes autorizadas
+    post:
+      security:
+        - bearerAuth: []
+      summary: Crear solicitud privada de atención
+      responses:
+        '201':
+          description: Solicitud creada
+  /solicitudes-atencion/{idSolicitud}/mensajes:
+    post:
+      security:
+        - bearerAuth: []
+      summary: Enviar mensaje privado
+      parameters:
+        - in: path
+          name: idSolicitud
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Mensaje enviado
+        '403':
+          description: Solicitud ajena
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RegistroUsuario:
+      type: object
+      additionalProperties: false
+      required:
+        - nombreVisible
+        - correo
+        - contrasena
+      properties:
+        nombreVisible:
+          type: string
+          minLength: 2
+          maxLength: 80
+        correo:
+          type: string
+          format: email
+          maxLength: 254
+        contrasena:
+          type: string
+          minLength: 12
+          maxLength: 128
+          writeOnly: true
+    AccesoUsuario:
+      type: object
+      additionalProperties: false
+      required:
+        - correo
+        - contrasena
+      properties:
+        correo:
+          type: string
+          format: email
+        contrasena:
+          type: string
+          writeOnly: true
+    NuevoServicio:
+      type: object
+      additionalProperties: false
+      required:
+        - idCategoria
+        - titulo
+        - resumen
+        - descripcion
+        - paquetes
+      properties:
+        idCategoria:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+          minLength: 5
+          maxLength: 120
+        resumen:
+          type: string
+          maxLength: 240
+        descripcion:
+          type: string
+          minLength: 20
+          maxLength: 12000
+        modalidad:
+          type: string
+          enum: [remota, hibrida, programada]
+        paquetes:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            type: object
+            required:
+              - nombre
+              - precioUsdCentavos
+              - diasEntrega
+            properties:
+              nombre:
+                type: string
+                maxLength: 40
+              precioUsdCentavos:
+                type: integer
+                minimum: 0
+              diasEntrega:
+                type: integer
+                minimum: 1
+                maximum: 365
+              revisionesIncluidas:
+                type: integer
+                minimum: 0
+                maximum: 20
