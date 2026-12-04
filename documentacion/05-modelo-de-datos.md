@@ -23,7 +23,7 @@ En las siguientes tablas indico los atributos, sus tipos orientativos de Postgre
 
 | Tabla | Atributos y restricciones |
 |---|---|
-| **usuarios** | **id UUID PK**; nombre_visible VARCHAR(80) NOT NULL; correo_normalizado VARCHAR(254) NOT NULL UK; hash_contrasena TEXT NOT NULL; estado VARCHAR(20) NOT NULL DEFAULT 'activo'; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); fecha_actualizacion TIMESTAMPTZ NOT NULL DEFAULT now(). |
+| **usuarios** | **id UUID PK**; nombre_visible VARCHAR(80) NOT NULL; correo_normalizado VARCHAR(254) NOT NULL UK; hash_contrasena TEXT NOT NULL; pais_codigo CHAR(2); zona_horaria VARCHAR(60); preferencias JSONB NOT NULL DEFAULT '{}'; estado VARCHAR(20) NOT NULL DEFAULT 'activo'; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); fecha_actualizacion TIMESTAMPTZ NOT NULL DEFAULT now(). |
 | **roles** | **id UUID PK**; codigo VARCHAR(40) NOT NULL UK; nombre VARCHAR(80) NOT NULL; descripcion TEXT. |
 | **usuarios_roles** | **id_usuario UUID FK → usuarios.id NOT NULL**; **id_rol UUID FK → roles.id NOT NULL**; asignado_en TIMESTAMPTZ NOT NULL DEFAULT now(); PK compuesta (id_usuario, id_rol). |
 | **sesiones_renovacion** | **id UUID PK**; id_usuario UUID FK → usuarios.id NOT NULL; hash_token TEXT NOT NULL UK; familia_token UUID NOT NULL; creado_en TIMESTAMPTZ NOT NULL DEFAULT now(); vence_en TIMESTAMPTZ NOT NULL; revocada_en TIMESTAMPTZ; rotada_en TIMESTAMPTZ. |
@@ -43,11 +43,11 @@ En las siguientes tablas indico los atributos, sus tipos orientativos de Postgre
 
 | Tabla | Atributos y restricciones |
 |---|---|
-| **pedidos** | **id UUID PK**; id_cliente UUID FK → usuarios.id NOT NULL; id_proveedor UUID FK → proveedores.id NOT NULL; estado VARCHAR(24) NOT NULL; total_centavos BIGINT NOT NULL CHECK (total_centavos >= 0); moneda CHAR(3) NOT NULL DEFAULT 'USD'; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); fecha_actualizacion TIMESTAMPTZ NOT NULL DEFAULT now(). |
+| **pedidos** | **id UUID PK**; id_cliente UUID FK → usuarios.id NOT NULL; id_proveedor UUID FK → proveedores.id NOT NULL; requisitos_cliente TEXT NOT NULL; version_condiciones_aceptadas VARCHAR(40) NOT NULL; estado VARCHAR(24) NOT NULL; total_centavos BIGINT NOT NULL CHECK (total_centavos >= 0); moneda CHAR(3) NOT NULL DEFAULT 'USD'; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); fecha_actualizacion TIMESTAMPTZ NOT NULL DEFAULT now(). |
 | **elementos_pedido** | **id UUID PK**; id_pedido UUID FK → pedidos.id NOT NULL; id_paquete UUID FK → paquetes_servicio.id (referencia histórica, puede quedar nula si se retira el paquete); titulo_snapshot VARCHAR(120) NOT NULL; descripcion_snapshot TEXT NOT NULL; condiciones_snapshot JSONB NOT NULL; cantidad INTEGER NOT NULL DEFAULT 1 CHECK (cantidad > 0); precio_unitario_centavos BIGINT NOT NULL CHECK (precio_unitario_centavos >= 0); total_centavos BIGINT NOT NULL CHECK (total_centavos >= 0); moneda CHAR(3) NOT NULL DEFAULT 'USD'; dias_entrega INTEGER NOT NULL; revisiones_incluidas SMALLINT NOT NULL. |
 | **etapas_pedido** | **id UUID PK**; id_pedido UUID FK → pedidos.id NOT NULL; numero SMALLINT NOT NULL; nombre VARCHAR(100) NOT NULL; descripcion TEXT; estado VARCHAR(24) NOT NULL; importe_centavos BIGINT CHECK (importe_centavos >= 0); fecha_inicio TIMESTAMPTZ; fecha_limite TIMESTAMPTZ; fecha_entrega TIMESTAMPTZ; fecha_aprobacion TIMESTAMPTZ; UK (id_pedido, numero). |
 | **intentos_pago** | **id UUID PK**; id_pedido UUID FK → pedidos.id NOT NULL; proveedor_pago VARCHAR(40) NOT NULL; referencia_externa VARCHAR(160); importe_centavos BIGINT NOT NULL CHECK (importe_centavos >= 0); moneda CHAR(3) NOT NULL DEFAULT 'USD'; estado VARCHAR(24) NOT NULL; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(). |
-| **resenas** | **id UUID PK**; id_pedido UUID FK → pedidos.id NOT NULL; id_autor UUID FK → usuarios.id NOT NULL; puntuacion SMALLINT NOT NULL CHECK (puntuacion BETWEEN 1 AND 5); comentario TEXT; estado VARCHAR(20) NOT NULL DEFAULT 'publicada'; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); UK (id_pedido, id_autor) para evitar reseñas duplicadas del mismo pedido por la misma cuenta. |
+| **resenas** | **id UUID PK**; id_pedido UUID FK → pedidos.id NOT NULL; id_autor UUID FK → usuarios.id NOT NULL; puntuacion SMALLINT NOT NULL CHECK (puntuacion BETWEEN 1 AND 5); comentario TEXT; estado VARCHAR(20) NOT NULL DEFAULT 'publicada'; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); UK (id_pedido) para permitir una sola reseña por pedido elegible. |
 | **favoritos** | **id_usuario UUID FK → usuarios.id NOT NULL**; **id_servicio UUID FK → servicios.id NOT NULL**; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); PK compuesta (id_usuario, id_servicio). |
 
 ### 4. Comunidad, atención y partidas
@@ -84,7 +84,7 @@ Defino las relaciones principales de la siguiente manera:
 | Pedido — Elementos | 1:N | Un pedido contiene uno o más elementos contratados. |
 | Pedido — Etapas | 1:N | Un pedido puede dividirse en etapas ordenadas. |
 | Pedido — Intentos de pago | 1:N | Se conserva el historial de intentos de pago o simulación. |
-| Pedido — Reseñas | 1:0..N | Una reseña corresponde a un pedido; la restricción única evita duplicados por autor. |
+| Pedido — Reseñas | 1:0..1 | Un pedido puede tener cero o una reseña; la clave única sobre id_pedido evita reseñas duplicadas. |
 | Usuario — Servicios favoritos | N:M | favoritos resuelve la relación entre usuarios y servicios. |
 | Categoría — Espacios de comunidad | 1:N | Un espacio puede asociarse a una categoría; la asociación puede ser nula. |
 | Espacio — Temas | 1:N | Cada tema pertenece a un espacio. |
