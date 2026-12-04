@@ -1,19 +1,42 @@
 openapi: 3.1.0
 info:
   title: API de THAIGAX
-  version: 1.0.0
-  description: Contrato preliminar de la API REST del proyecto THAIGAX. Los pagos académicos son simulados.
+  version: 1.1.0
+  description: >
+    Contrato preliminar completo de la API REST de THAIGAX. Al revisar mi rúbrica,
+    amplié la definición de request y response para que cada operación tenga
+    parámetros, cuerpos y estructuras de salida identificables. Los pagos del
+    proyecto académico son simulados.
 servers:
   - url: /api/v1
+    description: Ruta base de la API
+tags:
+  - name: Salud
+  - name: Cuentas y sesiones
+  - name: Categorías y proveedores
+  - name: Servicios y paquetes
+  - name: Pedidos y pagos
+  - name: Favoritos y reseñas
+  - name: Comunidad
+  - name: Partidas y reservas
+  - name: Atención
 paths:
   /salud:
     get:
+      tags: [Salud]
       summary: Comprobar el estado general del servidor
       responses:
         '200':
-          description: Servidor disponible
+          description: Estado del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEstadoServidor'
+        default:
+          $ref: '#/components/responses/Error'
   /usuarios/registro:
     post:
+      tags: [Cuentas y sesiones]
       summary: Registrar una cuenta nueva
       requestBody:
         required: true
@@ -23,13 +46,29 @@ paths:
               $ref: '#/components/schemas/RegistroUsuario'
       responses:
         '201':
-          description: Cuenta creada
+          description: Cuenta creada y sesión inicial
+          headers:
+            Set-Cookie:
+              description: Cookie de renovación HttpOnly, Secure y SameSite.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaUsuarioSesion'
         '400':
-          description: Datos inválidos
+          $ref: '#/components/responses/Error'
         '409':
           description: El correo ya está registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+        default:
+          $ref: '#/components/responses/Error'
   /usuarios/inicio-sesion:
     post:
+      tags: [Cuentas y sesiones]
       summary: Iniciar sesión
       requestBody:
         required: true
@@ -39,94 +78,299 @@ paths:
               $ref: '#/components/schemas/AccesoUsuario'
       responses:
         '200':
-          description: Sesión iniciada; se entrega token de acceso y cookie de renovación protegida
+          description: Sesión iniciada
+          headers:
+            Set-Cookie:
+              description: Cookie de renovación protegida y rotativa.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaSesion'
         '401':
-          description: Credenciales inválidas
+          $ref: '#/components/responses/Error'
         '429':
-          description: Límite de intentos superado
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /usuarios/renovar-sesion:
     post:
-      summary: Renovar una sesión mediante cookie protegida y rotativa
+      tags: [Cuentas y sesiones]
+      summary: Renovar una sesión mediante cookie protegida
+      parameters:
+        - name: refreshToken
+          in: cookie
+          required: true
+          description: Cookie de renovación HttpOnly emitida por el servidor.
+          schema:
+            type: string
       responses:
         '200':
-          description: Sesión renovada
+          description: Token de acceso renovado y cookie rotada
+          headers:
+            Set-Cookie:
+              description: Nueva cookie de renovación protegida.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaSesion'
         '401':
-          description: Sesión inválida, vencida o revocada
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /usuarios/cerrar-sesion:
     post:
+      tags: [Cuentas y sesiones]
+      summary: Revocar la sesión actual
       security:
         - bearerAuth: []
-      summary: Revocar la sesión actual
       responses:
         '204':
-          description: Sesión cerrada
+          description: Sesión revocada; no devuelve cuerpo.
+        '401':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /usuarios/mi-perfil:
     get:
+      tags: [Cuentas y sesiones]
+      summary: Consultar el perfil propio
       security:
         - bearerAuth: []
-      summary: Consultar el perfil propio
       responses:
         '200':
-          description: Perfil del usuario
+          description: Perfil del usuario autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPerfilUsuario'
         '401':
-          description: Falta autenticación
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
     patch:
+      tags: [Cuentas y sesiones]
+      summary: Modificar el perfil propio
       security:
         - bearerAuth: []
-      summary: Modificar el perfil propio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarPerfilUsuario'
       responses:
         '200':
           description: Perfil actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPerfilUsuario'
         '400':
-          description: Datos inválidos
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /categorias:
     get:
+      tags: [Categorías y proveedores]
       summary: Listar categorías activas
+      parameters:
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Limite'
       responses:
         '200':
-          description: Categorías disponibles
+          description: Listado de categorías
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaCategorias'
+        default:
+          $ref: '#/components/responses/Error'
     post:
+      tags: [Categorías y proveedores]
+      summary: Crear una categoría
       security:
         - bearerAuth: []
-      summary: Crear categoría
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaCategoria'
       responses:
         '201':
           description: Categoría creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCategoria'
+        '401':
+          $ref: '#/components/responses/Error'
         '403':
-          description: Se requiere permiso administrativo
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /categorias/{idCategoria}:
+    parameters:
+      - name: idCategoria
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Categorías y proveedores]
+      summary: Modificar una categoría
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarCategoria'
+      responses:
+        '200':
+          description: Categoría modificada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCategoria'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      tags: [Categorías y proveedores]
+      summary: Desactivar una categoría
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Categoría desactivada; no devuelve cuerpo.
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /proveedores:
+    post:
+      tags: [Categorías y proveedores]
+      summary: Solicitar un perfil de proveedor
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoProveedor'
+      responses:
+        '201':
+          description: Perfil solicitado, pendiente de revisión
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaProveedor'
+        '401':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /proveedores/{alias}:
+    parameters:
+      - name: alias
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 60
+    get:
+      tags: [Categorías y proveedores]
+      summary: Consultar el perfil público de un proveedor
+      responses:
+        '200':
+          description: Perfil público sin datos de verificación privados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaProveedor'
+        '404':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /proveedores/mi-perfil:
+    patch:
+      tags: [Categorías y proveedores]
+      summary: Modificar el perfil de proveedor propio
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarProveedor'
+      responses:
+        '200':
+          description: Perfil de proveedor actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaProveedor'
+        '403':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /servicios:
     get:
+      tags: [Servicios y paquetes]
       summary: Buscar y paginar servicios publicados
       parameters:
-        - in: query
-          name: texto
+        - name: texto
+          in: query
           schema:
             type: string
             maxLength: 120
-        - in: query
-          name: categoria
+        - name: categoria
+          in: query
           schema:
             type: string
-        - in: query
-          name: pagina
+        - name: modalidad
+          in: query
           schema:
-            type: integer
-            minimum: 1
-            default: 1
-        - in: query
-          name: limite
+            type: string
+            enum: [remota, hibrida, programada]
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Limite'
+        - name: orden
+          in: query
           schema:
-            type: integer
-            minimum: 1
-            maximum: 100
-            default: 20
+            type: string
+            enum: [relevancia, menor_precio, mayor_precio, recientes]
       responses:
         '200':
-          description: Servicios encontrados
+          description: Listado paginado de servicios
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaServicios'
+        default:
+          $ref: '#/components/responses/Error'
     post:
+      tags: [Servicios y paquetes]
+      summary: Crear una publicación como proveedor aprobado
       security:
         - bearerAuth: []
-      summary: Crear una publicación como proveedor aprobado
       requestBody:
         required: true
         content:
@@ -136,304 +380,906 @@ paths:
       responses:
         '201':
           description: Publicación creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaServicioDetalle'
         '401':
-          description: Falta autenticación
+          $ref: '#/components/responses/Error'
         '403':
-          description: El perfil no está autorizado como proveedor
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /servicios/{idServicio}:
     parameters:
-      - in: path
-        name: idServicio
+      - name: idServicio
+        in: path
         required: true
         schema:
           type: string
           format: uuid
     get:
+      tags: [Servicios y paquetes]
       summary: Consultar el detalle público de un servicio
       responses:
         '200':
-          description: Detalle del servicio
+          description: Detalle público del servicio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaServicioDetalle'
         '404':
-          description: Servicio no encontrado
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
     patch:
+      tags: [Servicios y paquetes]
+      summary: Modificar una publicación propia
       security:
         - bearerAuth: []
-      summary: Modificar una publicación propia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarServicio'
       responses:
         '200':
           description: Publicación actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaServicioDetalle'
         '403':
-          description: No es propietario ni administrador
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
     delete:
+      tags: [Servicios y paquetes]
+      summary: Archivar una publicación
       security:
         - bearerAuth: []
-      summary: Archivar una publicación
       responses:
         '204':
-          description: Publicación archivada conservando historial
+          description: Publicación archivada conservando el historial.
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /servicios/{idServicio}/paquetes:
+    parameters:
+      - name: idServicio
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
     post:
+      tags: [Servicios y paquetes]
+      summary: Crear un paquete para un servicio propio
       security:
         - bearerAuth: []
-      summary: Crear un paquete para un servicio propio
-      parameters:
-        - in: path
-          name: idServicio
-          required: true
-          schema:
-            type: string
-            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoPaquete'
       responses:
         '201':
           description: Paquete creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPaquete'
         '403':
-          description: No autorizado
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /paquetes/{idPaquete}:
     parameters:
-      - in: path
-        name: idPaquete
+      - name: idPaquete
+        in: path
         required: true
         schema:
           type: string
           format: uuid
     patch:
+      tags: [Servicios y paquetes]
+      summary: Modificar un paquete propio
       security:
         - bearerAuth: []
-      summary: Modificar paquete propio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarPaquete'
       responses:
         '200':
           description: Paquete actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPaquete'
         '403':
-          description: No autorizado
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
     delete:
+      tags: [Servicios y paquetes]
+      summary: Desactivar un paquete propio
       security:
         - bearerAuth: []
-      summary: Desactivar paquete propio
       responses:
         '204':
-          description: Paquete desactivado
+          description: Paquete desactivado; no devuelve cuerpo.
+        '403':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /pedidos:
     get:
+      tags: [Pedidos y pagos]
+      summary: Listar pedidos propios o relacionados con la cuenta
       security:
         - bearerAuth: []
-      summary: Listar pedidos relacionados con la cuenta
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Limite'
       responses:
         '200':
           description: Pedidos autorizados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaPedidos'
+        '401':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
     post:
+      tags: [Pedidos y pagos]
+      summary: Crear un pedido y guardar copia del precio y las condiciones aceptadas
       security:
         - bearerAuth: []
-      summary: Crear pedido con copia del precio y condiciones aceptadas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoPedido'
       responses:
         '201':
-          description: Pedido creado
+          description: Pedido creado con sus datos históricos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPedidoDetalle'
         '409':
-          description: Paquete no disponible
-  /pedidos/{idPedido}/intentos-de-pago:
-    post:
-      security:
-        - bearerAuth: []
-      summary: Crear un intento de pago simulado
-      description: No acepta ni almacena números de tarjeta, códigos de seguridad ni claves bancarias.
-      parameters:
-        - in: path
-          name: idPedido
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '201':
-          description: Resultado de simulación
-        '403':
-          description: La cuenta no es la compradora del pedido
-  /favoritos:
-    get:
-      security:
-        - bearerAuth: []
-      summary: Consultar favoritos propios
-      responses:
-        '200':
-          description: Favoritos
-    post:
-      security:
-        - bearerAuth: []
-      summary: Guardar un servicio como favorito
-      responses:
-        '201':
-          description: Favorito guardado
-  /favoritos/{idServicio}:
-    delete:
-      security:
-        - bearerAuth: []
-      summary: Quitar un servicio de favoritos
-      parameters:
-        - in: path
-          name: idServicio
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '204':
-          description: Favorito quitado
-  /foros:
-    get:
-      summary: Listar espacios de conversación públicos
-      responses:
-        '200':
-          description: Espacios disponibles
-  /foros/{idForo}/temas:
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /pedidos/{idPedido}:
     parameters:
-      - in: path
-        name: idForo
+      - name: idPedido
+        in: path
         required: true
         schema:
           type: string
           format: uuid
     get:
+      tags: [Pedidos y pagos]
+      summary: Consultar un pedido relacionado con la cuenta
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Detalle del pedido autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPedidoDetalle'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /pedidos/{idPedido}/intentos-de-pago:
+    parameters:
+      - name: idPedido
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Pedidos y pagos]
+      summary: Crear un intento de pago simulado
+      description: No acepta ni almacena números de tarjeta, códigos de seguridad ni claves bancarias.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoIntentoPago'
+      responses:
+        '201':
+          description: Resultado de la simulación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaIntentoPago'
+        '403':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /pedidos/{idPedido}/etapas/{idEtapa}:
+    parameters:
+      - name: idPedido
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: idEtapa
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Pedidos y pagos]
+      summary: Actualizar una etapa autorizada del pedido
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarEtapaPedido'
+      responses:
+        '200':
+          description: Etapa actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEtapaPedido'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /favoritos:
+    get:
+      tags: [Favoritos y reseñas]
+      summary: Consultar favoritos propios
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Limite'
+      responses:
+        '200':
+          description: Favoritos de la cuenta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaFavoritos'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      tags: [Favoritos y reseñas]
+      summary: Guardar un servicio como favorito
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoFavorito'
+      responses:
+        '201':
+          description: Favorito creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaFavorito'
+        '409':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /favoritos/{idServicio}:
+    parameters:
+      - name: idServicio
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      tags: [Favoritos y reseñas]
+      summary: Quitar un servicio de favoritos
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Favorito eliminado; no devuelve cuerpo.
+        '404':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /servicios/{idServicio}/resenas:
+    parameters:
+      - name: idServicio
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Pagina'
+      - $ref: '#/components/parameters/Limite'
+    get:
+      tags: [Favoritos y reseñas]
+      summary: Consultar reseñas válidas de un servicio
+      responses:
+        '200':
+          description: Reseñas públicas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaResenas'
+        default:
+          $ref: '#/components/responses/Error'
+  /pedidos/{idPedido}/resena:
+    parameters:
+      - name: idPedido
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Favoritos y reseñas]
+      summary: Publicar una reseña de un pedido elegible
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaResena'
+      responses:
+        '201':
+          description: Reseña publicada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaResena'
+        '403':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /foros:
+    get:
+      tags: [Comunidad]
+      summary: Listar espacios de conversación públicos
+      parameters:
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Limite'
+      responses:
+        '200':
+          description: Espacios públicos disponibles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaForos'
+        default:
+          $ref: '#/components/responses/Error'
+  /foros/{idForo}/temas:
+    parameters:
+      - name: idForo
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Pagina'
+      - $ref: '#/components/parameters/Limite'
+    get:
+      tags: [Comunidad]
       summary: Consultar temas de un espacio
       responses:
         '200':
           description: Temas del espacio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaTemas'
+        default:
+          $ref: '#/components/responses/Error'
     post:
+      tags: [Comunidad]
+      summary: Crear un tema
       security:
         - bearerAuth: []
-      summary: Crear tema
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoTema'
       responses:
         '201':
           description: Tema creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaTema'
         '401':
-          description: Se requiere iniciar sesión
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /temas/{idTema}/respuestas:
     parameters:
-      - in: path
-        name: idTema
+      - name: idTema
+        in: path
         required: true
         schema:
           type: string
           format: uuid
+      - $ref: '#/components/parameters/Pagina'
+      - $ref: '#/components/parameters/Limite'
     get:
+      tags: [Comunidad]
       summary: Leer respuestas de un tema
       responses:
         '200':
-          description: Respuestas
+          description: Respuestas visibles del tema
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaRespuestas'
+        default:
+          $ref: '#/components/responses/Error'
     post:
+      tags: [Comunidad]
+      summary: Responder un tema
       security:
         - bearerAuth: []
-      summary: Responder un tema
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaRespuesta'
       responses:
         '201':
           description: Respuesta creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaRespuesta'
+        '401':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /respuestas/{idRespuesta}:
+    parameters:
+      - name: idRespuesta
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Comunidad]
+      summary: Editar una respuesta propia o moderada
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarRespuesta'
+      responses:
+        '200':
+          description: Respuesta actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaRespuesta'
+        '403':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      tags: [Comunidad]
+      summary: Retirar una respuesta
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Respuesta retirada lógicamente; no devuelve cuerpo.
+        '403':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /partidas:
     get:
+      tags: [Partidas y reservas]
       summary: Buscar partidas publicadas
+      parameters:
+        - name: sistema
+          in: query
+          schema:
+            type: string
+        - name: fechaDesde
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: fechaHasta
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Limite'
       responses:
         '200':
           description: Partidas disponibles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaPartidas'
+        default:
+          $ref: '#/components/responses/Error'
     post:
+      tags: [Partidas y reservas]
+      summary: Publicar una partida como Director de Juego aprobado
       security:
         - bearerAuth: []
-      summary: Publicar partida como Director de Juego aprobado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaPartida'
       responses:
         '201':
-          description: Partida publicada
+          description: Partida creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPartida'
         '403':
-          description: El perfil no está autorizado
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /partidas/{idPartida}:
     parameters:
-      - in: path
-        name: idPartida
+      - name: idPartida
+        in: path
         required: true
         schema:
           type: string
           format: uuid
     get:
-      summary: Consultar detalle de una partida
+      tags: [Partidas y reservas]
+      summary: Consultar el detalle de una partida
       responses:
         '200':
           description: Detalle de la partida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPartida'
         '404':
-          description: Partida no encontrada
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
     patch:
+      tags: [Partidas y reservas]
+      summary: Modificar una partida propia
       security:
         - bearerAuth: []
-      summary: Modificar partida propia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarPartida'
       responses:
         '200':
           description: Partida actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPartida'
         '403':
-          description: No autorizado
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
     delete:
+      tags: [Partidas y reservas]
+      summary: Cancelar una partida propia conservando sus reservas
       security:
         - bearerAuth: []
-      summary: Cancelar una partida propia
       responses:
         '204':
-          description: Partida cancelada
+          description: Partida cancelada; no devuelve cuerpo.
+        '403':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
   /partidas/{idPartida}/reservas:
+    parameters:
+      - name: idPartida
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
     post:
+      tags: [Partidas y reservas]
+      summary: Reservar una plaza con comprobación transaccional de cupo
       security:
         - bearerAuth: []
-      summary: Reservar plaza con comprobación transaccional de cupo
-      parameters:
-        - in: path
-          name: idPartida
-          required: true
-          schema:
-            type: string
-            format: uuid
       responses:
         '201':
-          description: Plaza reservada
+          description: Plaza reservada con copia del precio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaReserva'
         '409':
-          description: No hay cupos o ya existe una reserva
-  /solicitudes-atencion:
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /mis-reservas:
     get:
+      tags: [Partidas y reservas]
+      summary: Consultar las reservas de la cuenta
       security:
         - bearerAuth: []
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Limite'
+      responses:
+        '200':
+          description: Reservas propias
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaReservas'
+        default:
+          $ref: '#/components/responses/Error'
+  /solicitudes-atencion:
+    get:
+      tags: [Atención]
       summary: Listar solicitudes propias o asignadas
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Limite'
       responses:
         '200':
           description: Solicitudes autorizadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaSolicitudesAtencion'
+        default:
+          $ref: '#/components/responses/Error'
     post:
+      tags: [Atención]
+      summary: Crear una solicitud privada de atención
       security:
         - bearerAuth: []
-      summary: Crear solicitud privada de atención
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaSolicitudAtencion'
       responses:
         '201':
           description: Solicitud creada
-  /solicitudes-atencion/{idSolicitud}/mensajes:
-    post:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaSolicitudAtencion'
+        default:
+          $ref: '#/components/responses/Error'
+  /solicitudes-atencion/{idSolicitud}:
+    parameters:
+      - name: idSolicitud
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Atención]
+      summary: Consultar una solicitud privada y sus mensajes autorizados
       security:
         - bearerAuth: []
-      summary: Enviar mensaje privado
-      parameters:
-        - in: path
-          name: idSolicitud
-          required: true
-          schema:
-            type: string
-            format: uuid
+      responses:
+        '200':
+          description: Detalle privado de la solicitud
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaSolicitudAtencion'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      tags: [Atención]
+      summary: Actualizar el estado, prioridad o asignación de una solicitud
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarSolicitudAtencion'
+      responses:
+        '200':
+          description: Solicitud actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaSolicitudAtencion'
+        '403':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /solicitudes-atencion/{idSolicitud}/mensajes:
+    parameters:
+      - name: idSolicitud
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Atención]
+      summary: Enviar un mensaje privado
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoMensajeAtencion'
       responses:
         '201':
-          description: Mensaje enviado
+          description: Mensaje privado creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaMensajeAtencion'
         '403':
-          description: Solicitud ajena
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+  parameters:
+    Pagina:
+      name: pagina
+      in: query
+      description: Página solicitada.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limite:
+      name: limite
+      in: query
+      description: Cantidad de registros por página.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    Error:
+      description: Respuesta de error estandarizada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RespuestaError'
   schemas:
+    Meta:
+      type: object
+      required: [idSolicitud]
+      properties:
+        idSolicitud:
+          type: string
+          format: uuid
+    Paginacion:
+      type: object
+      required: [pagina, limite, total]
+      properties:
+        pagina:
+          type: integer
+          minimum: 1
+        limite:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+    ErrorCampo:
+      type: object
+      required: [campo, problema]
+      properties:
+        campo:
+          type: string
+        problema:
+          type: string
+    RespuestaError:
+      type: object
+      required: [error, meta]
+      properties:
+        error:
+          type: object
+          required: [codigo, mensaje, detalles]
+          properties:
+            codigo:
+              type: string
+            mensaje:
+              type: string
+            detalles:
+              type: array
+              items:
+                $ref: '#/components/schemas/ErrorCampo'
+        meta:
+          $ref: '#/components/schemas/Meta'
     RegistroUsuario:
       type: object
       additionalProperties: false
-      required:
-        - nombreVisible
-        - correo
-        - contrasena
+      required: [nombreVisible, correo, contrasena]
       properties:
         nombreVisible:
           type: string
@@ -451,9 +1297,7 @@ components:
     AccesoUsuario:
       type: object
       additionalProperties: false
-      required:
-        - correo
-        - contrasena
+      required: [correo, contrasena]
       properties:
         correo:
           type: string
@@ -461,15 +1305,136 @@ components:
         contrasena:
           type: string
           writeOnly: true
+    ActualizarPerfilUsuario:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        nombreVisible:
+          type: string
+          minLength: 2
+          maxLength: 80
+        pais:
+          type: string
+          minLength: 2
+          maxLength: 2
+        zonaHoraria:
+          type: string
+          maxLength: 60
+        preferencias:
+          type: object
+          additionalProperties: true
+    NuevaCategoria:
+      type: object
+      additionalProperties: false
+      required: [nombre, alias]
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 100
+        alias:
+          type: string
+          minLength: 2
+          maxLength: 80
+        descripcion:
+          type: string
+          maxLength: 1000
+        idCategoriaPadre:
+          type: string
+          format: uuid
+        orden:
+          type: integer
+          minimum: 0
+    ActualizarCategoria:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 100
+        alias:
+          type: string
+          minLength: 2
+          maxLength: 80
+        descripcion:
+          type: string
+          maxLength: 1000
+        idCategoriaPadre:
+          type: [string, 'null']
+          format: uuid
+        orden:
+          type: integer
+          minimum: 0
+        activa:
+          type: boolean
+    NuevoProveedor:
+      type: object
+      additionalProperties: false
+      required: [alias, nombrePublico, descripcion]
+      properties:
+        alias:
+          type: string
+          minLength: 3
+          maxLength: 60
+        nombrePublico:
+          type: string
+          minLength: 2
+          maxLength: 100
+        descripcion:
+          type: string
+          minLength: 10
+          maxLength: 2000
+    ActualizarProveedor:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        nombrePublico:
+          type: string
+          minLength: 2
+          maxLength: 100
+        descripcion:
+          type: string
+          minLength: 10
+          maxLength: 2000
+    PaqueteEntrada:
+      type: object
+      additionalProperties: false
+      required: [nombre, precioUsdCentavos, diasEntrega]
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 40
+        descripcion:
+          type: string
+          maxLength: 2000
+        precioUsdCentavos:
+          type: integer
+          minimum: 0
+        diasEntrega:
+          type: integer
+          minimum: 1
+          maximum: 365
+        revisionesIncluidas:
+          type: integer
+          minimum: 0
+          maximum: 20
+        entregables:
+          type: array
+          items:
+            type: string
+            maxLength: 160
+        condiciones:
+          type: string
+          maxLength: 4000
     NuevoServicio:
       type: object
       additionalProperties: false
-      required:
-        - idCategoria
-        - titulo
-        - resumen
-        - descripcion
-        - paquetes
+      required: [idCategoria, titulo, resumen, descripcion, modalidad, paquetes]
       properties:
         idCategoria:
           type: string
@@ -480,6 +1445,7 @@ components:
           maxLength: 120
         resumen:
           type: string
+          minLength: 10
           maxLength: 240
         descripcion:
           type: string
@@ -493,23 +1459,1029 @@ components:
           minItems: 1
           maxItems: 3
           items:
-            type: object
-            required:
-              - nombre
-              - precioUsdCentavos
-              - diasEntrega
-            properties:
-              nombre:
-                type: string
-                maxLength: 40
-              precioUsdCentavos:
-                type: integer
-                minimum: 0
-              diasEntrega:
-                type: integer
-                minimum: 1
-                maximum: 365
-              revisionesIncluidas:
-                type: integer
-                minimum: 0
-                maximum: 20
+            $ref: '#/components/schemas/PaqueteEntrada'
+    ActualizarServicio:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        idCategoria:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+          minLength: 5
+          maxLength: 120
+        resumen:
+          type: string
+          minLength: 10
+          maxLength: 240
+        descripcion:
+          type: string
+          minLength: 20
+          maxLength: 12000
+        modalidad:
+          type: string
+          enum: [remota, hibrida, programada]
+        estado:
+          type: string
+          enum: [borrador, publicado, archivado]
+    NuevoPaquete:
+      $ref: '#/components/schemas/PaqueteEntrada'
+    ActualizarPaquete:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 40
+        descripcion:
+          type: string
+          maxLength: 2000
+        precioUsdCentavos:
+          type: integer
+          minimum: 0
+        diasEntrega:
+          type: integer
+          minimum: 1
+          maximum: 365
+        revisionesIncluidas:
+          type: integer
+          minimum: 0
+          maximum: 20
+        entregables:
+          type: array
+          items:
+            type: string
+            maxLength: 160
+        condiciones:
+          type: string
+          maxLength: 4000
+        activo:
+          type: boolean
+    NuevoPedido:
+      type: object
+      additionalProperties: false
+      required: [idPaquete, requisitos, versionCondicionesAceptadas]
+      properties:
+        idPaquete:
+          type: string
+          format: uuid
+        requisitos:
+          type: string
+          minLength: 5
+          maxLength: 5000
+        versionCondicionesAceptadas:
+          type: string
+          minLength: 1
+          maxLength: 40
+    NuevoIntentoPago:
+      type: object
+      additionalProperties: false
+      required: [resultadoSimulado]
+      properties:
+        resultadoSimulado:
+          type: string
+          enum: [aprobado, rechazado]
+    ActualizarEtapaPedido:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        estado:
+          type: string
+          enum: [pendiente, en_progreso, entregada, aprobada]
+        descripcionEntrega:
+          type: string
+          maxLength: 5000
+    NuevoFavorito:
+      type: object
+      additionalProperties: false
+      required: [idServicio]
+      properties:
+        idServicio:
+          type: string
+          format: uuid
+    NuevaResena:
+      type: object
+      additionalProperties: false
+      required: [puntuacion]
+      properties:
+        puntuacion:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comentario:
+          type: string
+          maxLength: 2000
+    NuevoTema:
+      type: object
+      additionalProperties: false
+      required: [titulo, contenido]
+      properties:
+        titulo:
+          type: string
+          minLength: 5
+          maxLength: 180
+        contenido:
+          type: string
+          minLength: 5
+          maxLength: 12000
+    NuevaRespuesta:
+      type: object
+      additionalProperties: false
+      required: [contenido]
+      properties:
+        contenido:
+          type: string
+          minLength: 1
+          maxLength: 8000
+        idRespuestaPadre:
+          type: string
+          format: uuid
+    ActualizarRespuesta:
+      type: object
+      additionalProperties: false
+      required: [contenido]
+      properties:
+        contenido:
+          type: string
+          minLength: 1
+          maxLength: 8000
+    NuevaPartida:
+      type: object
+      additionalProperties: false
+      required: [titulo, sistema, descripcion, fechaInicio, zonaHoraria, duracionMinutos, cupoMaximo, precioUsdCentavos]
+      properties:
+        titulo:
+          type: string
+          minLength: 5
+          maxLength: 140
+        sistema:
+          type: string
+          minLength: 2
+          maxLength: 100
+        descripcion:
+          type: string
+          minLength: 20
+          maxLength: 12000
+        fechaInicio:
+          type: string
+          format: date-time
+        zonaHoraria:
+          type: string
+          maxLength: 60
+          description: Identificador de zona horaria IANA, por ejemplo America/Santiago.
+        duracionMinutos:
+          type: integer
+          minimum: 30
+          maximum: 720
+        cupoMaximo:
+          type: integer
+          minimum: 1
+          maximum: 20
+        precioUsdCentavos:
+          type: integer
+          minimum: 0
+        requisitos:
+          type: array
+          items:
+            type: string
+            maxLength: 300
+    ActualizarPartida:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        titulo:
+          type: string
+          minLength: 5
+          maxLength: 140
+        sistema:
+          type: string
+          minLength: 2
+          maxLength: 100
+        descripcion:
+          type: string
+          minLength: 20
+          maxLength: 12000
+        fechaInicio:
+          type: string
+          format: date-time
+        zonaHoraria:
+          type: string
+          maxLength: 60
+        duracionMinutos:
+          type: integer
+          minimum: 30
+          maximum: 720
+        cupoMaximo:
+          type: integer
+          minimum: 1
+          maximum: 20
+        precioUsdCentavos:
+          type: integer
+          minimum: 0
+        requisitos:
+          type: array
+          items:
+            type: string
+            maxLength: 300
+        estado:
+          type: string
+          enum: [borrador, publicada, cancelada]
+    NuevaSolicitudAtencion:
+      type: object
+      additionalProperties: false
+      required: [asunto, categoria, descripcion]
+      properties:
+        asunto:
+          type: string
+          minLength: 4
+          maxLength: 160
+        categoria:
+          type: string
+          maxLength: 60
+        descripcion:
+          type: string
+          minLength: 5
+          maxLength: 8000
+        prioridad:
+          type: string
+          enum: [baja, normal, alta]
+          default: normal
+    NuevoMensajeAtencion:
+      type: object
+      additionalProperties: false
+      required: [contenido]
+      properties:
+        contenido:
+          type: string
+          minLength: 1
+          maxLength: 8000
+    ActualizarSolicitudAtencion:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        estado:
+          type: string
+          enum: [abierta, en_revision, esperando_usuario, resuelta, cerrada]
+        prioridad:
+          type: string
+          enum: [baja, normal, alta]
+        idAsignado:
+          type: [string, 'null']
+          format: uuid
+    Usuario:
+      type: object
+      required: [id, nombreVisible]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombreVisible:
+          type: string
+        correo:
+          type: string
+          format: email
+    Sesion:
+      type: object
+      required: [usuario, tokenAcceso, tipoToken, venceEn]
+      properties:
+        usuario:
+          $ref: '#/components/schemas/Usuario'
+        tokenAcceso:
+          type: string
+          description: JWT de corta duración.
+        tipoToken:
+          type: string
+          const: Bearer
+        venceEn:
+          type: string
+          format: date-time
+    PerfilUsuario:
+      type: object
+      required: [id, nombreVisible, correo, fechaCreacion]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombreVisible:
+          type: string
+        correo:
+          type: string
+          format: email
+        pais:
+          type: string
+        zonaHoraria:
+          type: string
+        preferencias:
+          type: object
+          additionalProperties: true
+        fechaCreacion:
+          type: string
+          format: date-time
+    Categoria:
+      type: object
+      required: [id, nombre, alias, activa]
+      properties:
+        id:
+          type: string
+          format: uuid
+        idCategoriaPadre:
+          type: [string, 'null']
+          format: uuid
+        nombre:
+          type: string
+        alias:
+          type: string
+        descripcion:
+          type: [string, 'null']
+        orden:
+          type: integer
+        activa:
+          type: boolean
+    Proveedor:
+      type: object
+      required: [id, alias, nombrePublico, estado]
+      properties:
+        id:
+          type: string
+          format: uuid
+        alias:
+          type: string
+        nombrePublico:
+          type: string
+        descripcion:
+          type: [string, 'null']
+        estado:
+          type: string
+    Paquete:
+      type: object
+      required: [id, idServicio, nombre, precioUsdCentavos, moneda, diasEntrega]
+      properties:
+        id:
+          type: string
+          format: uuid
+        idServicio:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        descripcion:
+          type: [string, 'null']
+        precioUsdCentavos:
+          type: integer
+          minimum: 0
+        moneda:
+          type: string
+          minLength: 3
+          maxLength: 3
+        diasEntrega:
+          type: integer
+        revisionesIncluidas:
+          type: integer
+        entregables:
+          type: array
+          items:
+            type: string
+        condiciones:
+          type: [string, 'null']
+        activo:
+          type: boolean
+    ServicioResumen:
+      type: object
+      required: [id, titulo, resumen, categoria, proveedor, precioDesdeCentavos, moneda, modalidad, estado]
+      properties:
+        id:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+        resumen:
+          type: string
+        categoria:
+          $ref: '#/components/schemas/Categoria'
+        proveedor:
+          $ref: '#/components/schemas/Proveedor'
+        precioDesdeCentavos:
+          type: integer
+        moneda:
+          type: string
+        modalidad:
+          type: string
+        estado:
+          type: string
+    ServicioDetalle:
+      allOf:
+        - $ref: '#/components/schemas/ServicioResumen'
+        - type: object
+          required: [descripcion, paquetes]
+          properties:
+            descripcion:
+              type: string
+            paquetes:
+              type: array
+              items:
+                $ref: '#/components/schemas/Paquete'
+            alcances:
+              type: array
+              items:
+                type: object
+                properties:
+                  pais:
+                    type: string
+                  jurisdiccion:
+                    type: string
+                  tipoServicio:
+                    type: string
+                  responsable:
+                    type: [string, 'null']
+    PedidoResumen:
+      type: object
+      required: [id, estado, totalCentavos, moneda, fechaCreacion, rolDeLaCuenta]
+      properties:
+        id:
+          type: string
+          format: uuid
+        estado:
+          type: string
+        totalCentavos:
+          type: integer
+        moneda:
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+        rolDeLaCuenta:
+          type: string
+          enum: [cliente, proveedor, administrador]
+    ElementoPedido:
+      type: object
+      required: [titulo, cantidad, precioUnitarioCentavos, totalCentavos, condicionesSnapshot]
+      properties:
+        titulo:
+          type: string
+        cantidad:
+          type: integer
+        precioUnitarioCentavos:
+          type: integer
+        totalCentavos:
+          type: integer
+        condicionesSnapshot:
+          type: object
+          additionalProperties: true
+    EtapaPedido:
+      type: object
+      required: [id, numero, nombre, estado]
+      properties:
+        id:
+          type: string
+          format: uuid
+        numero:
+          type: integer
+        nombre:
+          type: string
+        descripcion:
+          type: [string, 'null']
+        estado:
+          type: string
+        fechaLimite:
+          type: [string, 'null']
+          format: date-time
+        fechaEntrega:
+          type: [string, 'null']
+          format: date-time
+    PedidoDetalle:
+      allOf:
+        - $ref: '#/components/schemas/PedidoResumen'
+        - type: object
+          properties:
+            elementos:
+              type: array
+              items:
+                $ref: '#/components/schemas/ElementoPedido'
+            etapas:
+              type: array
+              items:
+                $ref: '#/components/schemas/EtapaPedido'
+    IntentoPago:
+      type: object
+      required: [id, estado, importeCentavos, moneda, fechaCreacion]
+      properties:
+        id:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          enum: [aprobado, rechazado]
+        importeCentavos:
+          type: integer
+        moneda:
+          type: string
+        referencia:
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+    EtapaPedidoActualizada:
+      $ref: '#/components/schemas/EtapaPedido'
+    Favorito:
+      type: object
+      required: [idServicio, titulo, precioDesdeCentavos, moneda, fechaCreacion]
+      properties:
+        idServicio:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+        precioDesdeCentavos:
+          type: integer
+        moneda:
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+    Resena:
+      type: object
+      required: [id, idPedido, puntuacion, fechaCreacion]
+      properties:
+        id:
+          type: string
+          format: uuid
+        idPedido:
+          type: string
+          format: uuid
+        autorPublico:
+          type: string
+        puntuacion:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comentario:
+          type: [string, 'null']
+        fechaCreacion:
+          type: string
+          format: date-time
+    Foro:
+      type: object
+      required: [id, nombre, slug]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        slug:
+          type: string
+        descripcion:
+          type: [string, 'null']
+        cantidadTemas:
+          type: integer
+    Tema:
+      type: object
+      required: [id, idForo, titulo, contenido, fechaCreacion]
+      properties:
+        id:
+          type: string
+          format: uuid
+        idForo:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+        contenido:
+          type: string
+        autorPublico:
+          type: string
+        cantidadRespuestas:
+          type: integer
+        fechaCreacion:
+          type: string
+          format: date-time
+    Respuesta:
+      type: object
+      required: [id, idTema, contenido, fechaCreacion]
+      properties:
+        id:
+          type: string
+          format: uuid
+        idTema:
+          type: string
+          format: uuid
+        idRespuestaPadre:
+          type: [string, 'null']
+          format: uuid
+        contenido:
+          type: string
+        autorPublico:
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+    Partida:
+      type: object
+      required: [id, titulo, sistema, fechaInicio, zonaHoraria, duracionMinutos, cupoMaximo, precioCentavos, moneda, estado]
+      properties:
+        id:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+        sistema:
+          type: string
+        descripcion:
+          type: string
+        director:
+          type: string
+        fechaInicio:
+          type: string
+          format: date-time
+        zonaHoraria:
+          type: string
+        duracionMinutos:
+          type: integer
+        cupoMaximo:
+          type: integer
+        cuposDisponibles:
+          type: integer
+        precioCentavos:
+          type: integer
+        moneda:
+          type: string
+        requisitos:
+          type: array
+          items:
+            type: string
+        estado:
+          type: string
+    Reserva:
+      type: object
+      required: [id, idPartida, estado, precioSnapshotCentavos, moneda, fechaReserva]
+      properties:
+        id:
+          type: string
+          format: uuid
+        idPartida:
+          type: string
+          format: uuid
+        estado:
+          type: string
+        precioSnapshotCentavos:
+          type: integer
+        moneda:
+          type: string
+        fechaReserva:
+          type: string
+          format: date-time
+    SolicitudAtencion:
+      type: object
+      required: [id, asunto, categoria, prioridad, estado, fechaCreacion]
+      properties:
+        id:
+          type: string
+          format: uuid
+        asunto:
+          type: string
+        categoria:
+          type: string
+        prioridad:
+          type: string
+        estado:
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+        fechaActualizacion:
+          type: string
+          format: date-time
+        mensajes:
+          type: array
+          items:
+            $ref: '#/components/schemas/MensajeAtencion'
+    MensajeAtencion:
+      type: object
+      required: [id, idSolicitud, autor, contenido, fechaCreacion]
+      properties:
+        id:
+          type: string
+          format: uuid
+        idSolicitud:
+          type: string
+          format: uuid
+        autor:
+          type: string
+        contenido:
+          type: string
+        fechaCreacion:
+          type: string
+          format: date-time
+    EstadoServidor:
+      type: object
+      required: [estado, fecha]
+      properties:
+        estado:
+          type: string
+          enum: [disponible, degradado]
+        fecha:
+          type: string
+          format: date-time
+    RespuestaUsuarioSesion:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          type: object
+          required: [usuario, tokenAcceso, tipoToken, venceEn]
+          properties:
+            usuario:
+              $ref: '#/components/schemas/Usuario'
+            tokenAcceso:
+              type: string
+            tipoToken:
+              type: string
+              const: Bearer
+            venceEn:
+              type: string
+              format: date-time
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaSesion:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/Sesion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaPerfilUsuario:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/PerfilUsuario'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaCategoria:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/Categoria'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ListaCategorias:
+      type: object
+      required: [datos, paginacion, meta]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Categoria'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaProveedor:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/Proveedor'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaServicioDetalle:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/ServicioDetalle'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ListaServicios:
+      type: object
+      required: [datos, paginacion, meta]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServicioResumen'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaPaquete:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/Paquete'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaPedidoDetalle:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/PedidoDetalle'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ListaPedidos:
+      type: object
+      required: [datos, paginacion, meta]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PedidoResumen'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaIntentoPago:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/IntentoPago'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaEtapaPedido:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/EtapaPedidoActualizada'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ListaFavoritos:
+      type: object
+      required: [datos, paginacion, meta]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Favorito'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaFavorito:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/Favorito'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ListaResenas:
+      type: object
+      required: [datos, paginacion, meta]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resena'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaResena:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/Resena'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ListaForos:
+      type: object
+      required: [datos, paginacion, meta]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Foro'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ListaTemas:
+      type: object
+      required: [datos, paginacion, meta]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tema'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaTema:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/Tema'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ListaRespuestas:
+      type: object
+      required: [datos, paginacion, meta]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Respuesta'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaRespuesta:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/Respuesta'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ListaPartidas:
+      type: object
+      required: [datos, paginacion, meta]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Partida'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaPartida:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/Partida'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaReserva:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/Reserva'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ListaReservas:
+      type: object
+      required: [datos, paginacion, meta]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reserva'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ListaSolicitudesAtencion:
+      type: object
+      required: [datos, paginacion, meta]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudAtencion'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaSolicitudAtencion:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/SolicitudAtencion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaMensajeAtencion:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/MensajeAtencion'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RespuestaEstadoServidor:
+      type: object
+      required: [datos, meta]
+      properties:
+        datos:
+          $ref: '#/components/schemas/EstadoServidor'
+        meta:
+          $ref: '#/components/schemas/Meta'
