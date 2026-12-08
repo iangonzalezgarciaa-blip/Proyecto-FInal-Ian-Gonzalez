@@ -1,34 +1,52 @@
-# 04 — Dependencias y herramientas previstas
+# 04 — Dependencias y herramientas
 
-Esta selección evita instalar tecnologías duplicadas y respeta el requisito del tercer hito de utilizar `pg` para comunicarse con PostgreSQL. Los nombres de los paquetes se mantienen tal como aparecen en sus registros oficiales para que los comandos de instalación funcionen.
+Esta selección evita instalar tecnologías duplicadas y respeta el requisito del tercer hito de utilizar `pg` para comunicarse con PostgreSQL. Mantengo los nombres oficiales de los paquetes para que los comandos de instalación funcionen.
 
 ## Interfaz — Hito 2
 
-| Paquete | Uso |
-|---|---|
-| `react` | Componentes de interfaz. |
-| `react-dom` | Renderizado en el navegador. |
-| `react-router-dom` | Navegación por rutas. |
-| `bootstrap` | Sistema de grilla, utilidades y estilos. |
-| `lucide-react` | Iconos de la interfaz. |
-| `react-hook-form` | Gestión de formularios. |
-| `zod` | Validación mediante esquemas. |
-| `@hookform/resolvers` | Integración de Zod con React Hook Form. |
-| `i18next` y `react-i18next` | Preparación para español y portugués. |
-| `vite` | Servidor y empaquetador del proyecto. |
-| `@vitejs/plugin-react` | Integración de React con Vite. |
-| `eslint` | Revisión estática del código. |
+| Paquete | Versión declarada | Uso |
+|---|---:|---|
+| `react` | `^19.3.1` | Componentes de interfaz. |
+| `react-dom` | `^19.3.1` | Renderizado en el navegador. |
+| `react-router-dom` | `^7.18.3` | Navegación por rutas. |
+| `bootstrap` | `^5.3.9` | Sistema de grilla y utilidades visuales. |
+| `lucide-react` | `^1.89.0` | Iconos de la interfaz. |
+| `react-hook-form` | `^7.93.0` | Gestión de formularios. |
+| `zod` | `^4.6.7` | Validación mediante esquemas. |
+| `@hookform/resolvers` | `^7.0.12` | Integración de Zod con React Hook Form. |
+| `i18next` | `^27.2.11` | Gestión de traducciones. |
+| `react-i18next` | `^18.0.3` | Integración de i18next con React. |
+| `vite` | `^8.4.1` | Servidor de desarrollo y empaquetado. |
+| `@vitejs/plugin-react` | `^6.3.1` | Integración de React con Vite. |
+| `eslint` | `^10.16.0` | Revisión estática del código. |
+| `@eslint/js` | `^10.0.1` | Reglas base para ESLint. |
 
-Utilizaré React Router para las rutas públicas y privadas. Context API administrará la sesión, el carrito y los estados globales. Los hooks se utilizarán dentro de componentes y hooks propios; los componentes se reutilizarán mediante propiedades y renderizado dinámico.
+El proyecto requiere Node.js 22.13.0 o superior. Las versiones se declaran en `frontend/package.json`; al ejecutar la instalación, npm resolverá las versiones concretas y generará `frontend/package-lock.json`, que conservaré en el repositorio.
 
-### Instalación prevista
+Utilizo React Router para las rutas públicas y privadas. Context API administra los estados globales. Los Hooks se utilizan dentro de componentes y hooks propios; los componentes se reutilizan mediante propiedades y renderizado dinámico.
+
+### Creación inicial y ejecución
+
+El comando de creación reproducible con la plantilla oficial de React de Vite es:
 
 ```bash
-npm create vite@latest thaigax-interfaz -- --template react
-cd thaigax-interfaz
+npx create-vite@latest thaigax-interfaz -- --template react
+```
+
+En este repositorio mantengo la aplicación resultante dentro de `frontend/`. Para instalar las dependencias y ejecutar la aplicación existente, desde la raíz del repositorio:
+
+```bash
+cd frontend
 npm install
-npm install react-router-dom bootstrap lucide-react react-hook-form zod @hookform/resolvers i18next react-i18next
-npm install -D eslint
+npm run dev
+```
+
+Para revisar el código y crear la compilación de producción:
+
+```bash
+npm run lint
+npm run build
+npm run preview
 ```
 
 ## Servidor — Hito 3
@@ -78,3 +96,4 @@ npm install -D supertest nodemon eslint
 - No instalaré Prisma y Sequelize a la vez.
 - No integraré cobros reales durante la etapa académica.
 - No almacenaré números completos de tarjetas ni códigos de seguridad.
+- No presentaré una sesión simulada de frontend como un mecanismo de autenticación seguro.

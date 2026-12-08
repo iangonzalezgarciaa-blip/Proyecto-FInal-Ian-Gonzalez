@@ -1,6 +1,6 @@
 # THAIGAX — Servicios, soluciones y comunidad
 
-**Etapa actual: Hito 1 — Diseño y prototipo**
+**Etapa actual: Hito 2 — Desarrollo frontend**
 
 Estoy desarrollando THAIGAX como un espacio digital para contratar servicios, compartir conocimientos y participar en experiencias. Mi objetivo es acercar soluciones profesionales y creativas a personas de Chile y del resto de Latinoamérica, con información clara, precios visibles y atención directa.
 
@@ -18,7 +18,7 @@ Comenzaré ofreciendo mis propios servicios. La estructura estará preparada par
 
 ## Entrega del primer hito
 
-En esta etapa preparé las siete vistas solicitadas por la pauta y amplié el diseño con otras pantallas necesarias para el producto. También definí la navegación pública y privada, las dependencias previstas, el modelo relacional de PostgreSQL, el contrato de la API REST y los criterios iniciales de seguridad.
+En la primera etapa preparé las siete vistas solicitadas por la pauta y amplié el diseño con otras pantallas necesarias para el producto. También definí la navegación pública y privada, las dependencias previstas, el modelo relacional de PostgreSQL, el contrato de la API REST y los criterios iniciales de seguridad.
 
 - [Diseño, alcance y decisiones del proyecto](documentacion/01-alcance-y-requisitos.md)
 - [Diseño de interfaz](documentacion/02-diseno-de-interfaz.md)
@@ -29,18 +29,28 @@ En esta etapa preparé las siete vistas solicitadas por la pauta y amplié el di
 - [Seguridad y privacidad](documentacion/07-seguridad-y-privacidad.md)
 - [Continuidad de los cinco hitos](documentacion/08-continuidad-de-hitos.md)
 - [Lista de comprobación del Hito 1](documentacion/lista-comprobacion-hito-1.md)
-- [Prototipo navegable](prototipo/index.html)
+- [Prototipo navegable del Hito 1](prototipo/index.html)
+
+## Desarrollo del segundo hito
+
+Estoy trasladando el diseño a una aplicación React con Vite, sin eliminar el prototipo estático ni reemplazar las decisiones del primer hito. La aplicación se encuentra en `frontend/`.
+
+- [Instrucciones para ejecutar la interfaz](frontend/README.md)
+- [Lista de comprobación del Hito 2](documentacion/lista-comprobacion-hito-2.md)
+
+La interfaz incorpora React Router para la navegación, componentes reutilizables que reciben datos mediante propiedades, Hooks y Context API para compartir el estado de sesión demostrativa, carrito, favoritos y publicaciones locales.
 
 ## Tecnologías que seleccioné
 
-- **Interfaz:** React, Vite, React Router, Context API y Bootstrap.
-- **Servidor:** Node.js y Express.
+- **Interfaz:** React, Vite, React Router, Context API, Bootstrap y Lucide.
+- **Formularios y validación:** React Hook Form y Zod.
+- **Idiomas:** i18next y react-i18next, con español como idioma inicial y preparación para portugués.
+- **Servidor — tercer hito:** Node.js y Express.
 - **Base de datos:** PostgreSQL, utilizando directamente el paquete `pg`.
-- **Validación:** Zod.
-- **Autenticación:** JWT y contraseñas protegidas con Argon2id.
-- **Pruebas:** Supertest y el ejecutor de pruebas integrado de Node.js.
+- **Autenticación futura:** JWT y contraseñas protegidas con Argon2id.
+- **Pruebas futuras:** Supertest y el ejecutor de pruebas integrado de Node.js.
 
-Elegí esta combinación para responder a los requisitos de los hitos siguientes. En particular, utilizaré `pg` directamente para comunicar el servidor con PostgreSQL, tal como exige la pauta del tercer hito.
+Elegí esta combinación para responder a los requisitos de los hitos. En particular, utilizaré `pg` directamente para comunicar el servidor con PostgreSQL, tal como exige la pauta del tercer hito.
 
 ## Seguridad y pagos
 
@@ -48,11 +58,15 @@ La seguridad será un requisito transversal. Diseñé controles de autenticació
 
 No existe una aplicación que pueda garantizar invulnerabilidad. Por eso tomaré OWASP ASVS nivel 2 como referencia de diseño y verificación, y documentaré las pruebas antes de considerar terminada cada funcionalidad.
 
+En el Hito 2 el acceso y los roles solo sirven para demostrar la navegación del frontend. No constituyen autenticación ni autorización real. El servidor deberá validar cada operación protegida durante el Hito 3.
+
 Durante el proyecto académico los pagos serán simulados. No almacenaré números de tarjetas, códigos de seguridad ni credenciales bancarias. Una futura operación real necesitará una pasarela externa.
 
-## Alcance de esta entrega
+## Alcance del segundo hito
 
-El primer hito contiene el diseño, la documentación técnica y un prototipo estático navegable. La autenticación real, la persistencia en la base de datos, las operaciones CRUD y la integración de pagos se desarrollarán y probarán en los hitos correspondientes.
+El frontend conserva el diseño visual de THAIGAX y permite recorrer sus principales áreas. Las sesiones, favoritos, carrito y publicaciones de demostración se administran desde Context API. El navegador conserva únicamente el carrito, favoritos y publicaciones de ejemplo; no persiste los datos personales introducidos en los formularios de acceso.
+
+La instalación de dependencias, la generación del archivo de bloqueo y las pruebas de ejecución deben verificarse en el equipo local con acceso al registro de paquetes. El estado de esa comprobación queda indicado en la lista del Hito 2.
 
 ## Mi visión a futuro
 
