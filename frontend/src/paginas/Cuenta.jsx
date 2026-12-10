@@ -37,6 +37,34 @@ function FormularioCampo({ etiqueta, error, children }) {
   );
 }
 
+function AccesoGoogle() {
+  const [avisoVisible, setAvisoVisible] = useState(false);
+
+  return (
+    <div>
+      <button
+        type="button"
+        className="boton boton-google"
+        onClick={() => setAvisoVisible(true)}
+      >
+        <svg className="icono-google" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#4285F4" d="M43.611 20.083H42V20H24v8h11.303C33.681 32.657 29.252 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 5.053 29.268 3 24 3 12.402 3 3 12.402 3 24s9.402 21 21 21c11.598 0 21-9.402 21-21 0-1.341-.138-2.65-.389-3.917z" />
+          <path fill="#34A853" d="M6.306 14.691 13.02 19.6C14.837 15.1 19.1 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 5.053 29.268 3 24 3c-7.89 0-14.706 4.35-17.694 11.691z" opacity=".0" />
+          <path fill="#34A853" d="M24 45c5.17 0 9.86-1.977 13.39-5.197l-6.19-5.238C29.15 36.13 26.7 37 24 37c-5.23 0-9.67-3.34-11.3-8l-6.68 5.16C9.01 40.65 16.01 45 24 45z" />
+          <path fill="#FBBC05" d="M12.7 29c-.4-1.1-.7-2.3-.7-5s.3-3.9.7-5l-6.7-5.2C4.72 16.6 3.5 20.2 3.5 24s1.22 7.4 3.5 10.2L12.7 29z" />
+          <path fill="#EA4335" d="M24 12c3.06 0 5.84 1.15 7.96 3.04l5.66-5.66C34.05 5.05 29.27 3 24 3 16.01 3 9.01 7.35 5.72 13.8l6.98 5.2C14.33 15.34 18.77 12 24 12z" />
+        </svg>
+        Continuar con Google
+      </button>
+      {avisoVisible && (
+        <p className="aviso-google" role="status">
+          El acceso con Google (incluidas las cuentas Gmail) se habilitará al configurar el cliente OAuth y la validación segura en el servidor. Esta vista previa todavía no inicia una sesión de Google.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function Acceso() {
   useTitulo("Iniciar sesión");
   const { iniciarSesion, activarModoDemostracion } = useApp();
@@ -76,6 +104,8 @@ export function Acceso() {
           </FormularioCampo>
           <button className="boton boton-principal w-100" type="submit" disabled={isSubmitting}>Ingresar</button>
         </form>
+        <div className="separador-formulario"><span>o continúa con</span></div>
+        <AccesoGoogle />
         <Link className="enlace-auxiliar" to="/recuperar-acceso">¿Olvidaste tu contraseña?</Link>
         <div className="separador-formulario"><span>o prueba la interfaz</span></div>
         <button type="button" className="boton boton-suave w-100"
@@ -129,6 +159,8 @@ export function Registro() {
           {errors.aceptar && <small className="mensaje-error">{errors.aceptar.message}</small>}
           <button className="boton boton-principal w-100" type="submit" disabled={isSubmitting}>Crear cuenta</button>
         </form>
+        <div className="separador-formulario"><span>o continúa con</span></div>
+        <AccesoGoogle />
         <p className="aviso-demostracion">El registro guarda una sesión local de demostración. No crea una cuenta en un servidor.</p>
         <p className="texto-final-formulario">¿Ya tienes cuenta? <Link to="/inicio-sesion">Iniciar sesión</Link></p>
       </div>
