@@ -1,0 +1,89 @@
+name: Validar frontend Hito 2
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/validar-frontend.yml"
+      - "frontend/package.json"
+      - "frontend/package-lock.json"
+      - "frontend/index.html"
+      - "frontend/src/**"
+      - "frontend/vite.config.*"
+      - "frontend/eslint.config.*"
+      - "frontend/jsconfig.json"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/validar-frontend.yml"
+      - "frontend/package.json"
+      - "frontend/index.html"
+      - "frontend/src/**"
+      - "frontend/vite.config.*"
+      - "frontend/eslint.config.*"
+      - "frontend/jsconfig.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thaigax-frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Install, lint and build React frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js 22.13.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+
+      - name: Clean install from committed lockfile
+        if: hashFiles('frontend/package-lock.json') != ''
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: First dependency install and lockfile generation
+        if: hashFiles('frontend/package-lock.json') == ''
+        working-directory: frontend
+        run: npm install --no-audit --no-fund
+
+      - name: ESLint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Production build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Save reproducible lockfile to main
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add frontend/package-lock.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "build: add reproducible frontend package lock"
+            git push
+          fi
+
+      - name: Upload frontend production build
+        uses: actions/upload-artifact@v4
+        with:
+          name: thaigax-frontend-dist
+          path: frontend/dist/
+          if-no-files-found: error
+          retention-days: 14
