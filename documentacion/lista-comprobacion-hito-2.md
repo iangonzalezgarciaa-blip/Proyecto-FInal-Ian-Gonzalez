@@ -23,13 +23,13 @@ Estoy trasladando el prototipo del primer hito a una aplicación frontend con Re
 
 ## Verificación automatizada y manual pendiente
 
-La ejecución GitHub Actions **Validar frontend Hito 2 #3** terminó correctamente el 10 de diciembre de 2026. La instalación inicial de dependencias, ESLint y la compilación de producción de Vite finalizaron en éxito; el flujo guardó `frontend/package-lock.json` en `main`. La etapa `npm ci` desde el lockfile todavía no se ejecutó en esa misma corrida (quedó omitida porque el lockfile aún no estaba disponible al comenzar), por lo que no se afirma esa prueba limpia.
+La ejecución GitHub Actions **Validar frontend Hito 2 #5** terminó correctamente el 10 de diciembre de 2026. Ejecutó una instalación limpia desde el lockfile con `npm ci --legacy-peer-deps`, seguida de ESLint y compilación de producción de Vite; todos los pasos finalizaron en éxito y se subió el artefacto `thaigax-frontend-dist`. Se usa `--legacy-peer-deps` porque `@hookform/resolvers` declara AJV 8 como peer opcional mientras ESLint utiliza AJV 6; la instalación reproducible quedó verificada con esa resolución.
 
 - [x] Incorporar y versionar `frontend/package-lock.json`.
 - [x] Ejecutar instalación inicial de dependencias en CI.
 - [x] Ejecutar `npm run lint` en CI.
 - [x] Ejecutar `npm run build` en CI.
-- [ ] Repetir `npm ci`, `npm run lint` y `npm run build` desde el estado actual del lockfile.
+- [x] Repetir `npm ci --legacy-peer-deps`, `npm run lint` y `npm run build` desde el estado actual del lockfile.
 - [ ] Abrir la aplicación en un navegador y revisar las rutas en móvil y escritorio.
 - [ ] Probar registro y acceso de demostración, favoritos, carrito y creación de publicación.
 - [ ] Probar los accesos de cliente y proveedor, incluida la redirección cuando un perfil no tiene permisos.
@@ -37,4 +37,6 @@ La ejecución GitHub Actions **Validar frontend Hito 2 #3** terminó correctamen
 
 La revisión automatizada no sustituye la prueba manual del recorrido. Siguen pendientes el acceso, registro, favoritos, carrito, creación de publicaciones, rutas protegidas y revisión responsive en un navegador real. La calificación final corresponde al docente.
 
-Evidencia CI: https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/runs/48505137286
+Evidencia CI inicial: https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/runs/48505137286
+
+Evidencia CI de instalación limpia: https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/runs/48636892490
