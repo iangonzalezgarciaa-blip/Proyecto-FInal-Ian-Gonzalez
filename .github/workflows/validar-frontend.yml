@@ -19,6 +19,7 @@ on:
     paths:
       - ".github/workflows/validar-frontend.yml"
       - "frontend/package.json"
+      - "frontend/package-lock.json"
       - "frontend/index.html"
       - "frontend/src/**"
       - "frontend/vite.config.*"
@@ -52,7 +53,7 @@ jobs:
       - name: Clean install from committed lockfile
         if: hashFiles('frontend/package-lock.json') != ''
         working-directory: frontend
-        run: npm ci --no-audit --no-fund
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
 
       - name: First dependency install and lockfile generation
         if: hashFiles('frontend/package-lock.json') == ''
