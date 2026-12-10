@@ -19,6 +19,7 @@ on:
     paths:
       - ".github/workflows/validar-frontend.yml"
       - "frontend/package.json"
+      - "frontend/package-lock.json"
       - "frontend/index.html"
       - "frontend/src/**"
       - "frontend/vite.config.*"
