@@ -21,7 +21,7 @@ Esta selección evita instalar tecnologías duplicadas y respeta el requisito de
 | `eslint` | `^10.16.0` | Revisión estática del código. |
 | `@eslint/js` | `^10.0.1` | Reglas base para ESLint. |
 
-El proyecto requiere Node.js 22.13.0 o superior. Las versiones se declaran en `frontend/package.json`; al ejecutar la instalación, npm resolverá las versiones concretas y generará `frontend/package-lock.json`, que conservaré en el repositorio.
+El proyecto requiere Node.js 22.13.0 o superior. Las versiones se declaran en `frontend/package.json` y las versiones resueltas se registran en `frontend/package-lock.json`. Para instalar de forma reproducible utilizo `npm ci`; cuando cambie dependencias utilizaré `npm install` y versionaré ambos archivos.
 
 Utilizo React Router para las rutas públicas y privadas. Context API administra los estados globales. Los Hooks se utilizan dentro de componentes y hooks propios; los componentes se reutilizan mediante propiedades y renderizado dinámico.
 
@@ -30,14 +30,14 @@ Utilizo React Router para las rutas públicas y privadas. Context API administra
 El comando de creación reproducible con la plantilla oficial de React de Vite es:
 
 ```bash
-npx create-vite@latest thaigax-interfaz -- --template react
+npx create-vite@latest thaigax-interfaz --template react
 ```
 
 En este repositorio mantengo la aplicación resultante dentro de `frontend/`. Para instalar las dependencias y ejecutar la aplicación existente, desde la raíz del repositorio:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
