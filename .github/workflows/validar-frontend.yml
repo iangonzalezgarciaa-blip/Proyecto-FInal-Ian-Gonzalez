@@ -2,8 +2,7 @@ name: Validar frontend Hito 2
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - ".github/workflows/validar-frontend.yml"
       - "frontend/package.json"
@@ -11,11 +10,10 @@ on:
       - "frontend/index.html"
       - "frontend/src/**"
       - "frontend/vite.config.*"
+      - "frontend/vercel.json"
       - "frontend/eslint.config.*"
-      - "frontend/jsconfig.json"
   pull_request:
-    branches:
-      - main
+    branches: [main]
     paths:
       - ".github/workflows/validar-frontend.yml"
       - "frontend/package.json"
@@ -23,12 +21,12 @@ on:
       - "frontend/index.html"
       - "frontend/src/**"
       - "frontend/vite.config.*"
+      - "frontend/vercel.json"
       - "frontend/eslint.config.*"
-      - "frontend/jsconfig.json"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: thaigax-frontend-${{ github.ref }}
@@ -43,22 +41,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Set up Node.js 22.13.0
         uses: actions/setup-node@v4
         with:
           node-version: "22.13.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Clean install from committed lockfile
-        if: hashFiles('frontend/package-lock.json') != ''
         working-directory: frontend
-        run: npm ci --legacy-peer-deps --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
-      - name: First dependency install and lockfile generation
-        if: hashFiles('frontend/package-lock.json') == ''
+      - name: Audit installed dependencies
         working-directory: frontend
-        run: npm install --no-audit --no-fund
+        run: npm audit --audit-level=high
 
       - name: ESLint
         working-directory: frontend
@@ -67,19 +65,6 @@ jobs:
       - name: Production build
         working-directory: frontend
         run: npm run build
-
-      - name: Save reproducible lockfile to main
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        shell: bash
-        run: |
-          set -euo pipefail
-          git add frontend/package-lock.json
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "build: add reproducible frontend package lock"
-            git push
-          fi
 
       - name: Upload frontend production build
         uses: actions/upload-artifact@v4
