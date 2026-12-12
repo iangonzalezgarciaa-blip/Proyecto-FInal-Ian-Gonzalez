@@ -13,11 +13,11 @@ Desde la raíz del repositorio:
 
 ```bash
 cd frontend
-npm ci
+npm ci --legacy-peer-deps
 npm run dev
 ```
 
-El archivo `package-lock.json` está versionado para que `npm ci` instale las mismas dependencias de forma reproducible. Cuando agregue o actualice paquetes, utilizaré `npm install` y guardaré los cambios de `package.json` y `package-lock.json`.
+El archivo `package-lock.json` está versionado. En Node.js 22.13.0 con npm 10.9.2 ejecuto `npm ci --legacy-peer-deps` para resolver un peer opcional de AJV compartido por `@hookform/resolvers` y ESLint. Esta combinación está comprobada en GitHub Actions. Cuando agregue o actualice paquetes, utilizaré `npm install` y guardaré los cambios de `package.json` y `package-lock.json`.
 
 Para revisar el código y crear la compilación de producción:
 
@@ -27,7 +27,7 @@ npm run build
 npm run preview
 ```
 
-El workflow de GitHub Actions ejecuta una instalación limpia, auditoría de dependencias, ESLint y compilación en cada cambio relevante del frontend.
+El workflow de GitHub Actions ejecuta `npm ci --legacy-peer-deps`, auditoría de dependencias, ESLint y compilación en cada cambio relevante del frontend.
 
 ## Estructura
 
