@@ -14,9 +14,9 @@ Mantendré un mismo proyecto y ampliaré su estructura de forma ordenada. Cada e
 
 Preparé las siete vistas mínimas y amplié el prototipo con otras pantallas necesarias. Documenté la navegación pública y privada, dependencias, modelo relacional de PostgreSQL, contrato REST, seguridad y privacidad. Conservo los archivos originales en `prototipo/`.
 
-## Segundo hito — frontend
+## Segundo hito — frontend completado
 
-Estoy desarrollando la aplicación dentro de `frontend/`, sin reemplazar el prototipo del primer hito. La implementación incluye:
+Terminé la aplicación dentro de `frontend/`, sin reemplazar el prototipo del primer hito. La implementación incluye:
 
 - React y Vite como base de la interfaz.
 - React Router para las rutas públicas, privadas y las pantallas destinadas al perfil de proveedor.
@@ -28,7 +28,9 @@ Estoy desarrollando la aplicación dentro de `frontend/`, sin reemplazar el prot
 
 El navegador conserva solo datos de demostración necesarios para probar carrito, favoritos y publicaciones. Los datos personales escritos durante el acceso o el registro no se persisten. No hay autenticación real, API, base de datos ni cobros en esta etapa.
 
-La instalación de dependencias, generación de `package-lock.json`, compilación y pruebas manuales deben completarse en el equipo local con acceso al registro de npm. La evidencia y las tareas pendientes se registran en `lista-comprobacion-hito-2.md`.
+Verifiqué una instalación limpia con `npm ci`, una auditoría con cero vulnerabilidades, ESLint y la compilación de producción. También recorrí con Chromium headless las rutas públicas y privadas, los accesos de demostración, el formulario de registro, favoritos, carrito y publicación de proveedor. Comprobé el responsive en 1365 × 900 y 390 × 844. La evidencia detallada está en `lista-comprobacion-hito-2.md`.
+
+La autenticación real, OAuth con Google, la API, PostgreSQL y los pagos reales no forman parte del Hito 2; se desarrollarán o mantendrán simulados según corresponda en los hitos posteriores.
 
 ## Tercer hito
 
