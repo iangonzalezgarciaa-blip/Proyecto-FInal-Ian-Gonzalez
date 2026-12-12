@@ -33,7 +33,7 @@ En la primera etapa preparé las siete vistas solicitadas por la pauta y amplié
 
 ## Desarrollo del segundo hito
 
-Estoy trasladando el diseño a una aplicación React con Vite, sin eliminar el prototipo estático ni reemplazar las decisiones del primer hito. La aplicación se encuentra en `frontend/`.
+Terminé de trasladar el diseño a una aplicación React con Vite, sin eliminar el prototipo estático ni reemplazar las decisiones del primer hito. La aplicación validada se encuentra en `frontend/`.
 
 - [Instrucciones para ejecutar la interfaz](frontend/README.md)
 - [Lista de comprobación del Hito 2](documentacion/lista-comprobacion-hito-2.md)
