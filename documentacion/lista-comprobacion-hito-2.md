@@ -14,9 +14,9 @@ El frontend del Hito 2 está implementado y validado respecto de los cinco crite
 
 ## Verificación técnica
 
-En un entorno remoto limpio, usando Node.js 24.24.0 y npm 11.21.3, ejecuté satisfactoriamente:
+En un entorno limpio con la misma combinación del workflow de GitHub Actions (Node.js 22.13.0 y npm 10.9.2), ejecuté satisfactoriamente:
 
-- [x] `npm ci` desde el lockfile versionado, sin `--legacy-peer-deps`.
+- [x] `npm ci --legacy-peer-deps` desde el lockfile versionado. La bandera resuelve un peer opcional de AJV entre `@hookform/resolvers` y ESLint en npm 10.
 - [x] `npm audit --audit-level=high`: cero vulnerabilidades reportadas.
 - [x] `npm run lint`: finalizó sin errores.
 - [x] `npm run build`: Vite generó correctamente `dist/`.
