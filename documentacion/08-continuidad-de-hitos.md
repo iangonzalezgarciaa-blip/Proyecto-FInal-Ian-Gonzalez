@@ -28,7 +28,7 @@ Terminé la aplicación dentro de `frontend/`, sin reemplazar el prototipo del p
 
 El navegador conserva solo datos de demostración necesarios para probar carrito, favoritos y publicaciones. Los datos personales escritos durante el acceso o el registro no se persisten. No hay autenticación real, API, base de datos ni cobros en esta etapa.
 
-Verifiqué una instalación limpia con `npm ci`, una auditoría con cero vulnerabilidades, ESLint y la compilación de producción. También recorrí con Chromium headless las rutas públicas y privadas, los accesos de demostración, el formulario de registro, favoritos, carrito y publicación de proveedor. Comprobé el responsive en 1365 × 900 y 390 × 844. La evidencia detallada está en `lista-comprobacion-hito-2.md`.
+Verifiqué una instalación limpia con `npm ci --legacy-peer-deps` usando Node.js 22.13.0/npm 10.9.2, una auditoría con cero vulnerabilidades, ESLint y la compilación de producción. También recorrí con Chromium headless las rutas públicas y privadas, los accesos de demostración, el formulario de registro, favoritos, carrito y publicación de proveedor. Comprobé el responsive en 1365 × 900 y 390 × 844. La evidencia detallada está en `lista-comprobacion-hito-2.md`.
 
 La autenticación real, OAuth con Google, la API, PostgreSQL y los pagos reales no forman parte del Hito 2; se desarrollarán o mantendrán simulados según corresponda en los hitos posteriores.
 
