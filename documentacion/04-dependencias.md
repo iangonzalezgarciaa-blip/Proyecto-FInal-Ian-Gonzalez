@@ -21,7 +21,7 @@ Esta selección evita instalar tecnologías duplicadas y respeta el requisito de
 | `eslint` | `^10.16.0` | Revisión estática del código. |
 | `@eslint/js` | `^10.0.1` | Reglas base para ESLint. |
 
-El proyecto requiere Node.js 22.13.0 o superior. Las versiones se declaran en `frontend/package.json` y las versiones resueltas se registran en `frontend/package-lock.json`. Para instalar de forma reproducible utilizo `npm ci`; cuando cambie dependencias utilizaré `npm install` y versionaré ambos archivos.
+El proyecto requiere Node.js 22.13.0 o superior. Las versiones se declaran en `frontend/package.json` y las versiones resueltas se registran en `frontend/package-lock.json`. En Node.js 22.13.0 con npm 10.9.2 utilizo `npm ci --legacy-peer-deps` por un peer opcional de AJV de `@hookform/resolvers` que comparte el árbol con ESLint. Esta resolución está verificada en CI; cuando cambie dependencias utilizaré `npm install` y versionaré ambos archivos.
 
 Utilizo React Router para las rutas públicas y privadas. Context API administra los estados globales. Los Hooks se utilizan dentro de componentes y hooks propios; los componentes se reutilizan mediante propiedades y renderizado dinámico.
 
@@ -37,7 +37,7 @@ En este repositorio mantengo la aplicación resultante dentro de `frontend/`. Pa
 
 ```bash
 cd frontend
-npm ci
+npm ci --legacy-peer-deps
 npm run dev
 ```
 
