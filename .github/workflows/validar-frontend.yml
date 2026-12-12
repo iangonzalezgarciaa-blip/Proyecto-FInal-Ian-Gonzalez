@@ -52,7 +52,7 @@ jobs:
 
       - name: Clean install from committed lockfile
         working-directory: frontend
-        run: npm ci --no-audit --no-fund
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
 
       - name: Audit installed dependencies
         working-directory: frontend
