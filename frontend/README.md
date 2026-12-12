@@ -13,17 +13,21 @@ Desde la raíz del repositorio:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Vite mostrará la dirección local. Para revisar la aplicación antes de construir la versión de producción:
+El archivo `package-lock.json` está versionado para que `npm ci` instale las mismas dependencias de forma reproducible. Cuando agregue o actualice paquetes, utilizaré `npm install` y guardaré los cambios de `package.json` y `package-lock.json`.
+
+Para revisar el código y crear la compilación de producción:
 
 ```bash
 npm run lint
 npm run build
 npm run preview
 ```
+
+El workflow de GitHub Actions ejecuta una instalación limpia, auditoría de dependencias, ESLint y compilación en cada cambio relevante del frontend.
 
 ## Estructura
 
@@ -38,6 +42,8 @@ npm run preview
 
 ## Alcance de esta etapa
 
-La aplicación demuestra la navegación pública y privada, componentes reutilizables, propiedades, Hooks y Context API. El estado de sesión, favoritos y carrito se conserva localmente para facilitar las pruebas de interfaz.
+La aplicación demuestra navegación pública y privada, componentes reutilizables, propiedades, Hooks y Context API. La sesión de demostración se mantiene en memoria; el carrito, los favoritos y las publicaciones de ejemplo se conservan en `localStorage`. Los datos personales escritos en los formularios no se persisten.
 
-**Importante:** el acceso, los roles y las operaciones de esta versión son demostrativos. Una validación realizada en React no protege recursos reales. El botón «Continuar con Google» está incorporado visualmente en el inicio de sesión y el registro, pero el flujo OAuth todavía no está activado. Para habilitarlo será necesario configurar un cliente OAuth de Google y validar la identidad desde el servidor en el Hito 3. El servidor deberá autenticar cada solicitud y verificar los roles y la propiedad de cada recurso. No se almacenan contraseñas ni tokens reales en el navegador, y no se efectúan pagos.
+La interfaz utiliza una identidad ejecutiva en azul marino y amarillo pastel. El diseño se probó en escritorio y móvil, incluidos los estados de navegación y los formularios.
+
+**Importante:** el acceso, los roles y las operaciones de esta versión son demostrativos. La validación realizada en React no protege recursos reales. El botón «Continuar con Google» está incorporado visualmente en el inicio de sesión y el registro, pero el flujo OAuth todavía no está activado. Para habilitarlo será necesario configurar un cliente OAuth de Google y validar la identidad desde el servidor en el Hito 3. El servidor deberá autenticar cada solicitud y verificar los roles y la propiedad de cada recurso. No se almacenan contraseñas ni tokens reales en el navegador, y no se efectúan pagos.
