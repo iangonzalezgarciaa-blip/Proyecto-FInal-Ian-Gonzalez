@@ -66,7 +66,7 @@ Durante el proyecto académico los pagos serán simulados. No almacenaré númer
 
 El frontend conserva el diseño visual de THAIGAX y permite recorrer sus principales áreas. Las sesiones, favoritos, carrito y publicaciones de demostración se administran desde Context API. El navegador conserva únicamente el carrito, favoritos y publicaciones de ejemplo; no persiste los datos personales introducidos en los formularios de acceso.
 
-Validé el frontend con una instalación limpia mediante `npm ci`, auditoría de dependencias, ESLint y compilación de Vite. También recorrí los flujos principales con Chromium headless en escritorio y móvil. La evidencia y el alcance de esas pruebas están registrados en la lista de comprobación del Hito 2.
+Validé el frontend con una instalación limpia mediante `npm ci --legacy-peer-deps` en Node.js 22.13.0/npm 10.9.2, auditoría de dependencias, ESLint y compilación de Vite. También recorrí los flujos principales con Chromium headless en escritorio y móvil. La evidencia y el alcance de esas pruebas están registrados en la lista de comprobación del Hito 2.
 
 ## Mi visión a futuro
 
