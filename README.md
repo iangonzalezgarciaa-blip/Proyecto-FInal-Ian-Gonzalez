@@ -1,6 +1,6 @@
 # THAIGAX — Servicios, soluciones y comunidad
 
-**Etapa actual: Hito 2 — Desarrollo frontend**
+**Etapa actual: Hito 2 — Frontend implementado y validado**
 
 Estoy desarrollando THAIGAX como un espacio digital para contratar servicios, compartir conocimientos y participar en experiencias. Mi objetivo es acercar soluciones profesionales y creativas a personas de Chile y del resto de Latinoamérica, con información clara, precios visibles y atención directa.
 
@@ -66,7 +66,7 @@ Durante el proyecto académico los pagos serán simulados. No almacenaré númer
 
 El frontend conserva el diseño visual de THAIGAX y permite recorrer sus principales áreas. Las sesiones, favoritos, carrito y publicaciones de demostración se administran desde Context API. El navegador conserva únicamente el carrito, favoritos y publicaciones de ejemplo; no persiste los datos personales introducidos en los formularios de acceso.
 
-La instalación de dependencias, la generación del archivo de bloqueo y las pruebas de ejecución deben verificarse en el equipo local con acceso al registro de paquetes. El estado de esa comprobación queda indicado en la lista del Hito 2.
+Validé el frontend con una instalación limpia mediante `npm ci`, auditoría de dependencias, ESLint y compilación de Vite. También recorrí los flujos principales con Chromium headless en escritorio y móvil. La evidencia y el alcance de esas pruebas están registrados en la lista de comprobación del Hito 2.
 
 ## Mi visión a futuro
 
