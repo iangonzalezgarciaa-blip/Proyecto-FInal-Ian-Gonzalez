@@ -6,7 +6,7 @@ El frontend del Hito 2 está implementado y validado respecto de los cinco crite
 
 | Requisito de la pauta | Puntaje máximo | Evidencia | Estado |
 |---|---:|---|---|
-| Crear el proyecto con npx e instalar dependencias | 1 | `frontend/package.json`, `frontend/package-lock.json`, `frontend/vite.config.js` y `04-dependencias.md` | Completo: comprobé el generador oficial `create-vite` con plantilla React en un entorno limpio, instalé sus dependencias y verifiqué la instalación reproducible de la aplicación integrada mediante `npm ci`. |
+| Crear el proyecto con npx e instalar dependencias | 1 | `frontend/package.json`, `frontend/package-lock.json`, `frontend/vite.config.js` y `04-dependencias.md` | Completo: comprobé el generador oficial `create-vite` con plantilla React en un entorno limpio, instalé sus dependencias y verifiqué la instalación reproducible de la aplicación integrada mediante `npm ci --legacy-peer-deps`. |
 | Implementar React Router | 3 | `frontend/src/App.jsx` y `frontend/src/componentes/RutaProtegida.jsx` | Completo: rutas públicas, privadas y con perfil requerido; probé la redirección al acceso cuando la ruta está protegida. |
 | Componentes reutilizables con props y renderizado dinámico | 1 | `frontend/src/componentes/TarjetaServicio.jsx`, `Marco.jsx` y páginas de catálogo | Completo: las tarjetas reciben datos mediante props y se generan desde arreglos de servicios y categorías. |
 | Utilizar Hooks | 2 | `frontend/src/contexto/AppContext.jsx`, `frontend/src/hooks/useTitulo.js` y páginas | Completo: uso de `useState`, `useEffect`, `useContext`, `useMemo`, `useCallback` y un hook propio. |
@@ -56,4 +56,4 @@ El Hito 1 recibió una evaluación favorable. La recomendación sobre detalle de
 
 La revisión responsive se realizó con Chromium headless en resoluciones de escritorio y móvil. Como mejora complementaria, antes de una entrega pública conviene repetir la inspección en dispositivos físicos y con tecnologías de asistencia.
 
-**Cierre técnico:** los cinco criterios de desarrollo frontend están implementados y las pruebas descritas pasaron. La nota definitiva y la aceptación académica corresponden al docente.
+**Cierre técnico:** los cinco criterios de desarrollo frontend están implementados y las pruebas descritas pasaron. La ejecución final de GitHub Actions está disponible en https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/runs/49019049975. La nota definitiva y la aceptación académica corresponden al docente.
