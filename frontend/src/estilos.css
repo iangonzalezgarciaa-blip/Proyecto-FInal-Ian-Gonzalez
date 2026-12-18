@@ -260,3 +260,117 @@ main { min-height: 65vh; }
   line-height: 1.5;
 }
 .nota-visual { background: #FFF8E3; border-color: #E7D89D; }
+
+
+/* Identidad corporativa viva: acentos amarillos, bloques de alto contraste y detalles gráficos. */
+.portada-corporativa {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 86% 10%, rgba(232, 212, 141, .30), transparent 24%),
+    linear-gradient(120deg, #F4F6FA 0%, #EEF3F8 64%, #FAF7EC 100%);
+}
+.portada-corporativa::before {
+  content: "";
+  position: absolute;
+  top: -120px;
+  right: -90px;
+  width: 300px;
+  height: 300px;
+  border: 35px solid rgba(232, 212, 141, .22);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.portada-corporativa .portada-contenido,
+.portada-corporativa .portada-visual { position: relative; z-index: 1; }
+.portada-corporativa h1 em { color: #B28B2C; }
+.portada-corporativa .portada-bajada { max-width: 585px; }
+.panel-visual-vivo {
+  position: relative;
+  overflow: hidden;
+  border-color: #C9D5E3;
+  background: linear-gradient(145deg, #FFFFFF 0%, #E6EDF5 72%, #F8F1D9 100%);
+}
+.panel-visual-vivo::after {
+  content: "";
+  position: absolute;
+  width: 135px;
+  height: 135px;
+  top: -48px;
+  right: -38px;
+  border-radius: 50%;
+  background: rgba(232, 212, 141, .56);
+}
+.sello-visual {
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #173756 !important;
+  background: #F7EBC0;
+  font-size: 9px !important;
+  font-weight: 900;
+  letter-spacing: .11em;
+}
+.panel-visual-vivo strong { position: relative; z-index: 1; color: #173756; font-size: 31px; }
+.visual-barras { display: flex; gap: 8px; align-items: end; height: 42px; }
+.visual-barras i { display: block; width: 25%; border-radius: 7px 7px 2px 2px; background: #1F3B5B; }
+.visual-barras i:nth-child(1) { height: 45%; }
+.visual-barras i:nth-child(2) { height: 72%; background: #E8D48D; }
+.visual-barras i:nth-child(3) { height: 100%; background: #6F8BA8; }
+.franja-corporativa {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 32px;
+  border: 1px solid #D4DEEA;
+  border-radius: 23px;
+  background: linear-gradient(110deg, #122C49, #1F456D);
+  color: white;
+  box-shadow: 0 18px 45px rgba(18, 44, 73, .14);
+}
+.franja-corporativa .ceja { color: #F0D98F; }
+.franja-corporativa h2 { margin: 0 0 8px; color: white; font-size: clamp(23px, 3vw, 32px); }
+.franja-corporativa p:not(.ceja) { margin: 0; max-width: 660px; color: #D6E1EC; }
+.corporativa-icono {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  color: #173756;
+  background: #E8D48D;
+}
+.franja-corporativa .boton-secundario { border-color: #E8D48D; color: #173756; background: #F5E8B9; white-space: nowrap; }
+.franja-corporativa .boton-secundario:hover { background: #FFEFAF; }
+.beneficios-corporativos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.beneficios-corporativos article {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
+  column-gap: 11px;
+  row-gap: 5px;
+  padding: 20px;
+  border: 1px solid var(--borde);
+  border-radius: 15px;
+  background: white;
+}
+.beneficios-corporativos article svg { grid-row: span 2; color: #B28B2C; }
+.beneficios-corporativos article strong { color: #1F3B5B; font-size: 13px; }
+.beneficios-corporativos article span { color: var(--secundario); font-size: 11px; }
+.estado-carga { min-height: 50vh; display: grid; place-items: center; color: var(--secundario); font-weight: 750; }
+.google-login { display: flex; justify-content: center; min-height: 42px; }
+@media (max-width: 760px) {
+  .franja-corporativa { grid-template-columns: auto 1fr; padding: 22px; }
+  .franja-corporativa .boton { grid-column: 1 / -1; }
+  .beneficios-corporativos { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .franja-corporativa { grid-template-columns: 1fr; padding: 20px; }
+  .franja-corporativa .boton { grid-column: auto; }
+}

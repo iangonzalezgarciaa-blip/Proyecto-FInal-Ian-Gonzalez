@@ -7,7 +7,7 @@ Al volver a leer el criterio de diseño de la base de datos, me di cuenta de que
 ## Criterios generales que definí
 
 - Utilizaré PostgreSQL con identificadores UUID para las entidades principales.
-- Guardaré fechas y horas como TIMESTAMPTZ en UTC. Las partidas conservarán, además, una zona horaria IANA para mostrar correctamente la hora local.
+- Guardaré fechas y horas como TIMESTAMPTZ en UTC. Las fechas de pedidos y comunicaciones se almacenarán en UTC.
 - Guardaré importes como enteros en centavos (BIGINT) y mantendré el código de moneda explícito, inicialmente USD.
 - Declararé claves primarias, claves foráneas, restricciones UNIQUE, comprobaciones e índices según corresponda.
 - No confiaré en los precios enviados por el navegador: el servidor volverá a consultar el precio vigente al crear un pedido.
@@ -24,8 +24,8 @@ En las siguientes tablas indico los atributos, sus tipos orientativos de Postgre
 | Tabla | Atributos y restricciones |
 |---|---|
 | **usuarios** | **id UUID PK**; nombre_visible VARCHAR(80) NOT NULL; correo_normalizado VARCHAR(254) NOT NULL UK; hash_contrasena TEXT NOT NULL; pais_codigo CHAR(2); zona_horaria VARCHAR(60); preferencias JSONB NOT NULL DEFAULT '{}'; estado VARCHAR(20) NOT NULL DEFAULT 'activo'; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); fecha_actualizacion TIMESTAMPTZ NOT NULL DEFAULT now(). |
-| **roles** | **id UUID PK**; codigo VARCHAR(40) NOT NULL UK; nombre VARCHAR(80) NOT NULL; descripcion TEXT. |
-| **usuarios_roles** | **id_usuario UUID FK → usuarios.id NOT NULL**; **id_rol UUID FK → roles.id NOT NULL**; asignado_en TIMESTAMPTZ NOT NULL DEFAULT now(); PK compuesta (id_usuario, id_rol). |
+| **perfiles_acceso** | **id UUID PK**; codigo VARCHAR(40) NOT NULL UK; nombre VARCHAR(80) NOT NULL; descripcion TEXT. |
+| **usuarios_perfiles** | **id_usuario UUID FK → usuarios.id NOT NULL**; **id_perfil UUID FK → perfiles_acceso.id NOT NULL**; asignado_en TIMESTAMPTZ NOT NULL DEFAULT now(); PK compuesta (id_usuario, id_perfil). |
 | **sesiones_renovacion** | **id UUID PK**; id_usuario UUID FK → usuarios.id NOT NULL; hash_token TEXT NOT NULL UK; familia_token UUID NOT NULL; creado_en TIMESTAMPTZ NOT NULL DEFAULT now(); vence_en TIMESTAMPTZ NOT NULL; revocada_en TIMESTAMPTZ; rotada_en TIMESTAMPTZ. |
 
 ### 2. Proveedores, verificaciones y catálogo
@@ -50,7 +50,7 @@ En las siguientes tablas indico los atributos, sus tipos orientativos de Postgre
 | **resenas** | **id UUID PK**; id_pedido UUID FK → pedidos.id NOT NULL; id_autor UUID FK → usuarios.id NOT NULL; puntuacion SMALLINT NOT NULL CHECK (puntuacion BETWEEN 1 AND 5); comentario TEXT; estado VARCHAR(20) NOT NULL DEFAULT 'publicada'; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); UK (id_pedido) para permitir una sola reseña por pedido elegible. |
 | **favoritos** | **id_usuario UUID FK → usuarios.id NOT NULL**; **id_servicio UUID FK → servicios.id NOT NULL**; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); PK compuesta (id_usuario, id_servicio). |
 
-### 4. Comunidad, atención y partidas
+### 4. Comunidad, atención y auditoría
 
 | Tabla | Atributos y restricciones |
 |---|---|
@@ -60,8 +60,6 @@ En las siguientes tablas indico los atributos, sus tipos orientativos de Postgre
 | **denuncias_contenido** | **id UUID PK**; id_reportante UUID FK → usuarios.id NOT NULL; tipo_contenido VARCHAR(30) NOT NULL; id_contenido UUID NOT NULL; motivo VARCHAR(80) NOT NULL; detalle TEXT; estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'; id_moderador UUID FK → usuarios.id; resolucion TEXT; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); fecha_resolucion TIMESTAMPTZ. id_contenido se valida según tipo_contenido en la lógica del servidor, porque puede apuntar a distintas tablas. |
 | **solicitudes_atencion** | **id UUID PK**; id_creador UUID FK → usuarios.id NOT NULL; id_asignado UUID FK → usuarios.id; asunto VARCHAR(160) NOT NULL; categoria VARCHAR(60) NOT NULL; prioridad VARCHAR(16) NOT NULL DEFAULT 'normal'; estado VARCHAR(20) NOT NULL DEFAULT 'abierta'; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); fecha_actualizacion TIMESTAMPTZ NOT NULL DEFAULT now(); fecha_cierre TIMESTAMPTZ. |
 | **mensajes_atencion** | **id UUID PK**; id_solicitud UUID FK → solicitudes_atencion.id NOT NULL; id_autor UUID FK → usuarios.id NOT NULL; contenido TEXT NOT NULL; tipo VARCHAR(20) NOT NULL DEFAULT 'mensaje' (mensaje visible o nota interna autorizada); fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(). |
-| **partidas** | **id UUID PK**; id_proveedor UUID FK → proveedores.id NOT NULL; titulo VARCHAR(140) NOT NULL; sistema VARCHAR(100) NOT NULL; descripcion TEXT NOT NULL; fecha_inicio TIMESTAMPTZ NOT NULL; zona_horaria VARCHAR(60) NOT NULL; duracion_minutos INTEGER NOT NULL CHECK (duracion_minutos > 0); cupo_maximo SMALLINT NOT NULL CHECK (cupo_maximo > 0); precio_centavos BIGINT NOT NULL CHECK (precio_centavos >= 0); moneda CHAR(3) NOT NULL DEFAULT 'USD'; requisitos JSONB NOT NULL DEFAULT '[]'; estado VARCHAR(20) NOT NULL DEFAULT 'borrador'; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(); fecha_actualizacion TIMESTAMPTZ NOT NULL DEFAULT now(). |
-| **reservas_partida** | **id UUID PK**; id_partida UUID FK → partidas.id NOT NULL; id_usuario UUID FK → usuarios.id NOT NULL; estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'; precio_snapshot_centavos BIGINT NOT NULL CHECK (precio_snapshot_centavos >= 0); moneda CHAR(3) NOT NULL DEFAULT 'USD'; fecha_reserva TIMESTAMPTZ NOT NULL DEFAULT now(); fecha_cancelacion TIMESTAMPTZ; UK (id_partida, id_usuario) para impedir reservas duplicadas de la misma cuenta en una partida. |
 | **registros_auditoria** | **id UUID PK**; id_actor UUID FK → usuarios.id; accion VARCHAR(100) NOT NULL; tipo_entidad VARCHAR(60) NOT NULL; id_entidad UUID; detalle JSONB NOT NULL DEFAULT '{}'; id_solicitud UUID; fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(). |
 
 ## Relaciones y cardinalidades
@@ -94,23 +92,17 @@ Defino las relaciones principales de la siguiente manera:
 | Usuario — Denuncias | 1:N | Se registra quién reportó y quién revisó el contenido. |
 | Usuario — Solicitudes de atención | 1:N | Cada solicitud tiene un creador y puede tener una persona asignada. |
 | Solicitud — Mensajes | 1:N | Cada mensaje pertenece a una solicitud privada. |
-| Proveedor — Partidas | 1:N | El proveedor o Director de Juego aprobado administra sus partidas. |
-| Partida — Reservas | 1:N | Cada reserva pertenece a una partida. |
-| Usuario — Reservas | 1:N | Cada reserva identifica a su participante. |
 | Usuario — Registros de auditoría | 1:N | El actor puede quedar asociado a sus acciones registradas. |
 
 ## Reglas de integridad y seguridad de los datos
 
 1. El correo normalizado, el alias del proveedor y los alias públicos definidos como únicos no podrán repetirse.
-2. Las relaciones entre usuarios y roles no admitirán asignaciones duplicadas.
+2. Las relaciones entre usuarios y perfiles de acceso no admitirán asignaciones duplicadas.
 3. Un proveedor solo podrá modificar servicios y paquetes de su propiedad; la autorización se comprobará en el servidor.
 4. El servidor recalculará el precio del pedido a partir del paquete vigente y guardará una copia de los datos y condiciones aceptados.
 5. Las reseñas se admitirán únicamente para pedidos completados y elegibles. La aplicación verificará que el autor sea el comprador.
-6. Las reservas confirmadas no podrán superar el cupo. La creación o confirmación se ejecutará en una transacción con bloqueo adecuado.
 7. Las solicitudes y mensajes de atención serán visibles solo para su creador, la persona asignada y el personal expresamente autorizado.
 8. Las notas internas de atención no se expondrán al cliente.
-9. Los cambios sensibles de cuenta, permisos, publicaciones, pedidos, pagos, reservas y moderación se registrarán en auditoría.
-10. Los pedidos, pagos y reservas conservarán trazabilidad; se preferirá el archivado o cambio de estado frente al borrado físico.
 11. Los datos de tarjetas y códigos de seguridad no formarán parte de este modelo.
 12. Las evidencias de verificación y documentación profesional se tratarán como referencias privadas, con acceso restringido y política de conservación.
 
@@ -121,7 +113,6 @@ Además de las claves primarias y restricciones únicas, crearé índices para l
 - servicios(id_categoria, estado) y servicios(id_proveedor, estado).
 - pedidos(id_cliente, fecha_creacion) y pedidos(id_proveedor, fecha_creacion).
 - etapas_pedido(id_pedido, numero).
-- reservas_partida(id_partida, estado).
 - temas_comunidad(id_espacio, fecha_creacion).
 - mensajes_atencion(id_solicitud, fecha_creacion).
 - sesiones_renovacion(id_usuario, vence_en).
@@ -134,4 +125,3 @@ El archivo ../diagramas/modelo-relacional.svg muestra una vista general de las e
 
 ## Preparación para futuras versiones
 
-Separé el núcleo reutilizable —cuentas, roles, proveedores, catálogo, pedidos, pagos, reputación, comunidad y atención— de las características de cada especialidad. Así puedo incorporar nuevas categorías de servicios y más Directores de Juego sin tener que rediseñar la estructura básica del marketplace.

@@ -18,7 +18,6 @@ tags:
   - name: Pedidos y pagos
   - name: Favoritos y reseñas
   - name: Comunidad
-  - name: Partidas y reservas
   - name: Atención
 paths:
   /salud:
@@ -923,160 +922,6 @@ paths:
           $ref: '#/components/responses/Error'
         default:
           $ref: '#/components/responses/Error'
-  /partidas:
-    get:
-      tags: [Partidas y reservas]
-      summary: Buscar partidas publicadas
-      parameters:
-        - name: sistema
-          in: query
-          schema:
-            type: string
-        - name: fechaDesde
-          in: query
-          schema:
-            type: string
-            format: date-time
-        - name: fechaHasta
-          in: query
-          schema:
-            type: string
-            format: date-time
-        - $ref: '#/components/parameters/Pagina'
-        - $ref: '#/components/parameters/Limite'
-      responses:
-        '200':
-          description: Partidas disponibles
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ListaPartidas'
-        default:
-          $ref: '#/components/responses/Error'
-    post:
-      tags: [Partidas y reservas]
-      summary: Publicar una partida como Director de Juego aprobado
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/NuevaPartida'
-      responses:
-        '201':
-          description: Partida creada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RespuestaPartida'
-        '403':
-          $ref: '#/components/responses/Error'
-        default:
-          $ref: '#/components/responses/Error'
-  /partidas/{idPartida}:
-    parameters:
-      - name: idPartida
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-    get:
-      tags: [Partidas y reservas]
-      summary: Consultar el detalle de una partida
-      responses:
-        '200':
-          description: Detalle de la partida
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RespuestaPartida'
-        '404':
-          $ref: '#/components/responses/Error'
-        default:
-          $ref: '#/components/responses/Error'
-    patch:
-      tags: [Partidas y reservas]
-      summary: Modificar una partida propia
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ActualizarPartida'
-      responses:
-        '200':
-          description: Partida actualizada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RespuestaPartida'
-        '403':
-          $ref: '#/components/responses/Error'
-        default:
-          $ref: '#/components/responses/Error'
-    delete:
-      tags: [Partidas y reservas]
-      summary: Cancelar una partida propia conservando sus reservas
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Partida cancelada; no devuelve cuerpo.
-        '403':
-          $ref: '#/components/responses/Error'
-        default:
-          $ref: '#/components/responses/Error'
-  /partidas/{idPartida}/reservas:
-    parameters:
-      - name: idPartida
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-    post:
-      tags: [Partidas y reservas]
-      summary: Reservar una plaza con comprobación transaccional de cupo
-      security:
-        - bearerAuth: []
-      responses:
-        '201':
-          description: Plaza reservada con copia del precio
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RespuestaReserva'
-        '409':
-          $ref: '#/components/responses/Error'
-        default:
-          $ref: '#/components/responses/Error'
-  /mis-reservas:
-    get:
-      tags: [Partidas y reservas]
-      summary: Consultar las reservas de la cuenta
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: estado
-          in: query
-          schema:
-            type: string
-        - $ref: '#/components/parameters/Pagina'
-        - $ref: '#/components/parameters/Limite'
-      responses:
-        '200':
-          description: Reservas propias
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ListaReservas'
-        default:
-          $ref: '#/components/responses/Error'
   /solicitudes-atencion:
     get:
       tags: [Atención]
@@ -1610,88 +1455,6 @@ components:
           type: string
           minLength: 1
           maxLength: 8000
-    NuevaPartida:
-      type: object
-      additionalProperties: false
-      required: [titulo, sistema, descripcion, fechaInicio, zonaHoraria, duracionMinutos, cupoMaximo, precioUsdCentavos]
-      properties:
-        titulo:
-          type: string
-          minLength: 5
-          maxLength: 140
-        sistema:
-          type: string
-          minLength: 2
-          maxLength: 100
-        descripcion:
-          type: string
-          minLength: 20
-          maxLength: 12000
-        fechaInicio:
-          type: string
-          format: date-time
-        zonaHoraria:
-          type: string
-          maxLength: 60
-          description: Identificador de zona horaria IANA, por ejemplo America/Santiago.
-        duracionMinutos:
-          type: integer
-          minimum: 30
-          maximum: 720
-        cupoMaximo:
-          type: integer
-          minimum: 1
-          maximum: 20
-        precioUsdCentavos:
-          type: integer
-          minimum: 0
-        requisitos:
-          type: array
-          items:
-            type: string
-            maxLength: 300
-    ActualizarPartida:
-      type: object
-      additionalProperties: false
-      minProperties: 1
-      properties:
-        titulo:
-          type: string
-          minLength: 5
-          maxLength: 140
-        sistema:
-          type: string
-          minLength: 2
-          maxLength: 100
-        descripcion:
-          type: string
-          minLength: 20
-          maxLength: 12000
-        fechaInicio:
-          type: string
-          format: date-time
-        zonaHoraria:
-          type: string
-          maxLength: 60
-        duracionMinutos:
-          type: integer
-          minimum: 30
-          maximum: 720
-        cupoMaximo:
-          type: integer
-          minimum: 1
-          maximum: 20
-        precioUsdCentavos:
-          type: integer
-          minimum: 0
-        requisitos:
-          type: array
-          items:
-            type: string
-            maxLength: 300
-        estado:
-          type: string
-          enum: [borrador, publicada, cancelada]
     NuevaSolicitudAtencion:
       type: object
       additionalProperties: false
@@ -1902,7 +1665,7 @@ components:
                     type: [string, 'null']
     PedidoResumen:
       type: object
-      required: [id, estado, totalCentavos, moneda, fechaCreacion, rolDeLaCuenta]
+      required: [id, estado, totalCentavos, moneda, fechaCreacion, relacionDeLaCuenta]
       properties:
         id:
           type: string
@@ -1916,7 +1679,7 @@ components:
         fechaCreacion:
           type: string
           format: date-time
-        rolDeLaCuenta:
+        relacionDeLaCuenta:
           type: string
           enum: [cliente, proveedor, administrador]
     ElementoPedido:
@@ -2080,61 +1843,6 @@ components:
         autorPublico:
           type: string
         fechaCreacion:
-          type: string
-          format: date-time
-    Partida:
-      type: object
-      required: [id, titulo, sistema, fechaInicio, zonaHoraria, duracionMinutos, cupoMaximo, precioCentavos, moneda, estado]
-      properties:
-        id:
-          type: string
-          format: uuid
-        titulo:
-          type: string
-        sistema:
-          type: string
-        descripcion:
-          type: string
-        director:
-          type: string
-        fechaInicio:
-          type: string
-          format: date-time
-        zonaHoraria:
-          type: string
-        duracionMinutos:
-          type: integer
-        cupoMaximo:
-          type: integer
-        cuposDisponibles:
-          type: integer
-        precioCentavos:
-          type: integer
-        moneda:
-          type: string
-        requisitos:
-          type: array
-          items:
-            type: string
-        estado:
-          type: string
-    Reserva:
-      type: object
-      required: [id, idPartida, estado, precioSnapshotCentavos, moneda, fechaReserva]
-      properties:
-        id:
-          type: string
-          format: uuid
-        idPartida:
-          type: string
-          format: uuid
-        estado:
-          type: string
-        precioSnapshotCentavos:
-          type: integer
-        moneda:
-          type: string
-        fechaReserva:
           type: string
           format: date-time
     SolicitudAtencion:
@@ -2407,46 +2115,6 @@ components:
       properties:
         datos:
           $ref: '#/components/schemas/Respuesta'
-        meta:
-          $ref: '#/components/schemas/Meta'
-    ListaPartidas:
-      type: object
-      required: [datos, paginacion, meta]
-      properties:
-        datos:
-          type: array
-          items:
-            $ref: '#/components/schemas/Partida'
-        paginacion:
-          $ref: '#/components/schemas/Paginacion'
-        meta:
-          $ref: '#/components/schemas/Meta'
-    RespuestaPartida:
-      type: object
-      required: [datos, meta]
-      properties:
-        datos:
-          $ref: '#/components/schemas/Partida'
-        meta:
-          $ref: '#/components/schemas/Meta'
-    RespuestaReserva:
-      type: object
-      required: [datos, meta]
-      properties:
-        datos:
-          $ref: '#/components/schemas/Reserva'
-        meta:
-          $ref: '#/components/schemas/Meta'
-    ListaReservas:
-      type: object
-      required: [datos, paginacion, meta]
-      properties:
-        datos:
-          type: array
-          items:
-            $ref: '#/components/schemas/Reserva'
-        paginacion:
-          $ref: '#/components/schemas/Paginacion'
         meta:
           $ref: '#/components/schemas/Meta'
     ListaSolicitudesAtencion:

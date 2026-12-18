@@ -7,7 +7,6 @@ digraph THAIGAX_NAVEGACION {
     INICIO [label="Inicio\nBuscador y categorías"];
     CATALOGO [label="Galería de servicios"];
     DETALLE [label="Detalle del servicio"];
-    PARTIDAS [label="Catálogo de partidas"];
     COMUNIDAD [label="Comunidad\nlectura pública"];
     REGISTRO [label="Registro"];
     ACCESO [label="Inicio de sesión"];
@@ -19,15 +18,13 @@ digraph THAIGAX_NAVEGACION {
     FAVORITOS [label="Favoritos"];
     ATENCION [label="Solicitudes privadas"];
     PROVEEDOR [label="Panel de proveedor\noperaciones de servicios"];
-    DIRECTOR [label="Panel de Director de Juego\npublicar y gestionar partidas"];
     ADMIN [label="Administración\nmoderación y auditoría"];
   }
-  INICIO -> CATALOGO; INICIO -> PARTIDAS; INICIO -> COMUNIDAD; INICIO -> REGISTRO;
+  INICIO -> CATALOGO; INICIO -> COMUNIDAD; INICIO -> REGISTRO;
   CATALOGO -> DETALLE; DETALLE -> ACCESO [label="contratar"];
-  PARTIDAS -> ACCESO [label="reservar plaza"]; COMUNIDAD -> ACCESO [label="participar"];
+  COMUNIDAD -> ACCESO [label="participar"];
   REGISTRO -> ACCESO; ACCESO -> PERFIL [label="sesión válida"];
   PERFIL -> PEDIDOS; PERFIL -> FAVORITOS; PERFIL -> ATENCION;
   PERFIL -> PROVEEDOR [label="perfil aprobado"];
-  PERFIL -> DIRECTOR [label="Director aprobado"];
   PERFIL -> ADMIN [label="permiso administrativo"];
 }

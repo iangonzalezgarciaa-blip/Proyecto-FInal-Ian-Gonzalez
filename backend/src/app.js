@@ -13,6 +13,7 @@ export function createApp({ pool, config, logger = null }) {
   const app = express();
   const log = logger || pino({ level: config.logLevel });
   app.locals.config = config;
+  app.locals.logger = log;
   app.disable("x-powered-by");
   app.set("trust proxy", config.trustProxy ? 1 : false);
   app.use(requestId);
@@ -38,8 +39,9 @@ export function createApp({ pool, config, logger = null }) {
   }));
   app.use(helmet({
     contentSecurityPolicy: { directives: {
-      defaultSrc: ["'none'"], baseUri: ["'none'"], frameAncestors: ["'none'"], formAction: ["'none'"],
-      upgradeInsecureRequests: config.nodeEnv === "production" ? [] : null,
+      defaultSrc: ["'none'"], baseUri: ["'none'"], frameAncestors: ["'none'"],
+      formAction: ["'none'"], objectSrc: ["'none'"],
+      ...(config.nodeEnv === "production" ? { upgradeInsecureRequests: [] } : {}),
     } },
     referrerPolicy: { policy: "no-referrer" },
   }));
@@ -49,6 +51,12 @@ export function createApp({ pool, config, logger = null }) {
     windowMs: 60 * 1000, limit: 120, standardHeaders: "draft-8", legacyHeaders: false,
     message: { error: { code: "LIMITE_DE_SOLICITUDES", message: "Se alcanzó el límite de solicitudes. Intenta más tarde." } },
   });
+  const globalLimiter = rateLimit({
+    windowMs: 60 * 1000, limit: 120, standardHeaders: "draft-8", legacyHeaders: false,
+    message: { error: { code: "LIMITE_DE_SOLICITUDES", message: "Se alcanzó el límite de solicitudes. Intenta más tarde." } },
+  });
+  app.use("/api/v1", globalLimiter);
+
   app.get("/api/v1/health", async (_req, res, next) => {
     try {
       await pool.query("SELECT 1");

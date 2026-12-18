@@ -6,7 +6,6 @@ i18n.use(initReactI18next).init({
     es: { translation: {
       "nav.inicio": "Inicio",
       "nav.servicios": "Servicios",
-      "nav.partidas": "Partidas",
       "nav.comunidad": "Comunidad",
       "nav.ayuda": "Ayuda",
       "nav.publicar": "Publicar un servicio",
@@ -18,7 +17,6 @@ i18n.use(initReactI18next).init({
     pt: { translation: {
       "nav.inicio": "Início",
       "nav.servicios": "Serviços",
-      "nav.partidas": "Partidas",
       "nav.comunidad": "Comunidade",
       "nav.ayuda": "Ajuda",
       "nav.publicar": "Publicar um serviço",

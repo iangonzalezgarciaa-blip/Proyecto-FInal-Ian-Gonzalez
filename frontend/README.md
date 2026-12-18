@@ -1,11 +1,11 @@
 # Interfaz de THAIGAX
 
-Esta carpeta contiene la aplicación frontend de THAIGAX, creada con React y Vite. Conserva el prototipo estático del Hito 1 en la carpeta `../prototipo`; esta aplicación es su evolución para el Hito 2.
+Aplicación React y Vite para una plataforma corporativa de servicios profesionales, creativos y digitales.
 
 ## Requisitos
 
-- Node.js 22.13.0 o superior.
-- npm incluido con Node.js.
+- Node.js 22.13.0 o superior para la interfaz.
+- npm.
 
 ## Instalación y ejecución
 
@@ -17,9 +17,9 @@ npm ci --legacy-peer-deps
 npm run dev
 ```
 
-El archivo `package-lock.json` está versionado. En Node.js 22.13.0 con npm 10.9.2 ejecuto `npm ci --legacy-peer-deps` para resolver un peer opcional de AJV compartido por `@hookform/resolvers` y ESLint. Esta combinación está comprobada en GitHub Actions. Cuando agregue o actualice paquetes, utilizaré `npm install` y guardaré los cambios de `package.json` y `package-lock.json`.
+Vite reenvía las solicitudes `/api` a `http://localhost:4000` durante el desarrollo. Puedes cambiar el destino con `VITE_API_PROXY_TARGET`. Para apuntar a otro origen en un entorno publicado, define `VITE_API_URL`.
 
-Para revisar el código y crear la compilación de producción:
+## Comprobaciones
 
 ```bash
 npm run lint
@@ -27,23 +27,25 @@ npm run build
 npm run preview
 ```
 
-El workflow de GitHub Actions ejecuta `npm ci --legacy-peer-deps`, auditoría de dependencias, ESLint y compilación en cada cambio relevante del frontend.
-
 ## Estructura
 
 - `src/componentes`: marco general, tarjetas y protección de rutas.
-- `src/contexto`: estado global mediante Context API.
-- `src/datos`: categorías y publicaciones de ejemplo.
+- `src/contexto`: Context API y llamadas a la API.
+- `src/datos`: categorías y contenido local que aún sirve como ejemplo.
 - `src/hooks`: hooks reutilizables.
 - `src/paginas`: pantallas agrupadas por área funcional.
 - `src/idiomas.js`: configuración inicial de i18next.
-- `src/estilos.css`: identidad visual y adaptación responsive.
-- `public/identidad`: logotipo de THAIGAX.
+- `src/estilos.css`: identidad azul marino y amarillo pastel, responsive.
+- `public/identidad`: logotipo.
 
-## Alcance de esta etapa
+## Autenticación
 
-La aplicación demuestra navegación pública y privada, componentes reutilizables, propiedades, Hooks y Context API. La sesión de demostración se mantiene en memoria; el carrito, los favoritos y las publicaciones de ejemplo se conservan en `localStorage`. Los datos personales escritos en los formularios no se persisten.
+Registro e inicio de sesión llaman a `POST /api/v1/auth/register` y `POST /api/v1/auth/login`. El token de acceso se mantiene en memoria de React; el refresh token no se almacena en localStorage y se entrega mediante cookie HttpOnly. Las solicitudes que cambian estado incluyen el token CSRF y las cookies.
 
-La interfaz utiliza una identidad ejecutiva en azul marino y amarillo pastel. El diseño se probó en escritorio y móvil, incluidos los estados de navegación y los formularios.
+El botón de Google usa Google Identity Services cuando se define `VITE_GOOGLE_CLIENT_ID`. El servidor valida el ID token con `GOOGLE_CLIENT_ID`. Sin ambos valores la interfaz no habilita un inicio de sesión falso y muestra que falta configuración.
 
-**Importante:** el acceso, los roles y las operaciones de esta versión son demostrativos. La validación realizada en React no protege recursos reales. El botón «Continuar con Google» está incorporado visualmente en el inicio de sesión y el registro, pero el flujo OAuth todavía no está activado. Para habilitarlo será necesario configurar un cliente OAuth de Google y validar la identidad desde el servidor en el Hito 3. El servidor deberá autenticar cada solicitud y verificar los roles y la propiedad de cada recurso. No se almacenan contraseñas ni tokens reales en el navegador, y no se efectúan pagos.
+## Alcance actual
+
+El frontend ya consume el backend para registro, acceso, renovación, cierre de sesión e identidad de cuenta. El catálogo aún utiliza datos de ejemplo en el navegador y no todas las acciones del área privada tienen persistencia en PostgreSQL. Carrito, favoritos y publicación todavía son locales o de demostración. Los pedidos, pagos reales, recuperación de contraseña y correo de verificación no están habilitados.
+
+No introduzcas credenciales ni secretos en el código o en el repositorio. Usa variables de entorno protegidas en el alojamiento.

@@ -2,21 +2,24 @@
 
 ## Dirección visual
 
-Quiero que THAIGAX se vea amable, actual y profesional, sin parecer una tienda de lujo ni una plataforma fría. Evité el blanco puro, los fondos negros dominantes, los tonos arena y los colores demasiado brillantes.
+Quiero que THAIGAX se perciba como una empresa moderna, profesional y accesible: una imagen ejecutiva que transmita orden y confianza, pero que también tenga energía y personalidad.
 
 | Uso | Color | Código |
 |---|---|---|
-| Fondo principal | Gris verdoso pálido | `#E1E5DF` |
-| Superficies | Niebla suave | `#F0F2ED` |
-| Piedra secundaria | Piedra suave | `#BBC3B9` |
-| Acción principal | Salvia | `#718679` |
-| Acción secundaria | Azul gris | `#718588` |
-| Acento | Terracota apagada | `#A8796C` |
-| Texto principal | Carbón verdoso | `#26332E` |
-| Texto secundario | Gris pizarra | `#64716B` |
-| Bordes | Gris musgo | `#CBD2C9` |
+| Azul marino principal | Navegación y estructura | `#1F3B5B` |
+| Azul profundo | Fondos de alto contraste | `#122C49` |
+| Azul secundario | Enlaces y elementos informativos | `#6F8BA8` |
+| Amarillo pastel | Acciones destacadas y detalles | `#E8D48D` |
+| Amarillo suave | Fondos de acento | `#F7EBC0` |
+| Gris muy claro | Fondo y superficies | `#F4F6FA` |
+| Blanco | Tarjetas y formularios | `#FFFFFF` |
+| Texto principal | Lectura | `#263648` |
+| Texto secundario | Metadatos | `#647487` |
+| Bordes | Separadores | `#D4DEEA` |
 
-La piedra será secundaria y no dominará los fondos. Utilizaré superficies suaves y contraste suficiente para facilitar la lectura. La tipografía propuesta es Manrope, con una alternativa de sistema para no depender de una descarga externa.
+El azul marino mantiene la jerarquía visual y el amarillo pastel dirige la atención hacia llamadas a la acción, indicadores y pequeños detalles. Incorporaré bloques de color y recursos geométricos para dar vida a la portada, sin recargarla ni convertirla en una estética de lujo.
+
+La tipografía principal es Manrope, con una alternativa de sistema para no depender de una descarga externa.
 
 ## Logotipo
 
@@ -28,13 +31,13 @@ El archivo está en `../recursos/logotipo-thaigax.svg`.
 
 | N.º | Pantalla | Elementos principales | Acceso |
 |---|---|---|---|
-| 1 | Página de inicio | Buscador, categorías, servicios destacados, partidas, comunidad y ayuda. | Pública |
+| 1 | Página de inicio | Mensaje principal, buscador, categorías, servicios destacados, propuesta de valor y llamada a la acción. | Pública |
 | 2 | Registro de usuarios | Nombre, correo, contraseña y aceptación de condiciones. | Pública |
-| 3 | Inicio de sesión | Correo, contraseña y recuperación de acceso. | Pública |
+| 3 | Inicio de sesión | Correo, contraseña, acceso con Google y recuperación de acceso. | Pública |
 | 4 | Mi perfil | Datos personales, preferencias, pedidos, favoritos y seguridad. | Privada |
-| 5 | Crear una publicación | Título, categoría, descripción, modalidad, paquetes, precio, plazo y entregables. | Privada; proveedor autorizado |
+| 5 | Crear una publicación | Título, categoría, descripción, modalidad, paquetes, precio, plazo y entregables. | Privada; profesional autorizado |
 | 6 | Galería de publicaciones | Catálogo, búsqueda, filtros, orden y tarjetas de servicios. | Pública |
-| 7 | Detalle de una publicación | Descripción, proveedor, paquetes, entregables, opiniones válidas y contratación. | Lectura pública; contratar requiere sesión |
+| 7 | Detalle de una publicación | Descripción, profesional, paquetes, entregables, opiniones válidas y contratación. | Lectura pública; contratar requiere sesión |
 
 ## Pantallas adicionales
 
@@ -42,20 +45,17 @@ El archivo está en `../recursos/logotipo-thaigax.svg`.
 - Carrito y resumen del pedido.
 - Confirmación de pago académico simulado.
 - Historial y espacio de trabajo del pedido.
-- Comunidad: lista de temas y detalle de conversaciones.
-- Partidas: catálogo, detalle, calendario y reserva de cupo.
+- Comunidad: recursos, temas y conversaciones.
 - Centro de ayuda y creación de solicitud de atención.
 - Vista privada de solicitudes.
-- Panel de proveedor.
+- Panel profesional.
 - Panel administrativo y de moderación.
 
 ## Reglas para las tarjetas
 
-Todas las tarjetas de servicio utilizarán la misma jerarquía visual. Mostrarán categoría, título, descripción breve, responsable, precio inicial en USD, modalidad, plazo orientativo y estado de verificación cuando exista evidencia.
+Todas las tarjetas utilizarán la misma jerarquía visual. Mostrarán categoría, título, descripción breve, profesional responsable, precio inicial en USD, modalidad, plazo orientativo y estado de verificación cuando exista evidencia.
 
 No mostraré opiniones inventadas. La puntuación aparecerá únicamente cuando existan valoraciones válidas asociadas a contrataciones completadas.
-
-Las partidas tendrán tarjetas propias, orientadas a eventos: fecha, zona horaria, duración, Director de Juego, sistema, plazas disponibles y precio por persona.
 
 ## Adaptación a dispositivos
 
@@ -66,4 +66,4 @@ Las partidas tendrán tarjetas propias, orientadas a eventos: fecha, zona horari
 
 ## Cómo revisar el prototipo
 
-Abre `../prototipo/index.html` en un navegador moderno. El menú permite recorrer las pantallas principales. Los botones ilustran la navegación y muestran avisos de demostración; todavía no hay autenticación, base de datos ni compras reales.
+Abre `../prototipo/index.html` en un navegador moderno. El menú permite recorrer las pantallas principales. Los botones ilustran la navegación y muestran avisos de demostración; las operaciones reales se conectan progresivamente con el backend.

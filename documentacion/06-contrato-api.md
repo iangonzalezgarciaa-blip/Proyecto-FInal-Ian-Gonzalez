@@ -144,19 +144,7 @@ El cliente nunca define el total definitivo. El servidor vuelve a consultar el p
 | PATCH /respuestas/{idRespuesta} | Autor o moderador | idRespuesta en ruta; ActualizarRespuesta: contenido. | 200 Respuesta actualizada. |
 | DELETE /respuestas/{idRespuesta} | Autor o moderador | idRespuesta en ruta. | 204 Sin cuerpo; respuesta retirada lógicamente. |
 
-### 7. Partidas y reservas
-
-| Método y ruta | Acceso | Request | Response |
-|---|---|---|---|
-| GET /partidas | Público | Consulta: sistema, fechaDesde, fechaHasta, pagina y limite. | 200 ListaPartidas. |
-| GET /partidas/{idPartida} | Público | idPartida UUID en ruta. | 200 PartidaDetalle. |
-| POST /partidas | Director de Juego aprobado | NuevaPartida: titulo, sistema, descripcion, fechaInicio, zonaHoraria, duracionMinutos, cupoMaximo, precioUsdCentavos y requisitos. | 201 Partida creada. |
-| PATCH /partidas/{idPartida} | Propietario o administrador | idPartida en ruta; ActualizarPartida: campos de NuevaPartida, todos opcionales. | 200 Partida actualizada. |
-| DELETE /partidas/{idPartida} | Propietario o administrador | idPartida en ruta. | 204 Sin cuerpo; partida cancelada conservando reservas. |
-| POST /partidas/{idPartida}/reservas | Autenticado | idPartida en ruta; sin cuerpo. | 201 Reserva creada con precio guardado; 409 si no hay cupos. |
-| GET /mis-reservas | Autenticado | Consulta opcional: estado, pagina y limite. | 200 ListaReservas propias. |
-
-### 8. Atención personalizada
+### 7. Atención personalizada
 
 El campo descripcion recibido al crear una solicitud se guarda como el primer registro de mensajes_atencion. El servidor crea la solicitud y su primer mensaje dentro de una misma transacción, para no dejar casos abiertos sin su descripción inicial.
 
@@ -168,7 +156,7 @@ El campo descripcion recibido al crear una solicitud se guarda como el primer re
 | POST /solicitudes-atencion/{idSolicitud}/mensajes | Participante autorizado | idSolicitud en ruta; NuevoMensajeAtencion: contenido. | 201 MensajeAtencion creado. |
 | PATCH /solicitudes-atencion/{idSolicitud} | Personal autorizado | idSolicitud en ruta; ActualizarSolicitudAtencion: estado, prioridad o idAsignado. | 200 SolicitudAtencion actualizada. |
 
-### 9. Salud del servidor
+### 8. Salud del servidor
 
 | Método y ruta | Acceso | Request | Response |
 |---|---|---|---|
@@ -198,7 +186,6 @@ Los esquemas completos y sus restricciones también están definidos en document
 | NuevoTema | titulo: string (5–180); contenido: string. |
 | NuevaRespuesta | contenido: string; idRespuestaPadre: UUID opcional. |
 | ActualizarRespuesta | contenido: string. |
-| NuevaPartida | titulo, sistema, descripcion, fechaInicio ISO 8601, zonaHoraria IANA, duracionMinutos, cupoMaximo, precioUsdCentavos y requisitos. |
 | NuevaSolicitudAtencion | asunto: string; categoria: string; descripcion: string; prioridad opcional. |
 | NuevoMensajeAtencion | contenido: string. |
 | ActualizarSolicitudAtencion | estado, prioridad o idAsignado; al menos un campo. |
@@ -216,7 +203,7 @@ Todas las respuestas con cuerpo utilizan la envoltura común datos y meta, o dat
 | ServicioResumen | id, titulo, resumen, categoria, proveedor, precioDesdeCentavos, moneda, modalidad y estado. |
 | ServicioDetalle | campos de ServicioResumen, descripcion, paquetes, alcances y condiciones de publicación. |
 | Paquete | id, idServicio, nombre, descripcion, precioUsdCentavos, diasEntrega, revisionesIncluidas, entregables y condiciones. |
-| PedidoResumen | id, estado, totalCentavos, moneda, fechaCreacion y rolDeLaCuenta. |
+| PedidoResumen | id, estado, totalCentavos, moneda, fechaCreacion y relacionDeLaCuenta. |
 | PedidoDetalle | campos de PedidoResumen, comprador y proveedor autorizados, elementos con snapshot, etapas e historial de pago visible para la cuenta. |
 | IntentoPago | id, estado, importeCentavos, moneda, referencia de simulación y fechaCreacion. |
 | EtapaPedido | id, numero, nombre, descripcion, estado, fechaLimite y fechaEntrega. |
@@ -225,8 +212,6 @@ Todas las respuestas con cuerpo utilizan la envoltura común datos y meta, o dat
 | Foro | id, nombre, slug, descripcion y cantidadTemas. |
 | Tema | id, idForo, titulo, contenido, autorPublico, cantidadRespuestas y fechaCreacion. |
 | Respuesta | id, idTema, idRespuestaPadre, contenido, autorPublico y fechaCreacion. |
-| PartidaDetalle | id, titulo, sistema, descripcion, director, fechaInicio, zonaHoraria, duracionMinutos, cupoMaximo, cuposDisponibles, precioCentavos, moneda, requisitos y estado. |
-| Reserva | id, idPartida, estado, precioSnapshotCentavos, moneda y fechaReserva. |
 | SolicitudAtencion | id, asunto, categoria, prioridad, estado, fechaCreacion, fechaActualizacion y mensajes autorizados. |
 | MensajeAtencion | id, idSolicitud, autor, contenido, fechaCreacion; nunca incluye notas internas para usuarios no autorizados. |
 | EstadoServidor | estado y fecha. |
@@ -252,13 +237,11 @@ Todas las respuestas con cuerpo utilizan la envoltura común datos y meta, o dat
 1. Un visitante solo puede consultar contenido publicado y datos públicos.
 2. Una cuenta autenticada opera únicamente sobre sus propios recursos, salvo permisos expresos.
 3. Un proveedor solo administra publicaciones asociadas a su perfil aprobado.
-4. Un Director de Juego aprobado solo administra sus propias partidas.
-5. Un cliente solo consulta pedidos en los que participa y no puede alterar el precio calculado por el servidor.
-6. Una reserva se confirma dentro de una transacción que bloquea o comprueba el cupo para impedir sobreventa.
-7. Las solicitudes de atención y sus mensajes se filtran por creador, persona asignada y personal autorizado.
-8. Las evidencias de proveedor y los datos privados nunca forman parte de respuestas públicas.
-9. Los errores no revelan contraseñas, tokens, consultas SQL ni trazas internas.
-10. Los límites de solicitudes se aplican especialmente al inicio de sesión, recuperación, reservas y mensajes.
+4. Un cliente solo consulta pedidos en los que participa y no puede alterar el precio calculado por el servidor.
+5. Las solicitudes de atención y sus mensajes se filtran por creador, persona asignada y personal autorizado.
+6. Las evidencias de proveedor y los datos privados nunca forman parte de respuestas públicas.
+7. Los errores no revelan contraseñas, tokens, consultas SQL ni trazas internas.
+8. Los límites de solicitudes se aplican especialmente al inicio de sesión, recuperación y mensajes.
 
 ## Especificación OpenAPI
 
@@ -351,44 +334,3 @@ Response 201:
   }
 }
 ```
-
-### Crear una partida
-
-Request:
-
-```json
-{
-  "titulo": "Aventura de rol: sesión introductoria",
-  "sistema": "Sistema indicado por el Director de Juego",
-  "descripcion": "Sinopsis, tono, contenido y expectativas.",
-  "fechaInicio": "2027-01-20T22:00:00Z",
-  "zonaHoraria": "America/Santiago",
-  "duracionMinutos": 180,
-  "cupoMaximo": 4,
-  "precioUsdCentavos": 200,
-  "requisitos": ["Conexión estable", "Leer las reglas de mesa"]
-}
-```
-
-Response 201:
-
-```json
-{
-  "datos": {
-    "id": "ea2c6a10-62d0-493a-9b1c-d2fbad6a5e31",
-    "titulo": "Aventura de rol: sesión introductoria",
-    "estado": "borrador",
-    "fechaInicio": "2027-01-20T22:00:00Z",
-    "zonaHoraria": "America/Santiago",
-    "duracionMinutos": 180,
-    "cupoMaximo": 4,
-    "precioCentavos": 200,
-    "moneda": "USD"
-  },
-  "meta": {
-    "idSolicitud": "8c1b7c17-8a3b-43a2-8b3a-7aa2f1ddc002"
-  }
-}
-```
-
-Los UUID de estos ejemplos son valores ilustrativos. La fecha de la partida también es ilustrativa; el servidor comprobará que no se publique una sesión en el pasado.

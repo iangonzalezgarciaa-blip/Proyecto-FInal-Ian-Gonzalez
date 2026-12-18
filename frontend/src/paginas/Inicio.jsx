@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, ShieldCheck, UsersRound, Gamepad2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ShieldCheck, UsersRound, Zap, Target, BriefcaseBusiness } from "lucide-react";
 import { useTitulo } from "../hooks/useTitulo";
 import { useApp } from "../contexto/AppContext";
 import { categorias, obtenerServicios } from "../datos/catalogo";
@@ -20,34 +20,36 @@ export default function Inicio() {
 
   return (
     <>
-      <section className="portada">
+      <section className="portada portada-corporativa">
         <div className="contenedor portada-grid">
           <div className="portada-contenido">
-            <p className="ceja">Servicios, soluciones y comunidad</p>
-            <h1>Encuentra apoyo para llevar tus <em>ideas más lejos.</em></h1>
+            <p className="ceja">Soluciones profesionales para avanzar</p>
+            <h1>Ideas claras. <em>Soluciones que mueven tu negocio.</em></h1>
             <p className="portada-bajada">
-              Conecto personas con soluciones digitales, profesionales y creativas.
-              Explora servicios, solicita una propuesta o descubre nuevas experiencias.
+              THAIGAX conecta tus desafíos con servicios digitales, creativos y profesionales.
+              Encuentra el apoyo adecuado, define el alcance y avanza con confianza.
             </p>
             <form className="buscador-portada" onSubmit={buscar}>
               <label className="solo-lector" htmlFor="busqueda-inicio">¿Qué necesitas resolver?</label>
               <input id="busqueda-inicio" value={busqueda}
-                onChange={(evento) => setBusqueda(evento.target.value)} placeholder="¿Qué necesitas resolver?" />
-              <button className="boton boton-principal" type="submit">Buscar <ArrowRight size={17} /></button>
+                onChange={(evento) => setBusqueda(evento.target.value)} placeholder="Ej.: desarrollo web, diseño, documentos…" />
+              <button className="boton boton-principal" type="submit">Explorar <ArrowRight size={17} /></button>
             </form>
             <div className="confianza-portada">
-              <span><ShieldCheck size={16} /> Condiciones claras</span>
+              <span><ShieldCheck size={16} /> Alcances transparentes</span>
               <span><UsersRound size={16} /> Atención directa</span>
+              <span><Zap size={16} /> Soluciones prácticas</span>
             </div>
           </div>
-          <div className="portada-visual" aria-hidden="true">
+          <div className="portada-visual" aria-label="Soluciones para proyectos profesionales">
             <div className="orbita orbita-una" /><div className="orbita orbita-dos" />
-            <div className="panel-visual">
-              <img src="/identidad/logotipo-thaigax.svg" alt="" />
-              <strong>Una idea puede convertirse en un proyecto.</strong>
-              <span>Servicios · Soluciones · Comunidad</span>
+            <div className="panel-visual panel-visual-vivo">
+              <span className="sello-visual">THAIGAX · SOLUCIONES</span>
+              <strong>De la necesidad al resultado.</strong>
+              <span>Servicios digitales · Creatividad · Gestión</span>
+              <div className="visual-barras"><i /><i /><i /></div>
             </div>
-            <div className="nota-visual nota-visual-superior">Trabajo claro desde el inicio</div>
+            <div className="nota-visual nota-visual-superior">Planificación y claridad</div>
             <div className="nota-visual nota-visual-inferior">Chile y Latinoamérica</div>
           </div>
         </div>
@@ -55,8 +57,8 @@ export default function Inicio() {
 
       <section className="seccion contenedor">
         <div className="encabezado-seccion">
-          <div><p className="ceja">Encuentra lo que necesitas</p><h2>Categorías para distintas ideas</h2></div>
-          <Link className="enlace-flecha" to="/servicios">Ver todos los servicios <ArrowUpRight size={16} /></Link>
+          <div><p className="ceja">Áreas de trabajo</p><h2>Un punto de partida para cada desafío</h2></div>
+          <Link className="enlace-flecha" to="/servicios">Ver todas las soluciones <ArrowUpRight size={16} /></Link>
         </div>
         <div className="rejilla-categorias">
           {categorias.map((categoria) => (
@@ -71,33 +73,39 @@ export default function Inicio() {
       <section className="seccion seccion-destacados">
         <div className="contenedor">
           <div className="encabezado-seccion">
-            <div><p className="ceja">Catálogo THAIGAX</p><h2>Servicios para comenzar</h2></div>
+            <div><p className="ceja">Catálogo THAIGAX</p><h2>Servicios para impulsar tus proyectos</h2></div>
             <Link className="enlace-flecha" to="/servicios">Explorar catálogo <ArrowUpRight size={16} /></Link>
           </div>
           <div className="rejilla-servicios">
             {destacados.map((servicio) => <TarjetaServicio key={servicio.id} servicio={servicio} />)}
           </div>
-          <p className="nota-demostracion">
-            El catálogo contiene ejemplos de interfaz. Las publicaciones, precios, plazos y valoraciones definitivos se incorporarán cuando existan ofertas reales verificadas.
-          </p>
+          <p className="nota-demostracion">Las publicaciones reales mostrarán su alcance, entregables, plazos y condiciones antes de solicitar una propuesta.</p>
         </div>
       </section>
 
       <section className="seccion contenedor">
-        <div className="franja-experiencias">
-          <div className="icono-franja"><Gamepad2 size={30} /></div>
+        <div className="franja-corporativa">
+          <div className="corporativa-icono"><BriefcaseBusiness size={29} /></div>
           <div>
-            <p className="ceja">Comparte una aventura</p>
-            <h2>También habrá espacio para partidas de rol.</h2>
-            <p>Consulta las partidas publicadas, conoce a cada Director de Juego y revisa las condiciones antes de reservar un cupo.</p>
+            <p className="ceja">Una forma simple de avanzar</p>
+            <h2>Tu proyecto merece un plan, no más complicaciones.</h2>
+            <p>Cuéntanos qué necesitas. Revisamos el alcance, proponemos próximos pasos y dejamos claras las condiciones desde el comienzo.</p>
           </div>
-          <Link className="boton boton-secundario" to="/partidas">Ver partidas <ArrowRight size={17} /></Link>
+          <Link className="boton boton-secundario" to="/ayuda">Conocer el proceso <ArrowRight size={17} /></Link>
         </div>
       </section>
 
       <section className="seccion contenedor bloque-comunidad">
-        <div><p className="ceja">Aprender y conversar</p><h2>Una comunidad conectada con los servicios.</h2><p>Un espacio para compartir dudas, experiencias e ideas por especialidad.</p></div>
-        <Link className="boton boton-principal" to="/comunidad">Visitar comunidad <ArrowRight size={17} /></Link>
+        <div><p className="ceja">Trabajo colaborativo</p><h2>Personas y soluciones conectadas con tus objetivos.</h2><p>Explora recursos, comparte conocimientos y encuentra respuestas para tus proyectos.</p></div>
+        <Link className="boton boton-principal" to="/comunidad">Explorar comunidad <ArrowRight size={17} /></Link>
+      </section>
+
+      <section className="seccion contenedor">
+        <div className="beneficios-corporativos">
+          <article><Target size={23} /><strong>Enfoque en resultados</strong><span>Servicios definidos según tu necesidad.</span></article>
+          <article><ShieldCheck size={23} /><strong>Condiciones claras</strong><span>Alcance y entregables antes de avanzar.</span></article>
+          <article><UsersRound size={23} /><strong>Trato directo</strong><span>Comunicación cercana durante el proceso.</span></article>
+        </div>
       </section>
     </>
   );

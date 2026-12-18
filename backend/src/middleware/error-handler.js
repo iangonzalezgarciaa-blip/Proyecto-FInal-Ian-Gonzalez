@@ -19,6 +19,6 @@ export function errorHandler(error, req, res, _next) {
   } else if (error?.code === "23503" || error?.code === "23514") {
     status = 400; code = "REGLA_DE_DATOS"; message = "Los datos no cumplen las reglas del recurso.";
   }
-  req.log?.[status >= 500 ? "error" : "warn"]?.({ requestId: res.locals.requestId, status, code, errorName: error.name }, "Solicitud finalizada con error");
+  req.app.locals.logger?.[status >= 500 ? "error" : "warn"]?.({ requestId: res.locals.requestId, status, code, errorName: error.name }, "Solicitud finalizada con error");
   res.status(status).json({ error: { code, message }, meta: { requestId: res.locals.requestId } });
 }

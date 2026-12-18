@@ -1,82 +1,144 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-const CLAVE_ALMACENAMIENTO = "thaigax:estado-demostracion:v1";
+const CLAVE_ALMACENAMIENTO = "thaigax:preferencias-locales:v2";
+const API_BASE = (import.meta.env.VITE_API_URL || "/api/v1").replace(/\/$/, "");
 const ContextoApp = createContext(null);
+let renovacionEnCurso = null;
 
-function leerEstadoInicial() {
-  const estadoVacio = {
-    usuario: null,
-    carrito: [],
-    favoritos: [],
-    serviciosPublicados: [],
-  };
+function leerCookie(nombre) {
+  if (typeof document === "undefined") return "";
+  const prefijo = nombre + "=";
+  const elemento = document.cookie.split("; ").find((cookie) => cookie.startsWith(prefijo));
+  return elemento ? decodeURIComponent(elemento.slice(prefijo.length)) : "";
+}
 
+async function solicitar(ruta, opciones = {}) {
+  const headers = new Headers(opciones.headers || {});
+  if (opciones.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  if (["POST", "PATCH", "DELETE"].includes((opciones.method || "GET").toUpperCase())) {
+    const csrf = leerCookie("thaigax_csrf");
+    if (csrf) headers.set("X-CSRF-Token", csrf);
+  }
+  const respuesta = await fetch(API_BASE + ruta, { ...opciones, headers, credentials: "include" });
+  if (respuesta.status === 204) return null;
+  const cuerpo = await respuesta.json().catch(() => ({}));
+  if (!respuesta.ok) {
+    const error = new Error(cuerpo?.error?.message || "No se pudo completar la solicitud.");
+    error.status = respuesta.status;
+    error.code = cuerpo?.error?.code;
+    throw error;
+  }
+  return cuerpo.data;
+}
+
+function renovarSesionCompartida() {
+  if (!renovacionEnCurso) {
+    renovacionEnCurso = solicitar("/auth/refresh", { method: "POST" })
+      .finally(() => { renovacionEnCurso = null; });
+  }
+  return renovacionEnCurso;
+}
+
+function leerEstadoLocal() {
+  const vacio = { carrito: [], favoritos: [], serviciosPublicados: [] };
   try {
     const guardado = localStorage.getItem(CLAVE_ALMACENAMIENTO);
-    if (!guardado) return estadoVacio;
+    if (!guardado) return vacio;
     const datos = JSON.parse(guardado);
-
     return {
-      usuario: null,
       carrito: Array.isArray(datos.carrito) ? datos.carrito : [],
       favoritos: Array.isArray(datos.favoritos) ? datos.favoritos : [],
-      serviciosPublicados: Array.isArray(datos.serviciosPublicados)
-        ? datos.serviciosPublicados
-        : [],
+      serviciosPublicados: Array.isArray(datos.serviciosPublicados) ? datos.serviciosPublicados : [],
     };
   } catch {
-    return estadoVacio;
+    return vacio;
   }
 }
 
 export function AppProvider({ children }) {
-  const [estado, setEstado] = useState(leerEstadoInicial);
+  const [local, setLocal] = useState(leerEstadoLocal);
+  const [usuario, setUsuario] = useState(null);
+  const [tokenAcceso, setTokenAcceso] = useState("");
+  const [cargandoSesion, setCargandoSesion] = useState(true);
 
   useEffect(() => {
     try {
-      localStorage.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify({
-        carrito: estado.carrito,
-        favoritos: estado.favoritos,
-        serviciosPublicados: estado.serviciosPublicados,
-      }));
+      localStorage.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify(local));
     } catch {
-      // La aplicación sigue funcionando en memoria si el navegador bloquea el almacenamiento.
+      // Los datos no sensibles permanecen en memoria cuando localStorage no está disponible.
     }
-  }, [estado.carrito, estado.favoritos, estado.serviciosPublicados]);
+  }, [local]);
 
-  const iniciarSesion = useCallback(({ nombre, correo, rol = "cliente" }) => {
-    setEstado((actual) => ({
-      ...actual,
-      usuario: { id: "demo-" + Date.now(), nombre, correo, rol },
-    }));
+  const aplicarSesion = useCallback((datos) => {
+    setUsuario(datos?.usuario || null);
+    setTokenAcceso(datos?.accessToken || "");
   }, []);
 
-  const activarModoDemostracion = useCallback((rol = "cliente") => {
-    const esProveedor = rol === "proveedor";
-    setEstado((actual) => ({
-      ...actual,
-      usuario: {
-        id: esProveedor ? "proveedor-demo" : "cliente-demo",
-        nombre: esProveedor ? "Proveedor de demostración" : "Cliente de demostración",
-        correo: esProveedor ? "proveedor.demo@thaigax.cl" : "cliente.demo@thaigax.cl",
-        rol,
-      },
-    }));
-  }, []);
+  const renovarSesion = useCallback(async () => {
+    const data = await renovarSesionCompartida();
+    aplicarSesion(data);
+    return data;
+  }, [aplicarSesion]);
 
-  const cerrarSesion = useCallback(() => {
-    setEstado((actual) => ({ ...actual, usuario: null }));
-  }, []);
+  useEffect(() => {
+    let activa = true;
+    (async () => {
+      try {
+        if (leerCookie("thaigax_csrf")) {
+          const data = await renovarSesion();
+          if (activa) aplicarSesion(data);
+        }
+      } catch {
+        if (activa) aplicarSesion(null);
+      } finally {
+        if (activa) setCargandoSesion(false);
+      }
+    })();
+    return () => { activa = false; };
+  }, [aplicarSesion, renovarSesion]);
+
+  const iniciarSesion = useCallback(async ({ correo, contrasena }) => {
+    const data = await solicitar("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ correo, contrasena }),
+    });
+    aplicarSesion(data);
+    return data.usuario;
+  }, [aplicarSesion]);
+
+  const registrarCuenta = useCallback(async ({ nombre, correo, contrasena }) => {
+    const data = await solicitar("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ nombre, correo, contrasena }),
+    });
+    aplicarSesion(data);
+    return data.usuario;
+  }, [aplicarSesion]);
+
+  const iniciarSesionGoogle = useCallback(async (idToken) => {
+    const data = await solicitar("/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ idToken }),
+    });
+    aplicarSesion(data);
+    return data.usuario;
+  }, [aplicarSesion]);
+
+  const cerrarSesion = useCallback(async () => {
+    try {
+      if (tokenAcceso) {
+        await solicitar("/auth/logout", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + tokenAcceso },
+        });
+      }
+    } finally {
+      aplicarSesion(null);
+    }
+  }, [aplicarSesion, tokenAcceso]);
 
   const alternarFavorito = useCallback((servicioId) => {
-    setEstado((actual) => ({
+    setLocal((actual) => ({
       ...actual,
       favoritos: actual.favoritos.includes(servicioId)
         ? actual.favoritos.filter((id) => id !== servicioId)
@@ -85,82 +147,44 @@ export function AppProvider({ children }) {
   }, []);
 
   const agregarAlCarrito = useCallback((servicio) => {
-    setEstado((actual) => {
+    setLocal((actual) => {
       if (actual.carrito.some((item) => item.id === servicio.id)) return actual;
       return {
         ...actual,
         carrito: [...actual.carrito, {
-          id: servicio.id,
-          nombre: servicio.nombre,
-          tipo: "cotizacion",
-          precioCentavos: null,
+          id: servicio.id, nombre: servicio.nombre, tipo: "cotizacion", precioCentavos: null,
         }],
       };
     });
   }, []);
 
   const quitarDelCarrito = useCallback((servicioId) => {
-    setEstado((actual) => ({
-      ...actual,
-      carrito: actual.carrito.filter((item) => item.id !== servicioId),
-    }));
+    setLocal((actual) => ({ ...actual, carrito: actual.carrito.filter((item) => item.id !== servicioId) }));
   }, []);
 
   const vaciarCarrito = useCallback(() => {
-    setEstado((actual) => ({ ...actual, carrito: [] }));
+    setLocal((actual) => ({ ...actual, carrito: [] }));
   }, []);
 
   const publicarServicio = useCallback((datos) => {
     const identificador = Date.now().toString(36);
-    const baseAlias = datos.nombre
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-
+    const baseAlias = datos.nombre.toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const nuevoServicio = {
-      ...datos,
-      id: "publicacion-" + identificador,
-      alias: baseAlias + "-" + identificador,
-      proveedor: "Mi perfil",
-      precio: "A cotizar",
-      plazo: "Por definir en la cotización",
-      esDemostracion: true,
+      ...datos, id: "publicacion-" + identificador, alias: baseAlias + "-" + identificador,
+      proveedor: "Mi perfil", precio: "A cotizar", plazo: "Por definir en la cotización", esDemostracion: true,
     };
-
-    setEstado((actual) => ({
-      ...actual,
-      serviciosPublicados: [nuevoServicio, ...actual.serviciosPublicados],
-    }));
+    setLocal((actual) => ({ ...actual, serviciosPublicados: [nuevoServicio, ...actual.serviciosPublicados] }));
     return nuevoServicio;
   }, []);
 
   const valor = useMemo(() => ({
-    usuario: estado.usuario,
-    carrito: estado.carrito,
-    favoritos: estado.favoritos,
-    serviciosPublicados: estado.serviciosPublicados,
-    estaAutenticado: Boolean(estado.usuario),
-    iniciarSesion,
-    activarModoDemostracion,
-    cerrarSesion,
-    alternarFavorito,
-    agregarAlCarrito,
-    quitarDelCarrito,
-    vaciarCarrito,
-    publicarServicio,
-  }), [
-    estado,
-    iniciarSesion,
-    activarModoDemostracion,
-    cerrarSesion,
-    alternarFavorito,
-    agregarAlCarrito,
-    quitarDelCarrito,
-    vaciarCarrito,
-    publicarServicio,
-  ]);
+    usuario, tokenAcceso, cargandoSesion, carrito: local.carrito, favoritos: local.favoritos,
+    serviciosPublicados: local.serviciosPublicados, estaAutenticado: Boolean(usuario && tokenAcceso),
+    iniciarSesion, registrarCuenta, iniciarSesionGoogle, renovarSesion, cerrarSesion,
+    alternarFavorito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, publicarServicio,
+  }), [usuario, tokenAcceso, cargandoSesion, local, iniciarSesion, registrarCuenta, iniciarSesionGoogle,
+    renovarSesion, cerrarSesion, alternarFavorito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, publicarServicio]);
 
   return <ContextoApp.Provider value={valor}>{children}</ContextoApp.Provider>;
 }

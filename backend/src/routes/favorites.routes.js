@@ -7,9 +7,9 @@ export function createFavoritesRouter(pool, config) {
   router.use(authenticate(pool, config));
   router.get("/", async (req, res) => {
     const result = await pool.query(
-      \`SELECT s.id, s.slug, s.title AS titulo, s.summary AS resumen, s.price_mode AS modalidadPrecio
+      `SELECT s.id, s.slug, s.title AS titulo, s.summary AS resumen, s.price_mode AS modalidadPrecio
        FROM favorites f JOIN services s ON s.id = f.service_id
-       WHERE f.user_id = $1 AND s.status = 'published' ORDER BY f.created_at DESC LIMIT 100\`,
+       WHERE f.user_id = $1 AND s.status = 'published' ORDER BY f.created_at DESC LIMIT 100`,
       [req.auth.id],
     );
     res.status(200).json({ data: result.rows, meta: { requestId: res.locals.requestId } });

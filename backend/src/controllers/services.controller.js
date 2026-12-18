@@ -15,25 +15,25 @@ export function servicesController(pool) {
     const query = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
     const category = typeof req.query.categoria === "string" ? req.query.categoria.trim().slice(0, 80) : null;
     const result = await pool.query(
-      \`SELECT s.id, s.slug, s.title AS titulo, s.summary AS resumen, s.description AS descripcion,
+      `SELECT s.id, s.slug, s.title AS titulo, s.summary AS resumen, s.description AS descripcion,
               c.slug AS categoria, c.name AS nombreCategoria, s.price_mode AS modalidadPrecio,
               s.price_from_cents AS precioDesdeCentavos, s.currency AS moneda
        FROM services s JOIN service_categories c ON c.id = s.category_id
        WHERE s.status = 'published' AND c.is_active = TRUE
          AND ($1 = '' OR (s.title ILIKE '%' || $1 || '%' OR s.summary ILIKE '%' || $1 || '%'))
          AND ($2::text IS NULL OR c.slug = $2)
-       ORDER BY s.created_at DESC LIMIT 100\`,
+       ORDER BY s.created_at DESC LIMIT 100`,
       [query, category],
     );
     res.status(200).json({ data: result.rows, meta: { requestId: res.locals.requestId } });
   };
   const detail = async (req, res) => {
     const result = await pool.query(
-      \`SELECT s.id, s.slug, s.title AS titulo, s.summary AS resumen, s.description AS descripcion,
+      `SELECT s.id, s.slug, s.title AS titulo, s.summary AS resumen, s.description AS descripcion,
               c.slug AS categoria, c.name AS nombreCategoria, s.price_mode AS modalidadPrecio,
               s.price_from_cents AS precioDesdeCentavos, s.currency AS moneda
        FROM services s JOIN service_categories c ON c.id = s.category_id
-       WHERE s.slug = $1 AND s.status = 'published'\`,
+       WHERE s.slug = $1 AND s.status = 'published'`,
       [req.params.slug],
     );
     if (!result.rowCount) throw new AppError(404, "SERVICIO_NO_ENCONTRADO", "No se encontró el servicio solicitado.");
@@ -47,9 +47,9 @@ export function servicesController(pool) {
     const categoryResult = await pool.query("SELECT id FROM service_categories WHERE slug = $1 AND is_active = TRUE", [input.categoria]);
     if (!categoryResult.rowCount) throw new AppError(400, "CATEGORIA_INVALIDA", "La categoría seleccionada no está disponible.");
     const inserted = await pool.query(
-      \`INSERT INTO services (provider_id, category_id, slug, title, summary, description, price_mode, price_from_cents, status)
+      `INSERT INTO services (provider_id, category_id, slug, title, summary, description, price_mode, price_from_cents, status)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-       RETURNING id, slug, title AS titulo, summary AS resumen, description AS descripcion, status AS estado\`,
+       RETURNING id, slug, title AS titulo, summary AS resumen, description AS descripcion, status AS estado`,
       [provider.id, categoryResult.rows[0].id, input.slug, input.titulo, input.resumen, input.descripcion,
         ({ cotizacion: "quote", fijo: "fixed", desde: "from" })[input.modalidadPrecio],
         input.precioDesdeCentavos ?? null, input.estado === "publicado" ? "published" : "draft"],
@@ -58,6 +58,7 @@ export function servicesController(pool) {
     res.status(201).json({ data: inserted.rows[0], meta: { requestId: res.locals.requestId } });
   };
   const update = async (req, res) => {
+    if (!z.string().uuid().safeParse(req.params.id).success) throw new AppError(400, "IDENTIFICADOR_INVALIDO", "El identificador del servicio no es válido.");
     const input = serviceSchema.partial().parse(req.body);
     if (!Object.keys(input).length) throw new AppError(400, "SIN_CAMBIOS", "Debes enviar al menos un campo.");
     const current = await pool.query("SELECT s.id, p.user_id FROM services s LEFT JOIN providers p ON p.id = s.provider_id WHERE s.id = $1", [req.params.id]);
@@ -87,11 +88,12 @@ export function servicesController(pool) {
     res.status(200).json({ data: updated.rows[0], meta: { requestId: res.locals.requestId } });
   };
   const archive = async (req, res) => {
+    if (!z.string().uuid().safeParse(req.params.id).success) throw new AppError(400, "IDENTIFICADOR_INVALIDO", "El identificador del servicio no es válido.");
     const result = await pool.query(
-      \`UPDATE services s SET status = 'archived', updated_at = now()
+      `UPDATE services s SET status = 'archived', updated_at = now()
        WHERE s.id = $1 AND (
          EXISTS (SELECT 1 FROM providers p WHERE p.id = s.provider_id AND p.user_id = $2) OR $3 = TRUE
-       ) RETURNING s.id\`,
+       ) RETURNING s.id`,
       [req.params.id, req.auth.id, req.auth.profiles.includes("administrador")],
     );
     if (!result.rowCount) throw new AppError(404, "SERVICIO_NO_ENCONTRADO", "No se encontró el servicio o no tienes permiso para archivarlo.");

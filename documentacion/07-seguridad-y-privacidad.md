@@ -1,53 +1,60 @@
 # 07 — Seguridad y privacidad
 
-## Mi principio de seguridad
+## Principio
 
-No existe una aplicación que pueda garantizar invulnerabilidad. Mi objetivo es reducir la superficie de ataque, aplicar defensa en profundidad, probar los controles y corregir los problemas encontrados.
+No existe una aplicación que pueda garantizar invulnerabilidad. Mi objetivo es reducir la superficie de ataque, aplicar defensa en profundidad, verificar los controles y corregir los problemas encontrados. OWASP ASVS nivel 2 es una referencia de diseño y comprobación, no una certificación que declare obtenida.
 
-Tomaré OWASP ASVS nivel 2 como referencia de diseño y verificación para una aplicación que manejará cuentas, pedidos y datos privados. No declararé una certificación ni un cumplimiento completo antes de realizar las evaluaciones correspondientes.
+## Controles ya incorporados en la rama Hito 3
 
-## Controles por capa
+| Área | Control |
+|---|---|
+| Contraseñas | Argon2id, con memoria 19 MiB, dos iteraciones y paralelismo uno; no se guardan contraseñas en texto plano. |
+| Autenticación | JWT breve, algoritmo HS256 explícito, emisor y audiencia verificados, secreto externo al repositorio. |
+| Renovación de sesión | Token opaco aleatorio, solo se almacena su SHA-256, rotación y revocación de familia ante reutilización detectada. |
+| Cookies | Refresh token HttpOnly; Secure en producción; SameSite configurable y path limitado al área de autenticación. |
+| CSRF | Cookie no HttpOnly para el token CSRF, cabecera obligatoria y comparación en tiempo constante; además se comprueba el Origin contra la lista permitida. |
+| Google | El backend comprueba firma, audiencia y correo verificado del ID token. Se bloquea la vinculación automática de cuentas existentes por coincidencia de correo. |
+| Autorización | El servidor consulta perfiles actuales de la cuenta y verifica estado, perfil y propiedad antes de permitir operaciones. |
+| Datos recibidos | Zod con esquemas estrictos; JSON limitado a 32 KiB; UUID y entradas se validan antes de consultar. |
+| Base de datos | PostgreSQL directo mediante `pg`; consultas parametrizadas y restricciones de integridad en la base. |
+| HTTP | Helmet, CSP restrictiva, ocultación de `X-Powered-By` y CORS con orígenes expresos. |
+| Abuso | Límite general y límites más estrictos para registro, acceso y acceso Google. |
+| Auditoría | Eventos de registro, acceso, solicitud profesional y mantenimiento de publicaciones. |
+| Errores y logs | Respuestas genéricas sin trazas SQL; logs con identificador, ruta, estado y duración, sin registrar cookies ni cabeceras de autorización. |
 
-| Capa | Medida | Cómo comprobaré su funcionamiento |
-|---|---|---|
-| Contraseñas | Argon2id con parámetros vigentes y contraseñas nunca reversibles. | Probar registro, acceso correcto e incorrecto y almacenamiento del hash. |
-| Sesiones | JWT de acceso breve; renovación rotativa mediante cookie HttpOnly, Secure y SameSite; revocación. | Rechazar tokens vencidos, alterados o revocados y comprobar rotación. |
-| Autorización | Comprobar perfiles y propiedad de cada recurso en el servidor. | Probar que una cuenta no accede a pedidos, servicios o solicitudes ajenas. |
-| Datos recibidos | Validar cuerpos, parámetros y consultas con esquemas y límites. | Rechazar campos inesperados, formatos inválidos y contenido excesivo. |
-| Base de datos | Consultas parametrizadas con `pg`; nunca concatenar entradas del usuario en SQL. | Revisar consultas y probar entradas maliciosas. |
-| Navegador | Helmet, política CSP ajustada, protección frente a XSS y cookies seguras. | Revisar cabeceras y mostrar contenido no confiable de forma segura. |
-| Origen y CSRF | CORS con lista de orígenes permitidos y validación de origen/CSRF en flujos con cookies. | Rechazar orígenes ajenos y solicitudes cruzadas no autorizadas. |
-| Abuso | Límites globales y más estrictos para acceso, recuperación, reservas y publicaciones. | Comprobar respuestas 429 y límites por dirección y cuenta. |
-| Archivos | Tipos y tamaños permitidos, nombres aleatorios, almacenamiento aislado y análisis antes de publicar. | Probar formatos falsificados y archivos excesivos. |
-| Secretos | Archivos de variables locales fuera del repositorio; secretos de producción en el alojamiento. | Revisar repositorio, historial y registros técnicos. |
-| Dependencias | Archivo de bloqueo, auditoría, actualizaciones y eliminación de paquetes innecesarios. | Revisar alertas y registrar decisiones de actualización. |
-| Datos personales | Minimización, permisos, plazos de conservación y atención de derechos aplicables. | Probar acceso, rectificación, exportación y supresión cuando corresponda. |
-| Operación | HTTPS, copias de seguridad, restauración y registros de acciones sensibles. | Ejecutar y documentar una restauración de respaldo. |
+## Límites importantes pendientes
 
-## Seguridad de pagos
+- Google OAuth requiere crear el cliente en Google Cloud y configurar `GOOGLE_CLIENT_ID` en el servidor y `VITE_GOOGLE_CLIENT_ID` en el frontend.
+- No se ha implementado verificación de correo, recuperación de contraseña ni autenticación multifactor.
+- No existe todavía un panel administrativo de aprobación; la habilitación inicial de perfiles profesionales requiere una operación controlada de administración.
+- El limitador de solicitudes utiliza memoria local. Antes de ejecutar varias instancias debe utilizarse un almacén compartido.
+- Favoritos, carrito, pedidos y atención aún no están completamente integrados con sus endpoints persistentes.
+- La suite de seguridad requiere ejecución en CI y, antes de producción, pruebas adicionales de autorización horizontal/vertical, CSRF, abuso, restauración y configuración.
+- No existe aún entorno de producción con HTTPS, secretos, TLS de PostgreSQL, backups y monitorización configurados.
 
-Durante los hitos académicos el pago será simulado. No almacenaré números de tarjetas, códigos CVV, claves bancarias ni datos completos de medios de pago.
+## Operación segura
 
-Cuando exista una operación real, integraré una pasarela externa que permita que la información de pago se procese fuera de THAIGAX. El servidor verificará las notificaciones firmadas y no aceptará los estados de pago enviados por el navegador como fuente de verdad.
+- HTTPS obligatorio en producción.
+- PostgreSQL con TLS y credenciales de mínimo privilegio.
+- Secretos generados aleatoriamente y guardados en las variables protegidas del alojamiento.
+- CORS limitado al origen del frontend, sin comodines.
+- Rotación de secretos, alertas y revisión de dependencias.
+- Copias de seguridad cifradas con restauración comprobada.
+- Logs sin contraseñas, tokens, contenido privado ni datos bancarios.
+- Pagos académicos simulados; nunca guardar números completos de tarjetas ni CVV.
 
-## Información privada
+## Privacidad
 
-Los pedidos, las solicitudes de atención y las consultas profesionales serán privados por defecto. No copiaré información confidencial a los foros ni a los registros técnicos. Las muestras de portafolio necesitarán autorización y anonimización cuando corresponda.
-
-## Servicios jurídicos
-
-Antes de publicar una oferta jurídica verificaré la jurisdicción, la identidad y la habilitación del profesional responsable. Distinguiré el apoyo documental y administrativo de la asesoría y representación reservadas a profesionales habilitados. Para operar en otro país comprobaré los requisitos de ese país.
+Los pedidos, solicitudes de atención y datos de cuenta deben ser privados por defecto. Solo mostraré datos necesarios para cada operación. Los registros técnicos no deben copiar contenido confidencial. Antes de prestar servicios regulados se comprobarán la jurisdicción y la habilitación de la persona profesional responsable.
 
 ## Pruebas antes de cada entrega
 
-- Una cuenta no puede leer ni modificar pedidos, solicitudes o favoritos de otra.
-- Un proveedor no puede editar publicaciones de otro proveedor.
-- Un Director de Juego no puede administrar partidas ajenas.
+- Un cliente no accede a recursos de otro cliente.
+- Un profesional no modifica publicaciones ajenas.
 - Un token ausente, alterado, vencido o revocado no autoriza operaciones.
-- Los errores no revelan consultas, rutas internas ni trazas.
-- Las consultas a PostgreSQL utilizan parámetros.
-- CORS no acepta cualquier origen en producción.
-- No hay secretos ni archivos de configuración privada en el repositorio.
-- Una reserva no supera el cupo disponible.
-- Las operaciones administrativas quedan registradas.
-- Las copias de seguridad se pueden restaurar.
+- Una solicitud cross-origin no autorizada o sin token CSRF es rechazada.
+- Los cuerpos inválidos o excesivos se rechazan.
+- Las consultas usan parámetros.
+- Los errores no revelan stack traces, consultas SQL ni secretos.
+- No hay credenciales en el repositorio.
+- Los backups se pueden restaurar.

@@ -1,5 +1,5 @@
 (() => {
-  const nombresVistas = ['inicio','catalogo','detalle','registro','acceso','perfil','publicar','partidas','comunidad','ayuda'];
+  const nombresVistas = ['inicio','catalogo','detalle','registro','acceso','perfil','publicar','comunidad','ayuda'];
   const vistas = new Map(nombresVistas.map(nombre => [nombre, document.getElementById('vista-' + nombre)]));
   const aviso = document.getElementById('aviso');
   const menu = document.getElementById('menu-movil');
