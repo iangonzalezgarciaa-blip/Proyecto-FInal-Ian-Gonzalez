@@ -15,7 +15,9 @@ THAIGAX conecta personas y empresas con profesionales mediante una experiencia c
 
 ## Vista previa
 
-**[Abrir la vista previa pública de THAIGAX](https://thaigax-hito3-preview.vercel.app)**.\n\nLa vista previa permite revisar la identidad visual, la navegación y las pantallas del frontend. Es un entorno de demostración: todavía no incluye un backend público ni una base de datos de producción. Registro, inicio de sesión y datos persistentes requieren que se configure y despliegue la API. La URL muestra el frontend construido desde la rama `hito-3-backend`.
+**[Abrir la vista previa pública de THAIGAX](https://thaigax-hito3-preview.vercel.app)**.
+
+La vista previa permite revisar la identidad visual, la navegación y las pantallas del frontend. Es un entorno de demostración: todavía no incluye un backend público ni una base de datos de producción. Registro, inicio de sesión y datos persistentes requieren que se configure y despliegue la API. La URL muestra el frontend construido desde la rama `hito-3-backend`.
 
 ## Funcionalidades implementadas
 
@@ -51,7 +53,7 @@ La implementación cubre los niveles máximos descritos en los seis criterios de
 | Autenticación y autorización JWT | El servidor firma, devuelve y verifica JWT; comprueba sesión activa, perfiles y permisos. | 2/2 |
 | CORS | Middleware `cors` con lista explícita de orígenes permitidos y credenciales. | 1/1 |
 | Middlewares de credenciales y cabeceras | Autenticación Bearer, autorización por perfil y protección CSRF para operaciones con cookies. | 2/2 |
-| Pruebas de API REST | 19 pruebas de integración con Supertest sobre PostgreSQL, verificando rutas y distintos códigos HTTP. | 1/1 |
+| Pruebas de API REST | 25 pruebas de integración con Supertest sobre PostgreSQL, verificando rutas y distintos códigos HTTP. | 1/1 |
 | **Total de la pauta** | **Cobertura técnica dirigida al nivel máximo de cada criterio.** | **10/10** |
 
 La tabla describe la evidencia implementada; la calificación final corresponde a la evaluación académica. El resultado de CI debe revisarse en el enlace de GitHub Actions, no inferirse solo desde este README.
@@ -179,3 +181,25 @@ Los pedidos y cotizaciones con flujo transaccional, mensajería, pagos reales, r
 - [Código del Hito 3](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/tree/hito-3-backend)
 - [Historial de commits](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/commits/hito-3-backend)
 - [GitHub Actions](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml)
+
+
+## THAIGAX Shop — marketplace de productos
+
+La tienda es un canal separado del catálogo de servicios. Ofrece un portal público de compra y una ruta protegida de vendedor con alta comercial y publicación en dos pasos.
+
+- Contrato de vendedor versionado con aceptación expresa, hash SHA-256 y fecha.
+- Moderación administrativa de vendedores y publicaciones.
+- Para aprobar a un vendedor, el administrador debe confirmar que verificó los antecedentes originales en la fuente SII; se guarda quién y cuándo hizo la revisión.
+- Ficha pública con identidad legal del vendedor, RUT, domicilio, contacto, estado, stock, precio con impuestos aplicables incluidos, despacho, plazo, garantía y devoluciones.
+- Aceptación expresa de las condiciones de compra y copia descargable.
+- Órdenes con snapshot del producto, datos de destinatario/entrega, comisión e IVA.
+- Comisión: **0,5% del precio del producto por venta efectiva**, más IVA aplicable sobre la comisión; despacho separado y excluido de la base de comisión actual.
+- Integración técnica prevista: Mercado Pago Split 1:1 mediante OAuth, tokens cifrados y webhook HMAC. PayPal no está conectado.
+
+**Límite actual:** la vista previa muestra el frontend, pero aún no existe API pública ni PostgreSQL público. Las credenciales de Mercado Pago no están configuradas y el checkout permanece deshabilitado. La revisión tributaria es manual; no existe conexión automática al SII, emisión de DTE ni reembolso automático.
+
+Documentación: [Acuerdo de vendedores](documentacion/09-acuerdo-vendedores-thaigax-shop.md), [Condiciones de compradores](documentacion/10-condiciones-compradores-thaigax-shop.md), [Revisión legal/tributaria](documentacion/11-cumplimiento-legal-marketplace-chile.md).
+
+## Antes de activar ventas reales
+
+Hace falta revisión jurídica y tributaria chilena, análisis del rol del operador bajo el DL 825 art. 3 bis, definición de documentos tributarios para venta y comisión, proceso verificable SII, aprobación de Mercado Pago Marketplace, conciliación y procedimientos de devoluciones/contracargos. Las flags de checkout y revisión legal permanecen apagadas por defecto.

@@ -60,3 +60,20 @@ Google Identity Services requiere `VITE_GOOGLE_CLIENT_ID` en el frontend y el mi
 Todavía no están habilitados los flujos transaccionales de cotizaciones y pedidos, mensajería, pagos reales, recuperación de contraseña, verificación de correo ni MFA. El frontend preview puede mostrarse por separado, pero autenticación y persistencia requieren una API pública conectada a PostgreSQL.
 
 No introduzcas credenciales ni secretos en el código. Usa variables de entorno protegidas en el alojamiento.
+
+
+## THAIGAX Shop
+
+La tienda se separa del catálogo de servicios:
+- `/marketplace`: portal público de ventas.
+- `/marketplace/productos/:slug`: ficha y datos legales del vendedor.
+- `/marketplace/publicar`: alta y publicación en dos pasos; requiere sesión.
+- `/marketplace/ordenes`: órdenes propias.
+- `/marketplace/condiciones`: contratos y términos.
+- `/administracion/marketplace`: revisión de vendedores y productos.
+
+El vendedor acepta un contrato versionado y las publicaciones quedan pendientes hasta moderación. La aprobación exige que el administrador confirme que verificó los antecedentes originales tributarios. Antes de comprar se muestran vendedor legal, precio con impuestos aplicables, despacho separado, plazo, garantía y devoluciones. El comprador acepta condiciones y proporciona datos de entrega.
+
+La comisión es 0,5% del precio del producto más IVA aplicable sobre la comisión, solo por venta efectiva. Mercado Pago Split 1:1 está preparado pero no habilitado; PayPal no está conectado. La vista previa Vercel solo muestra frontend: todavía no hay API ni PostgreSQL públicos.
+
+Los bloques legales permiten descargar copia de los términos. Los documentos son borradores sujetos a revisión profesional chilena antes de activar pagos.

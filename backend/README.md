@@ -118,3 +118,33 @@ El servidor verifica el ID token mediante la biblioteca oficial y exige audienci
 Usa HTTPS, PostgreSQL con TLS, secretos externos, backups probados y monitorización. `COOKIE_SAME_SITE=none` solo se necesita cuando las cookies deben viajar entre sitios y ambos orígenes usan HTTPS. El rate limiter actual utiliza memoria local: para escalar a varias instancias debe sustituirse por un almacenamiento compartido.
 
 No hay certificación ASVS ni pentest declarado. El despliegue real requiere revisar secretos, orígenes CORS, TLS, copias de seguridad, políticas de retención y monitoreo.
+
+
+## THAIGAX Shop — marketplace
+
+Rutas principales:
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | `/marketplace/status` | Público; flags de OAuth/checkout y comisión. |
+| GET | `/marketplace/products`, `/marketplace/products/:slug` | Productos aprobados y con stock. |
+| GET | `/marketplace/seller/me` | Bearer JWT. |
+| POST | `/marketplace/seller` | Bearer + CSRF; acepta contrato. |
+| GET/POST | `/marketplace/seller/products` | Vendedor aprobado; POST + CSRF. |
+| POST | `/marketplace/seller/connect/mercadopago` | Vendedor aprobado + CSRF; OAuth. |
+| GET | `/marketplace/oauth/mercadopago/callback` | Callback OAuth. |
+| POST | `/marketplace/products/:id/checkout` | Bearer + CSRF, aceptación y datos de entrega; deshabilitado por defecto. |
+| GET | `/marketplace/orders`, `/marketplace/orders/:id` | Comprador, vendedor de la orden o administrador. |
+| POST | `/marketplace/webhooks/mercadopago` | HMAC + comprobación server-to-server. |
+| GET/PATCH | `/marketplace/admin/sellers/pending`, `/marketplace/admin/sellers/:id/review` | Administrador; aprobación exige verificar antecedentes tributarios. |
+| GET/PATCH | `/marketplace/admin/products/pending`, `/marketplace/admin/products/:id/review` | Administrador. |
+
+### Comisión y pagos
+
+Comisión de THAIGAX: 0,5% del precio del producto más IVA aplicable sobre la comisión. El despacho se informa aparte y queda fuera de la base actual. El precio del producto se publica con impuestos aplicables incluidos.
+
+La pasarela preparada es Mercado Pago Split 1:1: OAuth por vendedor, tokens AES-256-GCM, preferencia, webhook HMAC y verificación de importe/moneda/collector/referencia. No se guardan tarjetas ni CVV. PayPal no está implementado.
+
+Variables requeridas: `MP_CLIENT_ID`, `MP_CLIENT_SECRET`, `MP_REDIRECT_URI`, `MP_MARKETPLACE_ID`, `MP_WEBHOOK_SECRET`, `MP_TOKEN_ENCRYPTION_KEY` (32 bytes Base64), `MARKETPLACE_PUBLIC_API_URL`, `MARKETPLACE_PUBLIC_APP_URL`. Los flags `MARKETPLACE_CHECKOUT_ENABLED` y `MARKETPLACE_LEGAL_REVIEWED` deben seguir en false hasta revisión y configuración completa.
+
+La verificación tributaria es manual; no hay integración automática al SII, carga segura de certificados, DTE, conciliación contable ni reembolsos automáticos. Los contratos son borradores a revisar por profesionales chilenos.
