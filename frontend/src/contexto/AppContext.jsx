@@ -67,6 +67,9 @@ export function AppProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [tokenAcceso, setTokenAcceso] = useState("");
   const [cargandoSesion, setCargandoSesion] = useState(true);
+  const [serviciosApi, setServiciosApi] = useState(null);
+  const [cargandoCatalogo, setCargandoCatalogo] = useState(true);
+  const [errorCatalogo, setErrorCatalogo] = useState("");
 
   useEffect(() => {
     try {
@@ -136,6 +139,48 @@ export function AppProvider({ children }) {
     aplicarSesion(null);
   }, [aplicarSesion]);
 
+  const recargarCatalogo = useCallback(async () => {
+    setCargandoCatalogo(true);
+    setErrorCatalogo("");
+    try {
+      const respuesta = await solicitar("/services");
+      const servicios = Array.isArray(respuesta) ? respuesta : [];
+      const normalizados = servicios.map((item) => {
+        const centavos = item.precioDesdeCentavos == null ? null : Number(item.precioDesdeCentavos);
+        const moneda = item.moneda || "USD";
+        let precio = "A cotizar";
+        if (["fixed", "from"].includes(item.modalidadPrecio) && Number.isSafeInteger(centavos)) {
+          const formatted = new Intl.NumberFormat("es-CL", { style: "currency", currency: moneda }).format(centavos / 100);
+          precio = item.modalidadPrecio === "from" ? "Desde " + formatted : formatted;
+        }
+        return {
+          id: item.id,
+          alias: item.slug,
+          nombre: item.titulo,
+          resumen: item.resumen,
+          categoria: item.categoria,
+          nombreCategoria: item.nombreCategoria,
+          descripcion: item.descripcion,
+          alcance: item.resumen,
+          entregables: [],
+          proveedor: item.proveedor || "Profesional por confirmar",
+          precio,
+          moneda,
+          plazo: "Por definir en la propuesta",
+          esDemostracion: false,
+        };
+      });
+      setServiciosApi(normalizados);
+      return normalizados;
+    } catch (error) {
+      setServiciosApi(null);
+      setErrorCatalogo(error.message || "No fue posible conectar con el catálogo.");
+      return null;
+    } finally {
+      setCargandoCatalogo(false);
+    }
+  }, []);
+
   const alternarFavorito = useCallback((servicioId) => {
     setLocal((actual) => ({
       ...actual,
@@ -179,11 +224,18 @@ export function AppProvider({ children }) {
 
   const valor = useMemo(() => ({
     usuario, tokenAcceso, cargandoSesion, carrito: local.carrito, favoritos: local.favoritos,
-    serviciosPublicados: local.serviciosPublicados, estaAutenticado: Boolean(usuario && tokenAcceso),
+    serviciosPublicados: local.serviciosPublicados, serviciosApi, cargandoCatalogo, errorCatalogo,
+    catalogoConectado: serviciosApi !== null, recargarCatalogo,
+    estaAutenticado: Boolean(usuario && tokenAcceso),
     iniciarSesion, registrarCuenta, iniciarSesionGoogle, renovarSesion, cerrarSesion,
     alternarFavorito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, publicarServicio,
-  }), [usuario, tokenAcceso, cargandoSesion, local, iniciarSesion, registrarCuenta, iniciarSesionGoogle,
-    renovarSesion, cerrarSesion, alternarFavorito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, publicarServicio]);
+  }), [usuario, tokenAcceso, cargandoSesion, local, serviciosApi, cargandoCatalogo, errorCatalogo,
+    recargarCatalogo, iniciarSesion, registrarCuenta, iniciarSesionGoogle, renovarSesion, cerrarSesion,
+    alternarFavorito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, publicarServicio]);
+
+  useEffect(() => {
+    recargarCatalogo();
+  }, [recargarCatalogo]);
 
   return <ContextoApp.Provider value={valor}>{children}</ContextoApp.Provider>;
 }

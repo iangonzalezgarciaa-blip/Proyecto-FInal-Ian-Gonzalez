@@ -10,8 +10,11 @@ export default function Inicio() {
   useTitulo("Inicio");
   const [busqueda, setBusqueda] = useState("");
   const navegar = useNavigate();
-  const { serviciosPublicados } = useApp();
-  const destacados = useMemo(() => obtenerServicios(serviciosPublicados).slice(0, 3), [serviciosPublicados]);
+  const { serviciosPublicados, serviciosApi, cargandoCatalogo, catalogoConectado, errorCatalogo } = useApp();
+  const destacados = useMemo(
+    () => obtenerServicios(serviciosPublicados, serviciosApi).slice(0, 3),
+    [serviciosPublicados, serviciosApi],
+  );
 
   function buscar(evento) {
     evento.preventDefault();
@@ -79,7 +82,9 @@ export default function Inicio() {
           <div className="rejilla-servicios">
             {destacados.map((servicio) => <TarjetaServicio key={servicio.id} servicio={servicio} />)}
           </div>
-          <p className="nota-demostracion">Las publicaciones reales mostrarán su alcance, entregables, plazos y condiciones antes de solicitar una propuesta.</p>
+          {cargandoCatalogo && <p className="nota-demostracion" role="status">Actualizando el catálogo…</p>}
+          {!catalogoConectado && errorCatalogo && <p className="nota-demostracion" role="status">Vista de demostración: el catálogo del servidor no está conectado en este entorno.</p>}
+          {!catalogoConectado && <p className="nota-demostracion">Las tarjetas de muestra no son ofertas contractuales ni publicaciones de profesionales aprobados.</p>}
         </div>
       </section>
 

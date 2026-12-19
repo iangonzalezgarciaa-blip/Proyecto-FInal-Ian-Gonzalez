@@ -52,8 +52,9 @@ export const serviciosIniciales = [
   },
 ];
 
-export function obtenerServicios(serviciosPublicados = []) {
-  return [...serviciosPublicados, ...serviciosIniciales];
+export function obtenerServicios(serviciosPublicados = [], serviciosApi = null) {
+  const base = serviciosApi === null ? serviciosIniciales : serviciosApi;
+  return [...serviciosPublicados, ...base];
 }
 
 export function obtenerNombreCategoria(id) {

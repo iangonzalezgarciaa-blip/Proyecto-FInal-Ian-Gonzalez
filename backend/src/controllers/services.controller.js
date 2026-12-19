@@ -19,8 +19,11 @@ export function servicesController(pool) {
     const result = await pool.query(
       `SELECT s.id, s.slug, s.title AS titulo, s.summary AS resumen, s.description AS descripcion,
               c.slug AS categoria, c.name AS nombreCategoria, s.price_mode AS modalidadPrecio,
-              s.price_from_cents AS precioDesdeCentavos, s.currency AS moneda
-       FROM services s JOIN service_categories c ON c.id = s.category_id
+              s.price_from_cents AS precioDesdeCentavos, s.currency AS moneda,
+              COALESCE(p.public_name, 'THAIGAX') AS proveedor
+       FROM services s
+       JOIN service_categories c ON c.id = s.category_id
+       LEFT JOIN providers p ON p.id = s.provider_id
        WHERE s.status = 'published' AND c.is_active = TRUE
          AND ($1 = '' OR (s.title ILIKE '%' || $1 || '%' OR s.summary ILIKE '%' || $1 || '%'))
          AND ($2::text IS NULL OR c.slug = $2)
