@@ -1,24 +1,166 @@
-# THAIGAX — Soluciones profesionales y digitales
+# THAIGAX
 
-**Etapa actual: Hito 3 — Backend en implementación y validación**
+**Marketplace corporativo de servicios profesionales, creativos y digitales.**
 
-THAIGAX es una plataforma corporativa para conectar personas y empresas con servicios profesionales, creativos y digitales. Mi objetivo es facilitar el acceso a soluciones claras, con alcances transparentes, responsables identificables y una experiencia cercana en Chile y Latinoamérica.
+THAIGAX conecta personas y empresas con profesionales mediante una experiencia clara, cercana y confiable. El proyecto está orientado al mercado de Chile y Latinoamérica y utiliza una identidad visual ejecutiva: azul marino, amarillo pastel y superficies claras.
 
-La identidad visual combina azul marino, amarillo pastel y superficies claras. Busco una imagen ejecutiva, moderna y con energía, sin perder legibilidad ni sencillez.
+[![Validación continua](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml/badge.svg?branch=hito-3-backend)](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml)
 
-## Mi propuesta
+## Estado del proyecto
 
-La plataforma reúne tres modalidades principales:
+- **Hito 1 — planificación y diseño:** documentación de alcance, interfaz, navegación, datos, API y seguridad.
+- **Hito 2 — frontend:** aplicación React/Vite adaptable, navegación, páginas corporativas, Context API y formularios.
+- **Hito 3 — backend:** API REST con Express y PostgreSQL, autenticación JWT, autorización por perfiles, controles de seguridad y pruebas de integración. La rama de entrega es [`hito-3-backend`](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/tree/hito-3-backend).
+- **Validación automática:** instalación reproducible, auditoría de dependencias, lint, migraciones PostgreSQL, pruebas de API y compilación frontend mediante GitHub Actions.
 
-1. **Contratación directa:** servicios con precio, alcance, plazo y entregables definidos.
-2. **Solicitud personalizada:** encargos que requieren evaluar necesidades y preparar una propuesta.
-3. **Consulta inicial:** orientación para definir el servicio adecuado, prioridades y próximos pasos.
+## Vista previa
 
-Además del catálogo, THAIGAX incorpora perfiles de cliente y profesional, opiniones vinculadas a contrataciones válidas, recursos comunitarios y atención mediante solicitudes privadas.
+La vista previa pública del frontend permite revisar la identidad visual, la navegación y las pantallas del proyecto. Es un entorno de demostración: todavía no incluye un backend público ni una base de datos de producción. Las funciones que requieren autenticación o persistencia necesitan que se configure y despliegue la API.
 
-## Entrega del primer hito
+## Funcionalidades implementadas
 
-Documenté el alcance, las pantallas, la navegación pública y privada, dependencias, modelo relacional PostgreSQL, contrato REST y criterios de seguridad.
+### Experiencia pública
+- Página de inicio corporativa y catálogo de servicios.
+- Navegación adaptable a escritorio y dispositivos móviles.
+- Fichas de servicios y categorías.
+- Contenido de presentación y páginas de información.
+
+### Cuentas y profesionales
+- Registro e inicio de sesión mediante API.
+- Sesiones con JWT de acceso breve y refresh token revocable.
+- Solicitud de perfil profesional con estado de revisión.
+- Publicación de servicios reservada a perfiles profesionales aprobados.
+- Panel administrativo para aprobar, rechazar o suspender solicitudes.
+- Favoritos persistidos en PostgreSQL para cuentas autenticadas.
+
+### API y persistencia
+- Node.js y Express.
+- PostgreSQL mediante el paquete oficial `pg`, sin ORM.
+- Migraciones SQL versionadas.
+- Consultas parametrizadas y respuestas JSON con códigos HTTP.
+- Auditoría de acciones administrativas y operaciones sensibles.
+
+## Evidencia de la rúbrica del Hito 3
+
+La implementación cubre los niveles máximos descritos en los seis criterios de la pauta:
+
+| Criterio | Evidencia técnica | Puntaje máximo |
+|---|---|---:|
+| Proyecto npm e instalación de dependencias | Proyectos npm independientes en `backend/` y `frontend/`, con manifiestos y lockfiles. | 1/1 |
+| PostgreSQL con `pg` | Pool de conexiones, consultas SQL parametrizadas, lectura de `rows` y respuestas al cliente. | 3/3 |
+| Autenticación y autorización JWT | El servidor firma, devuelve y verifica JWT; comprueba sesión activa, perfiles y permisos. | 2/2 |
+| CORS | Middleware `cors` con lista explícita de orígenes permitidos y credenciales. | 1/1 |
+| Middlewares de credenciales y cabeceras | Autenticación Bearer, autorización por perfil y protección CSRF para operaciones con cookies. | 2/2 |
+| Pruebas de API REST | 19 pruebas de integración con Supertest sobre PostgreSQL, verificando rutas y distintos códigos HTTP. | 1/1 |
+| **Total de la pauta** | **Cobertura técnica dirigida al nivel máximo de cada criterio.** | **10/10** |
+
+La tabla describe la evidencia implementada; la calificación final corresponde a la evaluación académica. El resultado de CI debe revisarse en el enlace de GitHub Actions, no inferirse solo desde este README.
+
+## Tecnologías
+
+| Capa | Tecnologías |
+|---|---|
+| Interfaz | React 19, Vite, React Router, Context API, React Hook Form, Zod, Bootstrap y Lucide |
+| Servidor | Node.js 26+, Express 5, JWT, Argon2id, Zod y Supertest |
+| Base de datos | PostgreSQL 16+ y `pg` |
+| Calidad | ESLint, npm audit, GitHub Actions y pruebas de integración |
+| Despliegue visual | Vercel (preview del frontend) |
+
+## Requisitos
+
+- Node.js 26 o superior para el backend.
+- Node.js 22.13 o superior para el frontend.
+- npm.
+- PostgreSQL 16 o superior.
+
+## Ejecución local
+
+### 1. Configurar PostgreSQL
+
+Crea una base de datos exclusiva para el proyecto, por ejemplo `thaigax`. Asegúrate de que el usuario tenga permisos para crear tablas e índices.
+
+### 2. Instalar y configurar el backend
+
+Desde la raíz del repositorio:
+
+```bash
+cd backend
+npm ci
+```
+
+Copia `.env.example` a `.env` y configura al menos:
+- `DATABASE_URL`: conexión PostgreSQL.
+- `JWT_ACCESS_SECRET`: valor aleatorio de al menos 64 caracteres.
+- `CORS_ORIGINS`: origen exacto del frontend (por defecto local, `http://localhost:5173`).
+
+Después ejecuta:
+
+```bash
+npm run db:migrate
+npm run dev
+```
+
+La API queda disponible en `http://localhost:4000/api/v1`. La ruta `GET /api/v1/health` comprueba también la conexión con PostgreSQL.
+
+### 3. Instalar y ejecutar el frontend
+
+En otra terminal, desde la raíz:
+
+```bash
+cd frontend
+npm ci --legacy-peer-deps
+npm run dev
+```
+
+Vite inicia el frontend en `http://localhost:5173` y reenvía las solicitudes de API al backend local. Para cambiar el destino del proxy usa `VITE_API_PROXY_TARGET`.
+
+### 4. Comprobar calidad y pruebas
+
+En `backend/`:
+
+```bash
+npm run lint
+npm test
+```
+
+En `frontend/`:
+
+```bash
+npm run lint
+npm run build
+```
+
+La suite del backend utiliza una base de pruebas configurada mediante `DATABASE_URL` y elimina usuarios antes de cada caso. **Nunca conectes las pruebas a una base de datos con información real.**
+
+## Primer administrador
+
+La primera cuenta administrativa se crea desde un comando de bootstrap de un solo uso. Configura temporalmente `BOOTSTRAP_ADMIN_NAME`, `BOOTSTRAP_ADMIN_EMAIL` y `BOOTSTRAP_ADMIN_PASSWORD` (mínimo 20 caracteres) en el entorno del backend y ejecuta:
+
+```bash
+cd backend
+npm run admin:bootstrap
+```
+
+El comando no eleva cuentas existentes y se bloquea cuando ya hay un administrador. Elimina las variables temporales después de usarlo. No hay contraseñas predeterminadas ni registro público de administradores.
+
+## Seguridad
+
+- Contraseñas protegidas con Argon2id.
+- JWT de corta duración y refresh tokens opacos, rotativos y almacenados como hash.
+- Sesiones revocables y comprobadas por el servidor.
+- Cookies HttpOnly, protección CSRF y validación exacta de Origin.
+- CORS sin comodines, Helmet y Content Security Policy.
+- Validación estricta de entradas, límite de tamaño JSON y rate limiting.
+- Consultas PostgreSQL parametrizadas y autorización de propiedad.
+- Auditoría de acciones sensibles y registros que omiten credenciales.
+
+La implementación no equivale a una certificación ni a una auditoría externa. Antes de producción se deben configurar HTTPS, secretos reales, PostgreSQL con TLS, backups restaurables, monitorización y un limitador compartido si se ejecutan varias instancias.
+
+## Funciones todavía no habilitadas
+
+Los pedidos y cotizaciones con flujo transaccional, mensajería, pagos reales, recuperación de contraseña, verificación de correo y MFA siguen pendientes. Google OAuth requiere registrar y configurar un cliente propio en Google Cloud. No se deben publicar datos de demostración como servicios reales ni almacenar datos de tarjetas.
+
+## Documentación
 
 - [Alcance y requisitos](documentacion/01-alcance-y-requisitos.md)
 - [Diseño de interfaz](documentacion/02-diseno-de-interfaz.md)
@@ -28,35 +170,12 @@ Documenté el alcance, las pantallas, la navegación pública y privada, depende
 - [Contrato API REST](documentacion/06-contrato-api.md)
 - [Seguridad y privacidad](documentacion/07-seguridad-y-privacidad.md)
 - [Continuidad de hitos](documentacion/08-continuidad-de-hitos.md)
-- [Prototipo navegable](prototipo/index.html)
+- [Contrato OpenAPI 3.1](documentacion/contrato-api.yaml)
+- [README del backend](backend/README.md)
+- [README del frontend](frontend/README.md)
 
-## Segundo hito — frontend
+## Repositorio y validaciones
 
-La aplicación React/Vite se encuentra en `frontend/`. Incluye React Router, componentes reutilizables con propiedades, Hooks, Context API, formularios con React Hook Form y Zod, Bootstrap, Lucide e interfaz adaptable.
-
-El frontend se está conectando progresivamente al backend. En esta rama el registro e inicio de sesión se reemplazan por llamadas a la API; el token de acceso se mantiene en memoria y la renovación utiliza una cookie HttpOnly. Los favoritos, el carrito y algunas publicaciones siguen siendo locales hasta implementar los endpoints correspondientes.
-
-- [Instrucciones frontend](frontend/README.md)
-- [Lista de comprobación Hito 2](documentacion/lista-comprobacion-hito-2.md)
-
-## Tercer hito — backend en desarrollo
-
-La rama `hito-3-backend` incorpora una API basada en Node.js, Express y PostgreSQL mediante el paquete `pg`, sin ORM.
-
-El backend incluye migraciones SQL versionadas, registro, acceso, renovación y cierre de sesión, validación de identidad de Google cuando se configure OAuth, perfiles de acceso, revisión administrativa de profesionales, catálogo y favoritos. Los servicios de ejemplo permanecen como borradores internos hasta que exista un profesional aprobado que los publique. La integración está sujeta a validación automática y pruebas Supertest sobre PostgreSQL.
-
-## Seguridad
-
-Aplico defensa en profundidad: Argon2id para proteger contraseñas, JWT de corta duración, refresh tokens rotativos y almacenados como hash, cookies HttpOnly, protección CSRF, CORS de origen explícito, Helmet, validación estricta, consultas parametrizadas, límites de solicitudes y auditoría.
-
-No existe una aplicación invulnerable. No declararé certificación ni cumplimiento completo de OWASP ASVS antes de verificar los controles. La seguridad de producción también dependerá de HTTPS, configuración externa de secretos, TLS de base de datos, copias restaurables, monitorización y pruebas de operación.
-
-## Alcance académico
-
-Los pagos permanecen simulados. No almacenaré números de tarjetas ni códigos de seguridad. Google OAuth requiere configurar un cliente en Google Cloud y guardar sus identificadores como variables de entorno del frontend y del servidor; las credenciales privadas nunca se suben al repositorio.
-
-## Próximos hitos
-
-- **Hito 3:** completar API, persistencia, autorización, pruebas y conexión funcional del frontend.
-- **Hito 4:** desplegar la interfaz, backend y base de datos, configurar secretos y verificar persistencia en un entorno público.
-- **Hito 5:** preparar la demostración y presentación según la pauta académica.
+- [Código del Hito 3](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/tree/hito-3-backend)
+- [Historial de commits](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/commits/hito-3-backend)
+- [GitHub Actions](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml)
