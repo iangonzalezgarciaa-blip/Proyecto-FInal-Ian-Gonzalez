@@ -641,6 +641,7 @@ export function MarketplaceAdmin() {
   const [sellers, setSellers] = useState([]);
   const [products, setProducts] = useState([]);
   const [comment, setComment] = useState({});
+  const [taxVerified, setTaxVerified] = useState({});
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -661,6 +662,10 @@ export function MarketplaceAdmin() {
     try {
       const payload = { estado: state };
       if (comment[id]) payload.comentario = comment[id];
+      if (type === "sellers" && state === "approved") {
+        if (!taxVerified[id]) throw new Error("Debes confirmar que verificaste los antecedentes tributarios originales antes de aprobar.");
+        payload.antecedentesTributariosVerificados = true;
+      }
       await pedirMarketplace("/admin/" + type + "/" + encodeURIComponent(id) + "/review", {
         method: "PATCH", token: tokenAcceso, csrf: csrfToken, body: payload,
       });
@@ -679,8 +684,10 @@ export function MarketplaceAdmin() {
       <div className="marketplace-admin-card-heading"><div><strong>{seller.nombrePublico} · {seller.razonSocial}</strong><small>{seller.tipoPersona} · {seller.rut}</small></div><Estado value={seller.estado} /></div>
       <p>{seller.domicilioLegal} · {seller.comuna}</p><p>{seller.correoContacto} · {seller.telefonoContacto}</p>
       <p>Inicio de actividades: {seller.referenciaInicioActividades}</p><p>Cumplimiento tributario: {seller.referenciaCumplimientoTributario}</p>
+      <p className="marketplace-smallprint">La aprobación requiere comprobar la identidad, inicio de actividades y certificado de cumplimiento tributario en la fuente oficial del SII. Las referencias escritas por el vendedor no bastan por sí solas.</p>
+      <label className="marketplace-check"><input type="checkbox" checked={Boolean(taxVerified[seller.id])} onChange={(event) => setTaxVerified((current) => ({ ...current, [seller.id]: event.target.checked }))} /><span>Confirmo que revisé los antecedentes originales y verifiqué identidad, inicio de actividades y cumplimiento tributario contra la fuente correspondiente.</span></label>
       <label>Observación de revisión<textarea rows="2" value={comment[seller.id] || ""} onChange={(event) => setComment((current) => ({ ...current, [seller.id]: event.target.value }))} /></label>
-      <div className="marketplace-admin-actions"><button type="button" className="boton boton-principal" disabled={busy} onClick={() => review("sellers", seller.id, "approved")}>Aprobar vendedor</button><button type="button" className="boton boton-suave" disabled={busy || !(comment[seller.id] || "").trim()} onClick={() => review("sellers", seller.id, "rejected")}>Rechazar</button><button type="button" className="boton boton-suave" disabled={busy || !(comment[seller.id] || "").trim()} onClick={() => review("sellers", seller.id, "suspended")}>Suspender</button></div>
+      <div className="marketplace-admin-actions"><button type="button" className="boton boton-principal" disabled={busy || !taxVerified[seller.id]} onClick={() => review("sellers", seller.id, "approved")}>Aprobar vendedor verificado</button><button type="button" className="boton boton-suave" disabled={busy || !(comment[seller.id] || "").trim()} onClick={() => review("sellers", seller.id, "rejected")}>Rechazar</button><button type="button" className="boton boton-suave" disabled={busy || !(comment[seller.id] || "").trim()} onClick={() => review("sellers", seller.id, "suspended")}>Suspender</button></div>
     </article>)}
     <h2>Productos pendientes ({products.length})</h2>
     {products.map((product) => <article className="marketplace-admin-card" key={product.id}>

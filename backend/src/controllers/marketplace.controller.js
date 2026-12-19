@@ -112,6 +112,8 @@ function publicSeller(row) {
     referenciaCumplimientoTributario: row.tax_compliance_reference,
     inicioActividades: row.start_activity_confirmed,
     cumplimientoTributario: row.tax_compliance_confirmed,
+    antecedentesTributariosVerificados: Boolean(row.tax_documents_verified),
+    antecedentesTributariosVerificadosEn: row.tax_documents_verified_at,
     estado: row.status,
     observacionRevision: row.review_note,
     solicitadoEn: row.created_at,
@@ -618,10 +620,16 @@ export function marketplaceController(pool, config) {
 
   const adminReviewSeller = async (req, res) => {
     if (!z.string().uuid().safeParse(req.params.id).success) throw new AppError(400, "IDENTIFICADOR_INVALIDO", "El identificador del vendedor no es válido.");
-    const input = z.object({ estado: z.enum(["approved", "rejected", "suspended"]), comentario: z.string().trim().min(10).max(1000).optional() })
-      .strict().superRefine((value, context) => {
-        if (value.estado !== "approved" && !value.comentario) context.addIssue({ code: "custom", path: ["comentario"], message: "Debes registrar el motivo." });
-      }).parse(req.body);
+    const input = z.object({
+      estado: z.enum(["approved", "rejected", "suspended"]),
+      comentario: z.string().trim().min(10).max(1000).optional(),
+      antecedentesTributariosVerificados: z.boolean().optional().default(false),
+    }).strict().superRefine((value, context) => {
+      if (value.estado !== "approved" && !value.comentario) context.addIssue({ code: "custom", path: ["comentario"], message: "Debes registrar el motivo." });
+      if (value.estado === "approved" && value.antecedentesTributariosVerificados !== true) {
+        context.addIssue({ code: "custom", path: ["antecedentesTributariosVerificados"], message: "Debes confirmar la verificación de identidad y antecedentes tributarios." });
+      }
+    }).parse(req.body);
     const sellerResult = await pool.query("SELECT id, user_id, start_activity_confirmed, start_activity_reference, tax_compliance_confirmed, tax_compliance_reference FROM marketplace_sellers WHERE id = $1", [req.params.id]);
     const seller = sellerResult.rows[0];
     if (!seller) throw new AppError(404, "VENDEDOR_NO_ENCONTRADO", "No se encontró la solicitud de vendedor.");
@@ -630,12 +638,14 @@ export function marketplaceController(pool, config) {
       throw new AppError(409, "ANTECEDENTES_TRIBUTARIOS_INCOMPLETOS", "No se puede aprobar sin referencias de inicio de actividades y cumplimiento tributario verificables.");
     }
     const result = await pool.query(
-      "UPDATE marketplace_sellers SET status = $1, review_note = $2, reviewed_by = $3, reviewed_at = now(), updated_at = now() WHERE id = $4 RETURNING *",
-      [input.estado, input.comentario || null, req.auth.id, seller.id],
+      "UPDATE marketplace_sellers SET status = $1, review_note = $2, reviewed_by = $3, reviewed_at = now(), " +
+      "tax_documents_verified = $5, tax_documents_verified_by = CASE WHEN $5 THEN $3 ELSE NULL END, " +
+      "tax_documents_verified_at = CASE WHEN $5 THEN now() ELSE NULL END, updated_at = now() WHERE id = $4 RETURNING *",
+      [input.estado, input.comentario || null, req.auth.id, seller.id, input.estado === "approved" && input.antecedentesTributariosVerificados === true],
     );
     await pool.query(
       "INSERT INTO audit_events (actor_user_id, action, entity_type, entity_id, request_id, details) VALUES ($1,'marketplace.seller_reviewed','marketplace_seller',$2,$3,$4::jsonb)",
-      [req.auth.id, seller.id, res.locals.requestId, JSON.stringify({ status: input.estado })],
+      [req.auth.id, seller.id, res.locals.requestId, JSON.stringify({ status: input.estado, taxDocumentsVerified: input.estado === "approved" && input.antecedentesTributariosVerificados === true })],
     );
     res.status(200).json({ data: publicSeller(result.rows[0]), meta: { requestId: res.locals.requestId } });
   };

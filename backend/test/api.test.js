@@ -164,13 +164,22 @@ test("el registro del vendedor guarda aceptación de contrato y mantiene cuenta 
   assert.equal(blockedProduct.body.error.code, "VENDEDOR_NO_APROBADO");
 
   const adminCsrf = readCookie(adminAccount.headers, "thaigax_csrf");
-  const approvedSeller = await api.patch("/api/v1/marketplace/admin/sellers/" + submitted.body.data.id + "/review")
+  const unverifiedApproval = await api.patch("/api/v1/marketplace/admin/sellers/" + submitted.body.data.id + "/review")
     .set("Origin", "http://localhost:5173")
     .set("Cookie", "thaigax_csrf=" + adminCsrf)
     .set("X-CSRF-Token", adminCsrf)
     .set("Authorization", "Bearer " + adminAccount.body.data.accessToken)
     .send({ estado: "approved" });
+  assert.equal(unverifiedApproval.status, 400);
+
+  const approvedSeller = await api.patch("/api/v1/marketplace/admin/sellers/" + submitted.body.data.id + "/review")
+    .set("Origin", "http://localhost:5173")
+    .set("Cookie", "thaigax_csrf=" + adminCsrf)
+    .set("X-CSRF-Token", adminCsrf)
+    .set("Authorization", "Bearer " + adminAccount.body.data.accessToken)
+    .send({ estado: "approved", antecedentesTributariosVerificados: true });
   assert.equal(approvedSeller.status, 200);
+  assert.equal(approvedSeller.body.data.antecedentesTributariosVerificados, true);
   assert.equal(approvedSeller.body.data.estado, "approved");
 
   const product = await api.post("/api/v1/marketplace/seller/products")
