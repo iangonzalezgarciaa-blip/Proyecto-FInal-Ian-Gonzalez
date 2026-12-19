@@ -15,6 +15,7 @@ tags:
   - name: Catálogo
   - name: Favoritos
   - name: Administración
+  - name: Marketplace
 paths:
   /health:
     get:
@@ -573,6 +574,672 @@ patch:
           $ref: "#/components/responses/Error"
         default:
           $ref: "#/components/responses/Error"
+
+
+  /marketplace/status:
+    get:
+      tags: [Marketplace]
+      summary: Obtener estado de OAuth y checkout
+      responses:
+        "200":
+          description: Flags y comisión activa.
+  /marketplace/products:
+    get:
+      tags: [Marketplace]
+      summary: Listar productos aprobados
+      parameters:
+        - in: query
+          name: busqueda
+          schema: { type: string, maxLength: 100 }
+        - in: query
+          name: categoria
+          schema: { type: string, maxLength: 80 }
+      responses:
+        "200":
+          description: Productos con stock y vendedores aprobados.
+  /marketplace/products/{slug}:
+    get:
+      tags: [Marketplace]
+      summary: Ver producto e identidad del vendedor
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Ficha pública, precio, despacho, vendedor legal y condiciones.
+        "404":
+          $ref: "#/components/responses/Error"
+  /marketplace/seller/me:
+    get:
+      tags: [Marketplace]
+      summary: Consultar cuenta comercial propia
+      security: [{ BearerAccess: [] }]
+      responses:
+        "200":
+          description: Estado de la cuenta comercial.
+  /marketplace/seller:
+    post:
+      tags: [Marketplace]
+      summary: Solicitar cuenta de vendedor y aceptar acuerdo
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tipoPersona, razonSocial, nombrePublico, rut, domicilioLegal, comuna, correoContacto, telefonoContacto, inicioActividades, referenciaInicioActividades, cumplimientoTributario, referenciaCumplimientoTributario, aceptarContrato]
+              properties:
+                tipoPersona: { type: string, enum: [persona_natural, persona_juridica] }
+                razonSocial: { type: string, minLength: 2, maxLength: 180 }
+                nombrePublico: { type: string, minLength: 2, maxLength: 120 }
+                rut: { type: string, pattern: "^[0-9]{7,8}-[0-9K]$" }
+                domicilioLegal: { type: string, minLength: 8, maxLength: 240 }
+                comuna: { type: string }
+                correoContacto: { type: string, format: email }
+                telefonoContacto: { type: string }
+                representanteNombre: { type: string }
+                representanteRut: { type: string }
+                inicioActividades: { type: boolean, const: true }
+                referenciaInicioActividades: { type: string, minLength: 6 }
+                cumplimientoTributario: { type: boolean, const: true }
+                referenciaCumplimientoTributario: { type: string, minLength: 6 }
+                aceptarContrato: { type: boolean, const: true }
+      responses:
+        "201":
+          description: Alta pendiente de revisión y aceptación almacenada.
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /marketplace/seller/products:
+    get:
+      tags: [Marketplace]
+      summary: Listar publicaciones propias
+      security: [{ BearerAccess: [] }]
+      responses:
+        "200":
+          description: Publicaciones en todos los estados.
+    post:
+      tags: [Marketplace]
+      summary: Enviar producto a moderación
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [titulo, resumen, descripcion, categoria, condicion, origen, precioClp, precioIncluyeImpuestos, stock, metodoEnvio, costoEnvioClp, entregaMinDias, entregaMaxDias, politicaDevoluciones, retractoAplica, aceptarReglasPublicacion]
+              properties:
+                titulo: { type: string, minLength: 5, maxLength: 140 }
+                resumen: { type: string, minLength: 12, maxLength: 280 }
+                descripcion: { type: string, minLength: 30, maxLength: 12000 }
+                categoria: { type: string }
+                marca: { type: string }
+                modelo: { type: string }
+                condicion: { type: string, enum: [nuevo, usado, reacondicionado] }
+                origen: { type: string }
+                imagenUrl: { type: string, format: uri }
+                precioClp: { type: integer, minimum: 200 }
+                precioIncluyeImpuestos: { type: boolean, const: true }
+                stock: { type: integer, minimum: 1 }
+                metodoEnvio: { type: string }
+                costoEnvioClp: { type: integer, minimum: 0 }
+                entregaMinDias: { type: integer, minimum: 0, maximum: 365 }
+                entregaMaxDias: { type: integer, minimum: 0, maximum: 365 }
+                garantia: { type: string }
+                politicaDevoluciones: { type: string, minLength: 20 }
+                retractoAplica: { type: boolean }
+                fundamentoExclusionRetracto: { type: string }
+                aceptarReglasPublicacion: { type: boolean, const: true }
+      responses:
+        "201":
+          description: Producto pending_review.
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /marketplace/seller/connect/mercadopago:
+    post:
+      tags: [Marketplace]
+      summary: Iniciar OAuth de Mercado Pago
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: URL de autorización OAuth.
+        "503":
+          $ref: "#/components/responses/Error"
+  /marketplace/oauth/mercadopago/callback:
+    get:
+      tags: [Marketplace]
+      summary: Callback OAuth
+      parameters:
+        - in: query
+          name: code
+          required: true
+          schema: { type: string }
+        - in: query
+          name: state
+          required: true
+          schema: { type: string }
+      responses:
+        "303":
+          description: Redirección al portal vendedor.
+  /marketplace/products/{id}/checkout:
+    post:
+      tags: [Marketplace]
+      summary: Crear orden e iniciar checkout externo
+      description: Requiere flags de checkout y revisión legal habilitados; en el entorno actual permanece desactivado.
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [aceptarCondiciones, destinatarioNombre, destinatarioCorreo, destinatarioTelefono, direccionEntrega, comunaEntrega, regionEntrega]
+              properties:
+                aceptarCondiciones: { type: boolean, const: true }
+                destinatarioNombre: { type: string, minLength: 2, maxLength: 120 }
+                destinatarioCorreo: { type: string, format: email }
+                destinatarioTelefono: { type: string, minLength: 8, maxLength: 40 }
+                direccionEntrega: { type: string, minLength: 8, maxLength: 240 }
+                comunaEntrega: { type: string, minLength: 2, maxLength: 100 }
+                regionEntrega: { type: string, minLength: 2, maxLength: 100 }
+                instruccionesEntrega: { type: string, maxLength: 500 }
+      responses:
+        "201":
+          description: Orden y URL de checkout externo.
+        "503":
+          $ref: "#/components/responses/Error"
+  /marketplace/orders:
+    get:
+      tags: [Marketplace]
+      summary: Listar órdenes propias
+      security: [{ BearerAccess: [] }]
+      responses:
+        "200":
+          description: Compras y ventas del usuario.
+  /marketplace/orders/{id}:
+    get:
+      tags: [Marketplace]
+      summary: Consultar orden y datos de entrega
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Detalle para comprador, vendedor participante o administrador.
+        "403":
+          $ref: "#/components/responses/Error"
+  /marketplace/webhooks/mercadopago:
+    post:
+      tags: [Marketplace]
+      summary: Recibir webhook de Mercado Pago
+      description: Verifica HMAC y vuelve a consultar el pago para validar collector, moneda, importe y referencia.
+      parameters:
+        - in: header
+          name: x-signature
+          required: true
+          schema: { type: string }
+        - in: header
+          name: x-request-id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: data.id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: order
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Evento procesado o duplicado.
+        "401":
+          $ref: "#/components/responses/Error"
+  /marketplace/admin/sellers/pending:
+    get:
+      tags: [Marketplace]
+      summary: Listar vendedores pendientes
+      security: [{ BearerAccess: [] }]
+      responses:
+        "200":
+          description: Solicitudes para administración.
+  /marketplace/admin/sellers/{id}/review:
+    patch:
+      tags: [Marketplace]
+      summary: Revisar y aprobar cuenta de vendedor
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [estado]
+              properties:
+                estado: { type: string, enum: [approved, rejected, suspended] }
+                comentario: { type: string, minLength: 10, maxLength: 1000 }
+                antecedentesTributariosVerificados: { type: boolean, const: true }
+      responses:
+        "200":
+          description: Estado guardado y auditoría registrada.
+        "400":
+          $ref: "#/components/responses/Error"
+  /marketplace/admin/products/pending:
+    get:
+      tags: [Marketplace]
+      summary: Listar productos pendientes
+      security: [{ BearerAccess: [] }]
+      responses:
+        "200":
+          description: Publicaciones pendientes.
+  /marketplace/admin/products/{id}/review:
+    patch:
+      tags: [Marketplace]
+      summary: Aprobar o rechazar publicación
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [estado]
+              properties:
+                estado: { type: string, enum: [approved, rejected] }
+                comentario: { type: string, minLength: 10, maxLength: 1000 }
+      responses:
+        "200":
+          description: Publicación actualizada y auditada.
+
+
+  /marketplace/status:
+    get:
+      tags: [Marketplace]
+      summary: Obtener estado de OAuth y checkout
+      responses:
+        "200":
+          description: Flags y comisión activa.
+  /marketplace/products:
+    get:
+      tags: [Marketplace]
+      summary: Listar productos aprobados
+      parameters:
+        - in: query
+          name: busqueda
+          schema: { type: string, maxLength: 100 }
+        - in: query
+          name: categoria
+          schema: { type: string, maxLength: 80 }
+      responses:
+        "200":
+          description: Productos con stock y vendedores aprobados.
+  /marketplace/products/{slug}:
+    get:
+      tags: [Marketplace]
+      summary: Ver producto e identidad del vendedor
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Ficha pública, precio, despacho, vendedor legal y condiciones.
+        "404":
+          $ref: "#/components/responses/Error"
+  /marketplace/seller/me:
+    get:
+      tags: [Marketplace]
+      summary: Consultar cuenta comercial propia
+      security: [{ BearerAccess: [] }]
+      responses:
+        "200":
+          description: Estado de la cuenta comercial.
+  /marketplace/seller:
+    post:
+      tags: [Marketplace]
+      summary: Solicitar cuenta de vendedor y aceptar acuerdo
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tipoPersona, razonSocial, nombrePublico, rut, domicilioLegal, comuna, correoContacto, telefonoContacto, inicioActividades, referenciaInicioActividades, cumplimientoTributario, referenciaCumplimientoTributario, aceptarContrato]
+              properties:
+                tipoPersona: { type: string, enum: [persona_natural, persona_juridica] }
+                razonSocial: { type: string, minLength: 2, maxLength: 180 }
+                nombrePublico: { type: string, minLength: 2, maxLength: 120 }
+                rut: { type: string, pattern: "^[0-9]{7,8}-[0-9K]$" }
+                domicilioLegal: { type: string, minLength: 8, maxLength: 240 }
+                comuna: { type: string }
+                correoContacto: { type: string, format: email }
+                telefonoContacto: { type: string }
+                representanteNombre: { type: string }
+                representanteRut: { type: string }
+                inicioActividades: { type: boolean, const: true }
+                referenciaInicioActividades: { type: string, minLength: 6 }
+                cumplimientoTributario: { type: boolean, const: true }
+                referenciaCumplimientoTributario: { type: string, minLength: 6 }
+                aceptarContrato: { type: boolean, const: true }
+      responses:
+        "201":
+          description: Alta pendiente de revisión y aceptación almacenada.
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /marketplace/seller/products:
+    get:
+      tags: [Marketplace]
+      summary: Listar publicaciones propias
+      security: [{ BearerAccess: [] }]
+      responses:
+        "200":
+          description: Publicaciones en todos los estados.
+    post:
+      tags: [Marketplace]
+      summary: Enviar producto a moderación
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [titulo, resumen, descripcion, categoria, condicion, origen, precioClp, precioIncluyeImpuestos, stock, metodoEnvio, costoEnvioClp, entregaMinDias, entregaMaxDias, politicaDevoluciones, retractoAplica, aceptarReglasPublicacion]
+              properties:
+                titulo: { type: string, minLength: 5, maxLength: 140 }
+                resumen: { type: string, minLength: 12, maxLength: 280 }
+                descripcion: { type: string, minLength: 30, maxLength: 12000 }
+                categoria: { type: string }
+                marca: { type: string }
+                modelo: { type: string }
+                condicion: { type: string, enum: [nuevo, usado, reacondicionado] }
+                origen: { type: string }
+                imagenUrl: { type: string, format: uri }
+                precioClp: { type: integer, minimum: 200 }
+                precioIncluyeImpuestos: { type: boolean, const: true }
+                stock: { type: integer, minimum: 1 }
+                metodoEnvio: { type: string }
+                costoEnvioClp: { type: integer, minimum: 0 }
+                entregaMinDias: { type: integer, minimum: 0, maximum: 365 }
+                entregaMaxDias: { type: integer, minimum: 0, maximum: 365 }
+                garantia: { type: string }
+                politicaDevoluciones: { type: string, minLength: 20 }
+                retractoAplica: { type: boolean }
+                fundamentoExclusionRetracto: { type: string }
+                aceptarReglasPublicacion: { type: boolean, const: true }
+      responses:
+        "201":
+          description: Producto pending_review.
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /marketplace/seller/connect/mercadopago:
+    post:
+      tags: [Marketplace]
+      summary: Iniciar OAuth de Mercado Pago
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: URL de autorización OAuth.
+        "503":
+          $ref: "#/components/responses/Error"
+  /marketplace/oauth/mercadopago/callback:
+    get:
+      tags: [Marketplace]
+      summary: Callback OAuth
+      parameters:
+        - in: query
+          name: code
+          required: true
+          schema: { type: string }
+        - in: query
+          name: state
+          required: true
+          schema: { type: string }
+      responses:
+        "303":
+          description: Redirección al portal vendedor.
+  /marketplace/products/{id}/checkout:
+    post:
+      tags: [Marketplace]
+      summary: Crear orden e iniciar checkout externo
+      description: Requiere flags de checkout y revisión legal habilitados; en el entorno actual permanece desactivado.
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [aceptarCondiciones, destinatarioNombre, destinatarioCorreo, destinatarioTelefono, direccionEntrega, comunaEntrega, regionEntrega]
+              properties:
+                aceptarCondiciones: { type: boolean, const: true }
+                destinatarioNombre: { type: string, minLength: 2, maxLength: 120 }
+                destinatarioCorreo: { type: string, format: email }
+                destinatarioTelefono: { type: string, minLength: 8, maxLength: 40 }
+                direccionEntrega: { type: string, minLength: 8, maxLength: 240 }
+                comunaEntrega: { type: string, minLength: 2, maxLength: 100 }
+                regionEntrega: { type: string, minLength: 2, maxLength: 100 }
+                instruccionesEntrega: { type: string, maxLength: 500 }
+      responses:
+        "201":
+          description: Orden y URL de checkout externo.
+        "503":
+          $ref: "#/components/responses/Error"
+  /marketplace/orders:
+    get:
+      tags: [Marketplace]
+      summary: Listar órdenes propias
+      security: [{ BearerAccess: [] }]
+      responses:
+        "200":
+          description: Compras y ventas del usuario.
+  /marketplace/orders/{id}:
+    get:
+      tags: [Marketplace]
+      summary: Consultar orden y datos de entrega
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Detalle para comprador, vendedor participante o administrador.
+        "403":
+          $ref: "#/components/responses/Error"
+  /marketplace/webhooks/mercadopago:
+    post:
+      tags: [Marketplace]
+      summary: Recibir webhook de Mercado Pago
+      description: Verifica HMAC y vuelve a consultar el pago para validar collector, moneda, importe y referencia.
+      parameters:
+        - in: header
+          name: x-signature
+          required: true
+          schema: { type: string }
+        - in: header
+          name: x-request-id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: data.id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: order
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Evento procesado o duplicado.
+        "401":
+          $ref: "#/components/responses/Error"
+  /marketplace/admin/sellers/pending:
+    get:
+      tags: [Marketplace]
+      summary: Listar vendedores pendientes
+      security: [{ BearerAccess: [] }]
+      responses:
+        "200":
+          description: Solicitudes para administración.
+  /marketplace/admin/sellers/{id}/review:
+    patch:
+      tags: [Marketplace]
+      summary: Revisar y aprobar cuenta de vendedor
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [estado]
+              properties:
+                estado: { type: string, enum: [approved, rejected, suspended] }
+                comentario: { type: string, minLength: 10, maxLength: 1000 }
+                antecedentesTributariosVerificados: { type: boolean, const: true }
+      responses:
+        "200":
+          description: Estado guardado y auditoría registrada.
+        "400":
+          $ref: "#/components/responses/Error"
+  /marketplace/admin/products/pending:
+    get:
+      tags: [Marketplace]
+      summary: Listar productos pendientes
+      security: [{ BearerAccess: [] }]
+      responses:
+        "200":
+          description: Publicaciones pendientes.
+  /marketplace/admin/products/{id}/review:
+    patch:
+      tags: [Marketplace]
+      summary: Aprobar o rechazar publicación
+      security: [{ BearerAccess: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [estado]
+              properties:
+                estado: { type: string, enum: [approved, rejected] }
+                comentario: { type: string, minLength: 10, maxLength: 1000 }
+      responses:
+        "200":
+          description: Publicación actualizada y auditada.
 
 components:
   securitySchemes:

@@ -82,3 +82,29 @@ Las siguientes funciones siguen en el alcance del proyecto, pero no deben consum
 - Atención privada con mensajes y estados.
 - Recuperación de contraseña, verificación de correo y MFA.
 
+
+
+## THAIGAX Shop — rutas de API implementadas
+
+Todas bajo `/api/v1`.
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | `/marketplace/status` | Público; estado OAuth, checkout y comisión. |
+| GET | `/marketplace/products`, `/marketplace/products/:slug` | Público; solo productos aprobados con stock y vendedor aprobado. |
+| GET | `/marketplace/seller/me` | Bearer JWT; cuenta propia. |
+| POST | `/marketplace/seller` | Bearer + CSRF; aceptación del acuerdo. |
+| GET/POST | `/marketplace/seller/products` | Vendedor aprobado; POST + CSRF, regla aceptada. |
+| POST | `/marketplace/seller/connect/mercadopago` | Vendedor aprobado + CSRF; OAuth. |
+| GET | `/marketplace/oauth/mercadopago/callback` | Callback OAuth con state de un solo uso. |
+| POST | `/marketplace/products/:id/checkout` | Bearer + CSRF, aceptación de compra y datos de entrega; deshabilitado por defecto. |
+| GET | `/marketplace/orders`, `/marketplace/orders/:id` | Comprador, vendedor participante o administrador. |
+| POST | `/marketplace/webhooks/mercadopago` | HMAC + comprobación server-to-server. |
+| GET/PATCH | `/marketplace/admin/sellers/pending`, `/marketplace/admin/sellers/:id/review` | Administrador; CSRF para PATCH; aprobación exige verificación tributaria afirmativa. |
+| GET/PATCH | `/marketplace/admin/products/pending`, `/marketplace/admin/products/:id/review` | Administrador; CSRF para PATCH. |
+
+### Estado de pagos
+
+Órdenes y datos de despacho del Shop están persistidos. El checkout requiere `MARKETPLACE_CHECKOUT_ENABLED` y `MARKETPLACE_LEGAL_REVIEWED`; ambos son false por defecto. Mercado Pago Split 1:1 es la primera integración prevista; PayPal no está conectado. La comisión es 0,5% del precio del producto más IVA aplicable sobre la comisión, despacho excluido de la base actual.
+
+La revisión tributaria es manual: un administrador confirma que revisó antecedentes originales y se registra su UUID y fecha. No existe integración automática SII, storage de certificados, emisión de DTE, conciliación ni reembolso automático de `refund_required`. Cotizaciones/pedidos del catálogo de servicios profesionales siguen planificados y son distintos de las órdenes del Shop.

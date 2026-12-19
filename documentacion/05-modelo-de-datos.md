@@ -95,3 +95,20 @@ Se agregarán con migraciones nuevas, control de propiedad y pruebas de acceso e
 ## Lectura del diagrama
 
 El archivo `../diagramas/modelo-relacional.svg` resume las entidades principales. La fuente editable se conserva en `../diagramas/modelo-relacional.dot`. Para conocer qué existe hoy y qué queda pendiente, este diccionario es la referencia normativa.
+
+
+## THAIGAX Shop — modelo implementado (migraciones 004–007)
+
+| Tabla | Responsabilidad |
+|---|---|
+| `marketplace_sellers` | Identidad legal, RUT, domicilio, contactos, representante, referencias tributarias, estado y revisión. La migración 007 agrega bandera de verificación, UUID del administrador y fecha. |
+| `marketplace_seller_acceptances` | Snapshot, versión, hash SHA-256 y fecha de aceptación del contrato. |
+| `marketplace_products` | Oferta, origen, condición, precio CLP, impuestos incluidos, stock, despacho, plazo, garantía, devoluciones, retracto, reglas aceptadas y moderación. |
+| `marketplace_payment_connections` | OAuth individual Mercado Pago por vendedor; tokens cifrados AES-256-GCM. |
+| `marketplace_oauth_states` | Estado OAuth aleatorio guardado como hash, de un solo uso y breve duración. |
+| `marketplace_orders` | Snapshot de producto/vendedor, comprador, importe, despacho, comisión, IVA de comisión, estado, aceptación y datos de despacho. |
+| `marketplace_payment_events` | Webhooks con clave idempotente, orden y resultado procesado. |
+
+Cada orden guarda un snapshot para que ediciones posteriores del producto no alteren la compra histórica. Los datos de destinatario/despacho solo se muestran a comprador, vendedor participante y administrador. La base de comisión es 0,5% del precio del producto; el despacho se separa y se excluye de la base actual. El IVA se calcula sobre la comisión.
+
+El checkout está técnicamente preparado para Mercado Pago Split 1:1, pero sigue deshabilitado hasta configuración externa y revisión legal/tributaria. No existe conexión automática SII, DTE ni reembolsos automáticos.

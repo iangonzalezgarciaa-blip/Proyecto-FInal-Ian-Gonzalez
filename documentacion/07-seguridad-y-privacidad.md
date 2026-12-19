@@ -64,3 +64,20 @@ Los perfiles, servicios públicos y reseñas deben mostrar únicamente informaci
 - Los errores no revelan SQL, stack traces ni secretos.
 - No hay credenciales dentro del repositorio.
 - Los backups se pueden restaurar.
+
+
+## Controles añadidos para THAIGAX Shop
+
+- Aceptación contractual de vendedor con snapshot, versión, hash SHA-256 y timestamp.
+- La aprobación de vendedor exige confirmación administrativa de verificación de antecedentes tributarios originales. Se persiste UUID del verificador y fecha.
+- CSRF en alta, publicación, conexión OAuth, checkout y decisiones administrativas.
+- Autorización por propiedad de orden y ocultación de datos de entrega al catálogo público.
+- Tokens OAuth cifrados con AES-256-GCM usando una clave externa de 32 bytes.
+- Estados OAuth aleatorios guardados como hash y expiración de 10 minutos.
+- Webhook HMAC SHA-256, frescura limitada, consulta server-to-server del pago y validación de referencia, monto, moneda y collector.
+- Idempotencia de eventos de pago y decremento atómico de stock.
+- Checkout bloqueado por variables de entorno mientras no se complete configuración y revisión legal.
+
+### Límites operativos
+
+La comprobación SII es manual; no hay API automática ni carga/retención segura de certificados. No se han integrado DTE, conciliación contable ni reembolsos automáticos. PayPal no está integrado. El checkout no debe habilitarse hasta que un abogado y asesor tributario revisen, entre otros puntos, el DL 825 art. 3 bis y el rol real de la plataforma al procesar pagos.
