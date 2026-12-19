@@ -125,7 +125,9 @@ test("JWT permite consultar el perfil real", async () => {
 
 test("un JWT alterado no autentica", async () => {
   const created = await register();
-  const tampered = created.body.data.accessToken.slice(0, -1) + "x";
+  const token = created.body.data.accessToken;
+  const [header, payload, signature] = token.split(".");
+  const tampered = [header, payload, (signature[0] === "a" ? "b" : "a") + signature.slice(1)].join(".");
   const response = await api.get("/api/v1/auth/me").set("Authorization", "Bearer " + tampered);
   assert.equal(response.status, 401);
 });

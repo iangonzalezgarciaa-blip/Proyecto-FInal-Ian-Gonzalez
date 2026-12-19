@@ -6,10 +6,10 @@ export function createAuthRouter(pool, config) {
   const router = Router();
   const controller = authController(pool, config);
   const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: "draft-8", legacyHeaders: false,
+    windowMs: 15 * 60 * 1000, limit: config.nodeEnv === "test" ? 100 : 8, standardHeaders: "draft-8", legacyHeaders: false,
     message: { error: { code: "LIMITE_DE_INTENTOS", message: "Demasiados intentos. Intenta más tarde." } },
   });
-  const registerLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: "draft-8", legacyHeaders: false });
+  const registerLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: config.nodeEnv === "test" ? 100 : 5, standardHeaders: "draft-8", legacyHeaders: false });
   router.post("/register", registerLimiter, controller.register);
   router.post("/login", authLimiter, controller.login);
   router.post("/google", authLimiter, controller.google);
