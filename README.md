@@ -43,7 +43,7 @@ El frontend se está conectando progresivamente al backend. En esta rama el regi
 
 La rama `hito-3-backend` incorpora una API basada en Node.js, Express y PostgreSQL mediante el paquete `pg`, sin ORM.
 
-Se están implementando migraciones SQL versionadas, catálogo inicial, registro, acceso, renovación y cierre de sesión, verificación de identidad de Google, perfiles de acceso, permisos por propietario, favoritos y operaciones de publicación. La integración está sujeta a validación automática mediante GitHub Actions y pruebas Supertest sobre PostgreSQL.
+El backend incluye migraciones SQL versionadas, registro, acceso, renovación y cierre de sesión, validación de identidad de Google cuando se configure OAuth, perfiles de acceso, revisión administrativa de profesionales, catálogo y favoritos. Los servicios de ejemplo permanecen como borradores internos hasta que exista un profesional aprobado que los publique. La integración está sujeta a validación automática y pruebas Supertest sobre PostgreSQL.
 
 ## Seguridad
 

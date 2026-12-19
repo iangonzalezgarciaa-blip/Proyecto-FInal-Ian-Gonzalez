@@ -48,12 +48,14 @@ export function Catalogo() {
         </div>
       ) : (
         <div className="estado-vacio">
-          <h2>No encontré servicios con esos filtros</h2>
-          <p>Prueba otra palabra o selecciona una categoría diferente.</p>
-          <button className="boton boton-suave" type="button" onClick={() => { setBusqueda(""); setCategoria("todas"); }}>Limpiar filtros</button>
+          <h2>{catalogoConectado ? "Todavía no hay servicios publicados" : "No encontré servicios con esos filtros"}</h2>
+          <p>{catalogoConectado
+            ? "Los servicios aparecerán aquí cuando un perfil profesional aprobado publique una oferta."
+            : "Prueba otra palabra o selecciona una categoría diferente."}</p>
+          {!catalogoConectado && <button className="boton boton-suave" type="button" onClick={() => { setBusqueda(""); setCategoria("todas"); }}>Limpiar filtros</button>}
         </div>
       )}
-      <p className="nota-demostracion">Las tarjetas de muestra permiten probar la navegación. No representan contratos, precios ni valoraciones vigentes.</p>
+      {!catalogoConectado && <p className="nota-demostracion">Las tarjetas de muestra permiten probar la navegación. No representan contratos, precios ni valoraciones vigentes.</p>}
     </section>
   );
 }

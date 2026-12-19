@@ -322,8 +322,8 @@ export function MisPedidos() {
 
 export function Favoritos() {
   useTitulo("Mis favoritos");
-  const { favoritos, serviciosPublicados } = useApp();
-  const servicios = obtenerServicios(serviciosPublicados).filter((item) => favoritos.includes(item.id));
+  const { favoritos, serviciosPublicados, serviciosApi } = useApp();
+  const servicios = obtenerServicios(serviciosPublicados, serviciosApi).filter((item) => favoritos.includes(item.id));
   return (
     <section className="seccion-pagina contenedor">
       <div className="encabezado-pagina"><p className="ceja">Mi cuenta</p><h1>Mis favoritos</h1><p>Guarda los servicios que quieras revisar más adelante.</p></div>
