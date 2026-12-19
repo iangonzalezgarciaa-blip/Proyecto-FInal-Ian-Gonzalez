@@ -19,6 +19,10 @@ const config = {
   cookieSameSite: "lax",
   trustProxy: false,
   googleClientId: "",
+  marketplaceOAuthEnabled: false,
+  marketplacePaymentsEnabled: false,
+  mpClientId: "", mpClientSecret: "", mpRedirectUri: "", mpMarketplaceId: "", mpWebhookSecret: "", mpTokenEncryptionKey: "",
+  marketplacePublicApiUrl: "", marketplacePublicAppUrl: "",
   logLevel: "silent",
 };
 
@@ -68,6 +72,26 @@ function readCookie(headers, name) {
   assert.ok(cookie, "No se recibió la cookie " + name);
   return cookie.split(";")[0].slice(name.length + 1);
 }
+
+test("el portal marketplace está disponible públicamente y comienza sin productos", async () => {
+  const response = await api.get("/api/v1/marketplace/products");
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body.data, []);
+});
+
+test("el portal marketplace protege la solicitud de vendedor", async () => {
+  const response = await api.post("/api/v1/marketplace/seller").send({});
+  assert.equal(response.status, 401);
+});
+
+test("la conexión Mercado Pago permanece desactivada mientras falten credenciales", async () => {
+  const account = await register();
+  const response = await api
+    .post("/api/v1/marketplace/seller/connect/mercadopago")
+    .set("Authorization", "Bearer " + account.body.data.accessToken)
+    .send({});
+  assert.equal(response.status, 403);
+});
 
 test("health responde después de comprobar PostgreSQL", async () => {
   const response = await api.get("/api/v1/health");
