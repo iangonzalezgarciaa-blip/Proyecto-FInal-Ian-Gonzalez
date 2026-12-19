@@ -35,6 +35,13 @@ before(async () => {
 });
 
 beforeEach(async () => {
+  await pool.query("DELETE FROM marketplace_payment_events");
+  await pool.query("DELETE FROM marketplace_orders");
+  await pool.query("DELETE FROM marketplace_products");
+  await pool.query("DELETE FROM marketplace_payment_connections");
+  await pool.query("DELETE FROM marketplace_seller_acceptances");
+  await pool.query("DELETE FROM marketplace_oauth_states");
+  await pool.query("DELETE FROM marketplace_sellers");
   await pool.query("DELETE FROM users");
 });
 
