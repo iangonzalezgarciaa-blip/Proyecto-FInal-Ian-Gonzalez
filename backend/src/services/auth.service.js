@@ -12,11 +12,11 @@ async function dummyHash() {
 }
 async function loadUser(pool, userId) {
   const result = await pool.query(
-    `SELECT u.id, u.display_name AS name, u.email_normalized AS email,
+    \`SELECT u.id, u.display_name AS name, u.email_normalized AS email,
             COALESCE(array_agg(DISTINCT ap.code) FILTER (WHERE ap.code IS NOT NULL), ARRAY[]::text[]) AS profiles
      FROM users u LEFT JOIN user_profiles up ON up.user_id = u.id
      LEFT JOIN access_profiles ap ON ap.id = up.profile_id
-     WHERE u.id = $1 AND u.status = 'active' GROUP BY u.id`,
+     WHERE u.id = $1 AND u.status = 'active' GROUP BY u.id\`,
     [userId],
   );
   return result.rows[0] || null;
@@ -52,17 +52,19 @@ export async function registerUser(pool, input, config) {
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
-  } finally { client.release(); }
+  } finally {
+    client.release();
+  }
   return { user, session: await createSession(pool, user, config) };
 }
 export async function loginUser(pool, input, config) {
   const email = input.correo.trim().toLowerCase();
   const result = await pool.query(
-    `SELECT u.id, u.display_name AS name, u.email_normalized AS email, u.password_hash, u.status,
+    \`SELECT u.id, u.display_name AS name, u.email_normalized AS email, u.password_hash, u.status,
             COALESCE(array_agg(DISTINCT ap.code) FILTER (WHERE ap.code IS NOT NULL), ARRAY[]::text[]) AS profiles
      FROM users u LEFT JOIN user_profiles up ON up.user_id = u.id
      LEFT JOIN access_profiles ap ON ap.id = up.profile_id
-     WHERE u.email_normalized = $1 GROUP BY u.id`,
+     WHERE u.email_normalized = $1 GROUP BY u.id\`,
     [email],
   );
   const user = result.rows[0];
@@ -80,19 +82,24 @@ export function publicUser(user) {
 }
 export async function rotateRefreshSession(pool, token, config) {
   const client = await pool.connect();
-  let outcome = null;
   try {
     await client.query("BEGIN");
     const existing = await client.query(
-      `SELECT s.id, s.user_id, s.family_id, s.expires_at, s.revoked_at, s.replaced_by_id, u.status
+      \`SELECT s.id, s.user_id, s.family_id, s.expires_at, s.revoked_at, s.replaced_by_id, u.status
        FROM refresh_sessions s JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = $1 FOR UPDATE OF s`,
+       WHERE s.token_hash = $1 FOR UPDATE OF s\`,
       [hashOpaqueToken(token)],
     );
     const current = existing.rows[0];
-    if (!current) { await client.query("ROLLBACK"); return null; }
+    if (!current) {
+      await client.query("ROLLBACK");
+      return null;
+    }
     if (current.revoked_at || current.replaced_by_id) {
-      await client.query("UPDATE refresh_sessions SET revoked_at = COALESCE(revoked_at, now()) WHERE family_id = $1", [current.family_id]);
+      await client.query(
+        "UPDATE refresh_sessions SET revoked_at = COALESCE(revoked_at, now()) WHERE family_id = $1",
+        [current.family_id],
+      );
       await client.query("COMMIT");
       return null;
     }
@@ -113,18 +120,30 @@ export async function rotateRefreshSession(pool, token, config) {
       "INSERT INTO refresh_sessions (user_id, family_id, token_hash, expires_at) VALUES ($1, $2, $3, $4) RETURNING id",
       [user.id, current.family_id, hashOpaqueToken(nextRefresh), expiresAt],
     );
-    await client.query("UPDATE refresh_sessions SET rotated_at = now(), replaced_by_id = $2 WHERE id = $1", [current.id, inserted.rows[0].id]);
+    await client.query(
+      "UPDATE refresh_sessions SET rotated_at = now(), replaced_by_id = $2 WHERE id = $1",
+      [current.id, inserted.rows[0].id],
+    );
     await client.query("COMMIT");
-    outcome = { user, refreshToken: nextRefresh, csrfToken: createCsrfToken(), accessToken: createAccessToken(user, config) };
+    return {
+      user,
+      refreshToken: nextRefresh,
+      csrfToken: createCsrfToken(),
+      accessToken: createAccessToken(user, config),
+    };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
-  } finally { client.release(); }
-  return outcome;
+  } finally {
+    client.release();
+  }
 }
 export async function revokeRefreshSession(pool, token) {
   if (!token) return;
-  await pool.query("UPDATE refresh_sessions SET revoked_at = COALESCE(revoked_at, now()) WHERE token_hash = $1", [hashOpaqueToken(token)]);
+  await pool.query(
+    "UPDATE refresh_sessions SET revoked_at = COALESCE(revoked_at, now()) WHERE token_hash = $1",
+    [hashOpaqueToken(token)],
+  );
 }
 export async function loginWithGoogle(pool, idToken, config) {
   if (!config.googleClientId) throw new AppError(503, "GOOGLE_NO_CONFIGURADO", "El acceso con Google todavía no está configurado.");
@@ -145,31 +164,41 @@ export async function loginWithGoogle(pool, idToken, config) {
   try {
     await db.query("BEGIN");
     const identity = await db.query(
-      `SELECT u.id, u.display_name AS name, u.email_normalized AS email
+      \`SELECT u.id, u.display_name AS name, u.email_normalized AS email
        FROM user_identities i JOIN users u ON u.id = i.user_id
-       WHERE i.provider = 'google' AND i.subject = $1 AND u.status = 'active'`,
+       WHERE i.provider = 'google' AND i.subject = $1 AND u.status = 'active'\`,
       [payload.sub],
     );
     if (identity.rows[0]) {
       const row = identity.rows[0];
-      const roles = await db.query("SELECT ap.code FROM user_profiles up JOIN access_profiles ap ON ap.id = up.profile_id WHERE up.user_id = $1", [row.id]);
-      user = { ...row, profiles: roles.rows.map((item) => item.code) };
+      const profileRows = await db.query(
+        "SELECT ap.code FROM user_profiles up JOIN access_profiles ap ON ap.id = up.profile_id WHERE up.user_id = $1",
+        [row.id],
+      );
+      user = { ...row, profiles: profileRows.rows.map((item) => item.code) };
     } else {
       const emailOwner = await db.query("SELECT id FROM users WHERE email_normalized = $1", [email]);
-      if (emailOwner.rowCount) throw new AppError(409, "CUENTA_EXISTENTE", "Inicia sesión con tu contraseña antes de vincular Google a esta cuenta.");
+      if (emailOwner.rowCount) {
+        throw new AppError(409, "CUENTA_EXISTENTE", "Inicia sesión con tu contraseña antes de vincular Google a esta cuenta.");
+      }
       const inserted = await db.query(
         "INSERT INTO users (display_name, email_normalized, password_hash) VALUES ($1, $2, NULL) RETURNING id, display_name AS name, email_normalized AS email",
         [(payload.name || email.split("@")[0]).slice(0, 80), email],
       );
       user = { ...inserted.rows[0], profiles: ["cliente"] };
       await db.query("INSERT INTO user_profiles (user_id, profile_id) SELECT $1, id FROM access_profiles WHERE code = 'cliente'", [user.id]);
-      await db.query("INSERT INTO user_identities (user_id, provider, subject, email_verified) VALUES ($1, 'google', $2, TRUE)", [user.id, payload.sub]);
+      await db.query(
+        "INSERT INTO user_identities (user_id, provider, subject, email_verified) VALUES ($1, 'google', $2, TRUE)",
+        [user.id, payload.sub],
+      );
     }
     await db.query("INSERT INTO audit_events (actor_user_id, action, entity_type, entity_id) VALUES ($1, 'account.google_login', 'user', $1)", [user.id]);
     await db.query("COMMIT");
   } catch (error) {
     await db.query("ROLLBACK");
     throw error;
-  } finally { db.release(); }
+  } finally {
+    db.release();
+  }
   return { user, session: await createSession(pool, user, config) };
 }
