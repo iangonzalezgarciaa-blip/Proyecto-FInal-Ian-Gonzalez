@@ -1,78 +1,120 @@
 # THAIGAX API — Hito 3
 
-API REST con Node.js, Express y PostgreSQL conectado directamente mediante \`pg\`.
+API REST de THAIGAX construida con Node.js, Express y PostgreSQL mediante el paquete `pg` (sin ORM).
 
-## Requisitos e instalación
+## Requisitos
 
-- Node.js 26 LTS o superior.
+- Node.js 26 o superior.
 - PostgreSQL 16 o superior.
 - npm.
 
-Desde esta carpeta, copia \`.env.example\` a \`.env\`, genera un secreto aleatorio de al menos 64 caracteres para \`JWT_ACCESS_SECRET\` y configura \`DATABASE_URL\` y \`CORS_ORIGINS\`. Nunca subas \`.env\` al repositorio.
+## Instalación y configuración
 
-\`\`\`bash
-npm install
+Desde esta carpeta:
+
+```bash
+npm ci
+```
+
+Copia `.env.example` a `.env`. Configura la conexión PostgreSQL, un secreto JWT aleatorio de al menos 64 caracteres y el origen exacto del frontend. No subas el archivo `.env` al repositorio.
+
+Variables principales:
+
+| Variable | Uso |
+|---|---|
+| `DATABASE_URL` | URL de conexión PostgreSQL. |
+| `DATABASE_SSL` | TLS de PostgreSQL; debe ser `true` en producción. |
+| `JWT_ACCESS_SECRET` | Secreto de firma JWT; mínimo 64 caracteres. |
+| `CORS_ORIGINS` | Orígenes exactos autorizados, separados por coma. |
+| `COOKIE_SAME_SITE` | Política SameSite de las cookies. |
+| `GOOGLE_CLIENT_ID` | ID de cliente OAuth usado para validar ID tokens. |
+
+Crea primero una base de datos vacía, luego ejecuta:
+
+```bash
 npm run db:migrate
 npm run dev
-\`\`\`
+```
 
-API local: \`http://localhost:4000/api/v1\`.
+API local: `http://localhost:4000/api/v1`.
 
 ## Rutas disponibles
 
 | Método | Ruta | Acceso |
 |---|---|---|
-| GET | \`/health\` | Público; comprueba PostgreSQL. |
-| POST | \`/auth/register\` | Público; registra cuenta cliente. |
-| POST | \`/auth/login\` | Público; inicia sesión. |
-| POST | \`/auth/google\` | Público; verifica un ID token cuando OAuth esté configurado. |
-| POST | \`/auth/refresh\` | Cookie de renovación + CSRF. |
-| POST | \`/auth/logout\` | Cuenta autenticada + CSRF. |
-| GET | \`/auth/me\` | Bearer JWT. |
-| POST | \`/auth/provider-profile\` | Cuenta autenticada; solicita perfil profesional pendiente. |
-| GET | \`/services\`, \`/services/:slug\` | Catálogo público. |
-| POST/PATCH/DELETE | \`/services\` | Perfil profesional aprobado; solo modifica su propia publicación. |
-| GET/POST/DELETE | \`/favorites\` | Cuenta autenticada; únicamente sus propios favoritos. |
+| GET | `/health` | Público; comprueba PostgreSQL. |
+| GET | `/auth/csrf` | Público; inicializa cookie y token CSRF. |
+| POST | `/auth/register` | Público; registra una cuenta cliente. |
+| POST | `/auth/login` | Público; inicia sesión. |
+| POST | `/auth/google` | Público; requiere OAuth configurado. |
+| POST | `/auth/refresh` | Cookie de renovación + CSRF. |
+| POST | `/auth/logout` | Sesión de renovación + CSRF. |
+| GET | `/auth/me` | Bearer JWT válido y sesión activa. |
+| GET/POST | `/auth/provider-profile` | Cuenta autenticada; solicita y consulta su perfil profesional. |
+| GET/POST | `/services` | Catálogo público / profesional aprobado. |
+| GET | `/services/:slug` | Detalle público. |
+| PATCH/DELETE | `/services/:id` | Profesional aprobado; solo su propia publicación. |
+| GET/POST/DELETE | `/favorites` | Cuenta autenticada; favoritos propios. |
+| GET | `/admin/providers/pending` | Administrador. |
+| PATCH | `/admin/providers/:id/review` | Administrador; decisión auditada. |
+
+Todas las rutas están bajo el prefijo `/api/v1`.
+
+## Persistencia
+
+- Conexión a PostgreSQL con pool de `pg`.
+- Consultas parametrizadas y uso de resultados SQL en las respuestas JSON.
+- Migraciones versionadas en `src/db/migrations/`, con bloqueo asesorado para evitar ejecuciones simultáneas.
+- Datos iniciales del catálogo en estado borrador, sin publicar ofertas ficticias.
+- Favoritos con clave compuesta por usuario y servicio.
 
 ## Seguridad implementada
 
-- Argon2id: memoria 19 MiB, dos iteraciones y paralelismo uno.
-- Contraseñas de 12 a 128 caracteres; nunca se guardan en texto plano.
-- JWT HS256 de 10 minutos, con secreto externo de 256 bits como mínimo, emisor, audiencia y algoritmo verificados.
-- Refresh token opaco aleatorio: solo se almacena su SHA-256, se rota al renovar y se revoca la familia al detectar reutilización.
-- Cookie HttpOnly para renovación y token CSRF en cookie separado + cabecera.
-- CORS con orígenes explícitos, sin comodín.
-- Helmet, CSP restrictiva, JSON limitado a 32 KiB, validación Zod estricta, consultas parametrizadas.
-- Límites de solicitudes globales y específicos para registro/acceso.
-- Comprobación de cuenta activa, perfil y propiedad en el servidor.
-- Auditoría de operaciones sensibles, errores genéricos y registros sin cookies ni Authorization.
+- Argon2id para contraseñas (memoria 19 MiB, dos iteraciones, paralelismo uno).
+- Contraseñas de 12 a 128 caracteres.
+- JWT HS256 de acceso breve, con emisor y audiencia.
+- Refresh token aleatorio, almacenamiento SHA-256, rotación y revocación de familia ante reutilización.
+- Verificación de cuenta activa y sesión no revocada al autenticar.
+- Cookie HttpOnly para refresh y protección CSRF por doble presentación.
+- CORS con lista explícita de orígenes, sin comodín.
+- Helmet, CSP, cuerpo JSON limitado a 32 KiB y esquemas Zod estrictos.
+- Rate limits para API y operaciones de autenticación.
+- Autorización por perfil, propiedad de recursos y revisión administrativa independiente.
+- Registro de auditoría sin credenciales, cookies ni cabeceras de autorización.
 
-## Google
+## Pruebas de integración
 
-El servidor valida el ID token con la biblioteca oficial de Google y exige audiencia correcta y correo verificado. Para activarlo, registra el origen web en Google Cloud y configura el mismo ID en \`GOOGLE_CLIENT_ID\` del servidor y \`VITE_GOOGLE_CLIENT_ID\` del frontend. No se vinculan automáticamente cuentas existentes por coincidencia de correo: primero debe autenticarse la cuenta local.
-
-## Pruebas
-
-\`\`\`bash
+```bash
 npm run lint
-npm run db:migrate
 npm test
-\`\`\`
+```
 
-La suite Supertest borra usuarios de la base configurada. Usa una base exclusiva de pruebas; nunca la conectes a datos reales.
+La suite contiene 19 pruebas con Node.js Test Runner y Supertest. Comprueba, entre otros escenarios, health check, inicialización CSRF, registro, login, JWT, CORS, autorización, renovación/reutilización de refresh tokens, cierre de sesión, revisión profesional y favoritos entre cuentas.
+
+Las pruebas requieren una base PostgreSQL exclusiva. La suite elimina los usuarios antes de cada prueba; no uses una base con información real.
+
+## Crear el primer administrador
+
+Después de aplicar migraciones, define temporalmente:
+
+- `BOOTSTRAP_ADMIN_NAME`
+- `BOOTSTRAP_ADMIN_EMAIL`
+- `BOOTSTRAP_ADMIN_PASSWORD` (mínimo 20 caracteres)
+
+Ejecuta:
+
+```bash
+npm run admin:bootstrap
+```
+
+El comando usa bloqueo asesorado, no eleva usuarios existentes y se niega a ejecutarse si ya existe un administrador. Elimina las tres variables temporales después de usarlo.
+
+## Google OAuth
+
+El servidor verifica el ID token mediante la biblioteca oficial y exige audiencia correcta y correo verificado. Configura el mismo identificador de cliente en `GOOGLE_CLIENT_ID` del backend y `VITE_GOOGLE_CLIENT_ID` del frontend. La vinculación automática por coincidencia de correo está desactivada.
 
 ## Producción
 
-Configura HTTPS, PostgreSQL con TLS, backups restaurables, rotación de secretos y monitorización. \`COOKIE_SAME_SITE=none\` solo debe activarse cuando frontend y API requieran cookies entre sitios y ambos utilicen HTTPS. El limitador incluido usa memoria local y sirve para una sola instancia; antes de escalar horizontalmente deberá cambiarse por un almacén compartido.
+Usa HTTPS, PostgreSQL con TLS, secretos externos, backups probados y monitorización. `COOKIE_SAME_SITE=none` solo se necesita cuando las cookies deben viajar entre sitios y ambos orígenes usan HTTPS. El rate limiter actual utiliza memoria local: para escalar a varias instancias debe sustituirse por un almacenamiento compartido.
 
-## Primer administrador y revisión profesional
-
-Después de migrar la base de datos, crea la primera cuenta administradora mediante un comando de bootstrap de un solo uso. Define temporalmente \`BOOTSTRAP_ADMIN_NAME\`, \`BOOTSTRAP_ADMIN_EMAIL\` y \`BOOTSTRAP_ADMIN_PASSWORD\` (mínimo 20 caracteres) en el entorno del servidor y ejecuta:
-
-\`\`\`bash
-npm run admin:bootstrap
-\`\`\`
-
-El comando se niega a elevar una cuenta existente y se bloquea si ya hay un administrador. Retira las tres variables después de usarlo. No existe una contraseña predeterminada ni una ruta pública para crear administradores.
-
-El administrador puede consultar perfiles profesionales pendientes en \`GET /api/v1/admin/providers/pending\` y resolverlos con \`PATCH /api/v1/admin/providers/:id/review\`. La decisión queda auditada. Un administrador no puede revisar su propio perfil.
+No hay certificación ASVS ni pentest declarado. El despliegue real requiere revisar secretos, orígenes CORS, TLS, copias de seguridad, políticas de retención y monitoreo.
