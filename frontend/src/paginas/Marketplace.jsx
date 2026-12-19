@@ -70,6 +70,19 @@ function TituloPagina({ ceja, titulo, bajada, children }) {
   );
 }
 
+function descargarCondiciones(titulo, contenido) {
+  const texto = titulo + "\\n\\n" + contenido + "\\n\\nDocumento descargado desde THAIGAX Shop.";
+  const archivo = new Blob([texto], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(archivo);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = titulo.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".txt";
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  URL.revokeObjectURL(url);
+}
+
 function BloqueLegal({ titulo, contenido }) {
   return (
     <details className="marketplace-legal-block">
