@@ -21,7 +21,7 @@ export const SELLER_TERMS_TEXT = [
   "14. Ley aplicable. Estas condiciones se interpretan conforme a las leyes de Chile. Los cambios sustanciales deberán informarse y requerir una nueva aceptación antes de continuar utilizando funciones afectadas.",
   "",
   "Al marcar la casilla y enviar la solicitud, el vendedor declara haber leído y aceptado estas condiciones."
-].join("\\n");
+].join("\n");
 
 export const LISTING_TERMS_VERSION = "2026-12-19-v1";
 export const LISTING_TERMS_TEXT = [
@@ -31,7 +31,7 @@ export const LISTING_TERMS_TEXT = [
   "Confirmo que he revisado la comisión de THAIGAX del 0,5% más IVA sobre el precio del producto por venta efectiva y que el costo de despacho se informa por separado.",
   "Si declaro que no aplica el retracto, debo indicar una excepción legal concreta y THAIGAX podrá rechazar la publicación si no resulta acreditada. No puedo eliminar derechos irrenunciables del consumidor.",
   "Acepto que la publicación quede pendiente de revisión antes de aparecer en el portal."
-].join("\\n");
+].join("\n");
 
 export const BUYER_TERMS_VERSION = "2026-12-19-v1";
 export const BUYER_TERMS_TEXT = [
@@ -41,6 +41,6 @@ export const BUYER_TERMS_TEXT = [
   "El pago se procesa por el proveedor de pagos indicado en checkout. Los datos de tarjeta o credenciales bancarias se introducen exclusivamente en el entorno de ese proveedor, no en THAIGAX.",
   "El vendedor responde por la oferta, calidad, entrega, documento tributario, garantía y atención. El comprador conserva los derechos que reconoce la legislación chilena, incluido el retracto cuando sea aplicable, la garantía legal y la posibilidad de presentar reclamos.",
   "La aceptación se registra con la versión de estas condiciones y la información del producto vigente al momento de iniciar el pago."
-].join("\\n");
+].join("\n");
 
 export const hashLegalText = (value) => createHash("sha256").update(value, "utf8").digest("hex");
