@@ -16,6 +16,7 @@ export function createAuthRouter(pool, config) {
   router.post("/refresh", controller.csrf, controller.refresh);
   router.post("/logout", controller.csrf, controller.logout);
   router.get("/me", authenticate(pool, config), controller.me);
+  router.get("/provider-profile", authenticate(pool, config), controller.getProviderProfile);
   router.post("/provider-profile", authenticate(pool, config), controller.requestProviderProfile);
   return router;
 }

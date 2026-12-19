@@ -264,6 +264,12 @@ test("solo administradores pueden revisar y aprobar perfiles profesionales", asy
   assert.equal(providerRequest.status, 201);
   assert.equal(providerRequest.body.data.estado, "pending");
 
+  const providerStatus = await api
+    .get("/api/v1/auth/provider-profile")
+    .set("Authorization", "Bearer " + providerAccount.body.data.accessToken);
+  assert.equal(providerStatus.status, 200);
+  assert.equal(providerStatus.body.data.estado, "pending");
+
   const denied = await api
     .get("/api/v1/admin/providers/pending")
     .set("Authorization", "Bearer " + providerAccount.body.data.accessToken);

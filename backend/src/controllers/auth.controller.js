@@ -45,6 +45,21 @@ export function authController(pool, config) {
       meta: { requestId: res.locals.requestId },
     });
   };
+  const getProviderProfile = async (req, res) => {
+    const result = await pool.query(
+      `SELECT id, alias, public_name AS nombrePublico, description AS descripcion,
+              status AS estado, created_at AS solicitadoEn, reviewed_at AS revisadoEn,
+              review_note AS observacionRevision
+       FROM providers
+       WHERE user_id = $1`,
+      [req.auth.id],
+    );
+    res.status(200).json({
+      data: result.rows[0] || null,
+      meta: { requestId: res.locals.requestId },
+    });
+  };
+
   const requestProviderProfile = async (req, res) => {
     const input = proveedorSchema.parse(req.body);
     const client = await pool.connect();
@@ -68,5 +83,5 @@ export function authController(pool, config) {
     } finally { client.release(); }
     res.status(201).json({ data: provider, meta: { requestId: res.locals.requestId } });
   };
-  return { register, login, google, refresh, logout, me, requestProviderProfile, csrf: requireCsrf };
+  return { register, login, google, refresh, logout, me, getProviderProfile, requestProviderProfile, csrf: requireCsrf };
 }
