@@ -9,6 +9,7 @@ export function createMarketplaceRouter(pool, config) {
   const auth = authenticate(pool, config);
   const csrf = requireCsrf;
 
+  router.get("/status", controller.status);
   router.get("/products", controller.listProducts);
   router.get("/products/:slug", controller.productDetail);
   router.get("/oauth/mercadopago/callback", controller.mercadoPagoCallback);

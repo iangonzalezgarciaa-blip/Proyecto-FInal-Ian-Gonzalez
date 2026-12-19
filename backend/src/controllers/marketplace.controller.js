@@ -196,6 +196,24 @@ async function getSellerAccessToken(pool, connection, config) {
 }
 
 export function marketplaceController(pool, config) {
+  const status = async (_req, res) => {
+    res.status(200).json({
+      data: {
+        oauthMarketplaceReady: Boolean(config.marketplaceOAuthEnabled),
+        checkoutEnabled: Boolean(config.marketplacePaymentsEnabled),
+        provider: "Mercado Pago",
+        paypalEnabled: false,
+        commissionRate: 0.005,
+        commissionVatRate: 0.19,
+        commissionBase: "precio del producto, sin despacho",
+        sellerTermsVersion: SELLER_TERMS_VERSION,
+        listingTermsVersion: LISTING_TERMS_VERSION,
+        buyerTermsVersion: BUYER_TERMS_VERSION,
+      },
+      meta: { requestId: res.locals.requestId },
+    });
+  };
+
   const listProducts = async (req, res) => {
     const search = typeof req.query.busqueda === "string" ? req.query.busqueda.trim().slice(0, 100) : "";
     const category = typeof req.query.categoria === "string" ? req.query.categoria.trim().slice(0, 80) : "";
@@ -642,7 +660,7 @@ export function marketplaceController(pool, config) {
     res.status(200).json({ data: { id: result.rows[0].id, slug: result.rows[0].slug, titulo: result.rows[0].title, estado: result.rows[0].status }, meta: { requestId: res.locals.requestId } });
   };
 
-  return { listProducts, productDetail, getSeller, submitSeller, listOwnProducts, createProduct, connectMercadoPago,
+  return { status, listProducts, productDetail, getSeller, submitSeller, listOwnProducts, createProduct, connectMercadoPago,
     mercadoPagoCallback, createCheckout, listOrders, orderDetail, mercadoPagoWebhook, adminPendingSellers,
     adminReviewSeller, adminPendingProducts, adminReviewProduct };
 }

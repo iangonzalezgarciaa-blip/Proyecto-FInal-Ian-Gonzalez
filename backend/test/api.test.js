@@ -73,6 +73,15 @@ function readCookie(headers, name) {
   return cookie.split(";")[0].slice(name.length + 1);
 }
 
+test("el estado público del marketplace mantiene checkout y OAuth desactivados sin credenciales", async () => {
+  const response = await api.get("/api/v1/marketplace/status");
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.oauthMarketplaceReady, false);
+  assert.equal(response.body.data.checkoutEnabled, false);
+  assert.equal(response.body.data.paypalEnabled, false);
+  assert.equal(response.body.data.commissionRate, 0.005);
+});
+
 test("el portal marketplace está disponible públicamente y comienza sin productos", async () => {
   const response = await api.get("/api/v1/marketplace/products");
   assert.equal(response.status, 200);
@@ -84,10 +93,22 @@ test("el portal marketplace protege la solicitud de vendedor", async () => {
   assert.equal(response.status, 401);
 });
 
+test("la solicitud de vendedor exige CSRF incluso para cuentas autenticadas", async () => {
+  const account = await register();
+  const response = await api.post("/api/v1/marketplace/seller")
+    .set("Authorization", "Bearer " + account.body.data.accessToken)
+    .send({});
+  assert.equal(response.status, 403);
+});
+
 test("la conexión Mercado Pago permanece desactivada mientras falten credenciales", async () => {
   const account = await register();
+  const csrf = readCookie(account.headers, "thaigax_csrf");
   const response = await api
     .post("/api/v1/marketplace/seller/connect/mercadopago")
+    .set("Origin", "http://localhost:5173")
+    .set("Cookie", "thaigax_csrf=" + csrf)
+    .set("X-CSRF-Token", csrf)
     .set("Authorization", "Bearer " + account.body.data.accessToken)
     .send({});
   assert.equal(response.status, 403);
