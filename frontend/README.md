@@ -1,10 +1,10 @@
 # Interfaz de THAIGAX
 
-Aplicación React y Vite para una plataforma corporativa de servicios profesionales, creativos y digitales.
+Aplicación corporativa de THAIGAX desarrollada con React y Vite para conectar clientes con profesionales de servicios creativos y digitales.
 
 ## Requisitos
 
-- Node.js 22.13.0 o superior para la interfaz.
+- Node.js 22.13 o superior.
 - npm.
 
 ## Instalación y ejecución
@@ -17,7 +17,7 @@ npm ci --legacy-peer-deps
 npm run dev
 ```
 
-Vite reenvía las solicitudes `/api` a `http://localhost:4000` durante el desarrollo. Puedes cambiar el destino con `VITE_API_PROXY_TARGET`. Para apuntar a otro origen en un entorno publicado, define `VITE_API_URL`.
+Vite inicia la interfaz en `http://localhost:5173` y reenvía las solicitudes `/api` a `http://localhost:4000`. Cambia el destino con `VITE_API_PROXY_TARGET`. En un despliegue independiente, configura `VITE_API_URL` con el origen de la API y el prefijo `/api/v1`.
 
 ## Comprobaciones
 
@@ -29,30 +29,34 @@ npm run preview
 
 ## Estructura
 
-- `src/componentes`: marco general, tarjetas y protección de rutas.
-- `src/contexto`: Context API y llamadas a la API.
-- `src/datos`: categorías y contenido local que aún sirve como ejemplo.
+- `src/componentes`: marco, tarjetas y protección de rutas.
+- `src/contexto`: Context API, autenticación y comunicación con la API.
+- `src/datos`: categorías y datos de demostración usados cuando corresponde.
 - `src/hooks`: hooks reutilizables.
-- `src/paginas`: pantallas agrupadas por área funcional.
+- `src/paginas`: páginas públicas, cuenta, administración y ayuda.
 - `src/idiomas.js`: configuración inicial de i18next.
-- `src/estilos.css`: identidad azul marino y amarillo pastel, responsive.
+- `src/estilos.css`: identidad visual y estilos responsive.
 - `public/identidad`: logotipo.
 
-## Autenticación
+## Autenticación y CSRF
 
-Registro e inicio de sesión llaman a `POST /api/v1/auth/register` y `POST /api/v1/auth/login`. El token de acceso se mantiene en memoria de React; el refresh token no se almacena en localStorage y se entrega mediante cookie HttpOnly. Al inicializar la aplicación, React llama a `GET /api/v1/auth/csrf`, mantiene el token CSRF en memoria y lo envía en `X-CSRF-Token` junto con las cookies. Esto permite separar el origen del frontend y el servidor API sin intentar leer desde JavaScript la cookie del dominio del backend.
+Registro e inicio de sesión utilizan `POST /api/v1/auth/register` y `POST /api/v1/auth/login`. El token de acceso se mantiene en memoria; el refresh token se gestiona mediante una cookie HttpOnly y no se guarda en localStorage.
 
-El botón de Google usa Google Identity Services cuando se define `VITE_GOOGLE_CLIENT_ID`. El servidor valida el ID token con `GOOGLE_CLIENT_ID`. Sin ambos valores la interfaz no habilita un inicio de sesión falso y muestra que falta configuración.
+Al iniciar, la aplicación llama a `GET /api/v1/auth/csrf`. Mantiene el token CSRF en memoria y lo envía en `X-CSRF-Token` junto con las cookies en las operaciones que corresponden. Esto permite separar el origen del frontend y el backend sin intentar leer desde JavaScript una cookie del dominio de la API.
 
-## Alcance actual
+Google Identity Services requiere `VITE_GOOGLE_CLIENT_ID` en el frontend y el mismo cliente configurado como `GOOGLE_CLIENT_ID` en el backend. Sin esa configuración no se simula un acceso exitoso.
 
-El frontend ya consume el backend para registro, acceso, renovación, cierre de sesión e identidad de cuenta. El catálogo aún utiliza datos de ejemplo en el navegador y no todas las acciones del área privada tienen persistencia en PostgreSQL. Carrito, favoritos y publicación todavía son locales o de demostración. Los pedidos, pagos reales, recuperación de contraseña y correo de verificación no están habilitados.
+## Integración actual
 
-No introduzcas credenciales ni secretos en el código o en el repositorio. Usa variables de entorno protegidas en el alojamiento.
+- La interfaz consulta el catálogo público mediante `GET /api/v1/services`. Si la API no está disponible, el contenido alternativo se identifica como demostración; no se presenta como una publicación real.
+- Registro, acceso, renovación, cierre de sesión y consulta de identidad se conectan a la API.
+- Los perfiles profesionales se solicitan y consultan en el backend.
+- La creación y administración de servicios requieren una cuenta profesional aprobada.
+- Los favoritos se guardan en PostgreSQL para cuentas autenticadas; la demostración anónima puede conservar estado local.
+- El carrito permanece local y no constituye una orden persistida.
 
+## Alcance pendiente
 
-### Frontend y API en orígenes distintos
+Todavía no están habilitados los flujos transaccionales de cotizaciones y pedidos, mensajería, pagos reales, recuperación de contraseña, verificación de correo ni MFA. El frontend preview puede mostrarse por separado, pero autenticación y persistencia requieren una API pública conectada a PostgreSQL.
 
-Al iniciar la aplicación, React solicita `GET /api/v1/auth/csrf`. El servidor establece la cookie CSRF y devuelve el valor en JSON; React lo mantiene solo en memoria y lo adjunta como `X-CSRF-Token`. No se intenta leer una cookie del dominio remoto. El refresh token permanece en una cookie HttpOnly.
-
-Define `VITE_API_URL` con el origen de la API más el prefijo `/api/v1`, por ejemplo `https://api.ejemplo.cl/api/v1`. En el backend configura `CORS_ORIGINS` con el origen exacto del frontend. Para cookies entre sitios se requiere `COOKIE_SAME_SITE=none` únicamente en producción y HTTPS en ambos dominios. Nunca uses CORS con `*` ni almacenes el refresh token en localStorage.
+No introduzcas credenciales ni secretos en el código. Usa variables de entorno protegidas en el alojamiento.
