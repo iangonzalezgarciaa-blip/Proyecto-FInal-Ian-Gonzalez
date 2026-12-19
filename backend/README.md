@@ -89,7 +89,7 @@ npm run lint
 npm test
 ```
 
-La suite contiene 19 pruebas con Node.js Test Runner y Supertest. Comprueba, entre otros escenarios, health check, inicialización CSRF, registro, login, JWT, CORS, autorización, renovación/reutilización de refresh tokens, cierre de sesión, revisión profesional y favoritos entre cuentas.
+La suite contiene 25 pruebas con Node.js Test Runner y Supertest. Comprueba, entre otros escenarios, health check, inicialización CSRF, registro, login, JWT, CORS, autorización, renovación/reutilización de refresh tokens, cierre de sesión, revisión profesional y favoritos entre cuentas.
 
 Las pruebas requieren una base PostgreSQL exclusiva. La suite elimina los usuarios antes de cada prueba; no uses una base con información real.
 
@@ -148,3 +148,8 @@ La pasarela preparada es Mercado Pago Split 1:1: OAuth por vendedor, tokens AES-
 Variables requeridas: `MP_CLIENT_ID`, `MP_CLIENT_SECRET`, `MP_REDIRECT_URI`, `MP_MARKETPLACE_ID`, `MP_WEBHOOK_SECRET`, `MP_TOKEN_ENCRYPTION_KEY` (32 bytes Base64), `MARKETPLACE_PUBLIC_API_URL`, `MARKETPLACE_PUBLIC_APP_URL`. Los flags `MARKETPLACE_CHECKOUT_ENABLED` y `MARKETPLACE_LEGAL_REVIEWED` deben seguir en false hasta revisión y configuración completa.
 
 La verificación tributaria es manual; no hay integración automática al SII, carga segura de certificados, DTE, conciliación contable ni reembolsos automáticos. Los contratos son borradores a revisar por profesionales chilenos.
+
+
+### Pruebas del marketplace
+
+La suite incluye escenarios para verificar el estado público del Shop, rechazo de solicitudes sin CSRF, conexión de pagos deshabilitada sin credenciales, aceptación versionada del contrato, bloqueo a vendedores no aprobados, aprobación administrativa con confirmación de verificación tributaria, moderación de producto y aparición en el catálogo solo después de aprobar.

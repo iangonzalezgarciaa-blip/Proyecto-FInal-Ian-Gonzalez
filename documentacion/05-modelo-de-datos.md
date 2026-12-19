@@ -112,3 +112,20 @@ El archivo `../diagramas/modelo-relacional.svg` resume las entidades principales
 Cada orden guarda un snapshot para que ediciones posteriores del producto no alteren la compra histórica. Los datos de destinatario/despacho solo se muestran a comprador, vendedor participante y administrador. La base de comisión es 0,5% del precio del producto; el despacho se separa y se excluye de la base actual. El IVA se calcula sobre la comisión.
 
 El checkout está técnicamente preparado para Mercado Pago Split 1:1, pero sigue deshabilitado hasta configuración externa y revisión legal/tributaria. No existe conexión automática SII, DTE ni reembolsos automáticos.
+
+
+## THAIGAX Shop — modelo implementado (migraciones 004–007)
+
+| Tabla | Responsabilidad |
+|---|---|
+| `marketplace_sellers` | Identidad legal, RUT, domicilio, contacto, representante, referencias tributarias, estado, ID del verificador tributario y timestamp. |
+| `marketplace_seller_acceptances` | Snapshot, versión, hash SHA-256 y fecha de aceptación del contrato del vendedor. |
+| `marketplace_products` | Oferta, origen, condición, precio CLP con impuestos incluidos, stock, despacho, entrega, garantía, devoluciones, retracto, términos y moderación. |
+| `marketplace_payment_connections` | Conexión OAuth individual de Mercado Pago; tokens cifrados AES-256-GCM. |
+| `marketplace_oauth_states` | Estado OAuth aleatorio guardado como hash, breve caducidad y un solo uso. |
+| `marketplace_orders` | Snapshot de producto/vendedor, comprador, importes, despacho, comisión, IVA de comisión, estado, aceptación y datos de entrega. |
+| `marketplace_payment_events` | Webhooks únicos por proveedor/evento para idempotencia. |
+
+Cada orden conserva un snapshot de la oferta. Su detalle con datos de entrega solo se expone al comprador, vendedor participante y administradores autorizados. La comisión es 0,5% del precio del producto; el IVA se calcula sobre esa comisión y el despacho queda fuera de la base actual.
+
+La aprobación de vendedor exige una confirmación explícita de que se verificaron los antecedentes originales, registrando UUID del verificador y fecha. La verificación tributaria es manual; no existe conexión automática SII. El checkout está preparado para Mercado Pago Split pero permanece deshabilitado.

@@ -503,7 +503,7 @@ export function marketplaceController(pool, config) {
     const result = await pool.query(
       "SELECT o.*, p.title AS product_title, s.user_id AS seller_user_id, s.legal_name AS seller_legal_name, " +
       "s.rut AS seller_rut, s.legal_address AS seller_legal_address, s.contact_email AS seller_contact_email, " +
-      "s.contact_phone AS seller_contact_phone, u.display_name AS buyer_name, u.email_normalized AS buyer_email " +
+      "s.contact_phone AS seller_contact_phone, u.display_name AS buyer_name, u.email_normalized AS account_email " +
       "FROM marketplace_orders o JOIN marketplace_products p ON p.id = o.product_id " +
       "JOIN marketplace_sellers s ON s.id = o.seller_id JOIN users u ON u.id = o.buyer_user_id WHERE o.id = $1",
       [req.params.id],
@@ -519,7 +519,7 @@ export function marketplaceController(pool, config) {
       moneda: order.currency, producto: order.product_snapshot, creadoEn: order.created_at, pagadoEn: order.paid_at,
       vendedor: { nombreLegal: order.seller_legal_name, rut: order.seller_rut, domicilio: order.seller_legal_address,
         correo: order.seller_contact_email, telefono: order.seller_contact_phone },
-      comprador: { nombre: order.buyer_full_name || order.buyer_name, correo: order.buyer_email, telefono: order.buyer_phone },
+      comprador: { nombre: order.buyer_full_name || order.buyer_name, correo: order.buyer_email || order.account_email, telefono: order.buyer_phone },
       entrega: { destinatario: order.buyer_full_name, telefono: order.buyer_phone, direccion: order.shipping_address,
         comuna: order.shipping_commune, region: order.shipping_region, instrucciones: order.delivery_instructions },
     }, meta: { requestId: res.locals.requestId } });
