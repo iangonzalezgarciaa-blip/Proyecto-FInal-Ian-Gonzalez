@@ -19,7 +19,7 @@ export function authenticate(pool, config) {
 
     try {
       const result = await pool.query(
-        \`SELECT u.id, u.display_name AS name, u.email_normalized AS email, u.status,
+        `SELECT u.id, u.display_name AS name, u.email_normalized AS email, u.status,
                 COALESCE(array_agg(DISTINCT ap.code) FILTER (WHERE ap.code IS NOT NULL), ARRAY[]::text[]) AS profiles
          FROM users u
          LEFT JOIN user_profiles up ON up.user_id = u.id
@@ -34,7 +34,7 @@ export function authenticate(pool, config) {
                AND s.expires_at > now()
                AND s.replaced_by_id IS NULL
            )
-         GROUP BY u.id\`,
+         GROUP BY u.id`,
         [claims.sub, claims.sid],
       );
       const user = result.rows[0];
