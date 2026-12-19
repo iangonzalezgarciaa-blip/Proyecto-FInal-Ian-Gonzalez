@@ -71,7 +71,7 @@ function TituloPagina({ ceja, titulo, bajada, children }) {
 }
 
 function descargarCondiciones(titulo, contenido) {
-  const texto = titulo + "\\n\\n" + contenido + "\\n\\nDocumento descargado desde THAIGAX Shop.";
+  const texto = titulo + "\n\n" + contenido + "\n\nDocumento descargado desde THAIGAX Shop.";
   const archivo = new Blob([texto], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(archivo);
   const enlace = document.createElement("a");
@@ -333,7 +333,7 @@ export function MarketplaceProduct() {
             <label>Región<input required maxLength="100" value={delivery.regionEntrega} onChange={(event) => setDelivery((current) => ({ ...current, regionEntrega: event.target.value }))} /></label>
             <label>Instrucciones (opcional)<textarea maxLength="500" rows="2" value={delivery.instruccionesEntrega} onChange={(event) => setDelivery((current) => ({ ...current, instruccionesEntrega: event.target.value }))} /></label>
           </div>
-          <label className="marketplace-check"><input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} /><span>He leído y acepto las condiciones de compra, la información del vendedor y las condiciones de entrega y devolución.</span></label>
+          <label className="marketplace-check"><input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} /><span>He revisado el borrador de condiciones de compra y entiendo que esta versión de prueba no habilita pagos reales.</span></label>
           <BloqueLegal titulo="Leer condiciones completas de compra" contenido={BUYER_TERMS_TEXT} />
           {!status.checkoutEnabled && <p className="marketplace-notice notice-warning"><CircleAlert size={16} /> El pago online todavía no está habilitado para esta tienda.</p>}
           {error && <p className="marketplace-error" role="alert">{error}</p>}
@@ -515,7 +515,7 @@ export function MarketplaceSeller() {
             <p className="marketplace-smallprint">La revisión inicial es manual por THAIGAX. Ingresar una referencia no equivale a una verificación automática del SII ni garantiza aprobación.</p>
           </div>
           <BloqueLegal titulo="Leer contrato completo para vendedores" contenido={SELLER_TERMS_TEXT} />
-          <label className="marketplace-check marketplace-legal-accept"><input type="checkbox" checked={acceptContract} onChange={(event) => setAcceptContract(event.target.checked)} /><span>He leído y acepto el contrato de acceso y uso del marketplace THAIGAX, incluidas mis obligaciones comerciales y tributarias y la comisión del 0,5% más IVA por venta efectiva.</span></label>
+          <label className="marketplace-check marketplace-legal-accept"><input type="checkbox" checked={acceptContract} onChange={(event) => setAcceptContract(event.target.checked)} /><span>He revisado el borrador operativo de condiciones para esta prueba. No constituye un contrato definitivo ni habilita cobros reales.</span></label>
           <button className="boton boton-principal" type="submit" disabled={saving || !acceptContract || !acceptSii || !acceptTax}>{saving ? "Enviando solicitud…" : "Enviar datos del negocio"} <ArrowRight size={17} /></button>
         </form>
       )}
@@ -572,7 +572,7 @@ export function MarketplaceSeller() {
             </div>
             <label className="marketplace-check"><input type="checkbox" name="retractoAplica" checked={productForm.retractoAplica} onChange={updateProduct} /><span>Confirmo que se informa el derecho de retracto cuando corresponda.</span></label>
             <BloqueLegal titulo="Leer reglas completas de publicación" contenido={LISTING_TERMS_TEXT} />
-            <label className="marketplace-check marketplace-legal-accept"><input type="checkbox" checked={acceptListing} onChange={(event) => setAcceptListing(event.target.checked)} /><span>Confirmo que el producto es lícito, que tengo derecho a venderlo y acepto las reglas de publicación y la comisión informada.</span></label>
+            <label className="marketplace-check marketplace-legal-accept"><input type="checkbox" checked={acceptListing} onChange={(event) => setAcceptListing(event.target.checked)} /><span>Confirmo que los datos del producto son veraces y que he revisado las reglas preliminares de publicación de esta prueba.</span></label>
             <button className="boton boton-principal" type="submit" disabled={saving || !acceptListing}>{saving ? "Enviando publicación…" : "Enviar producto a revisión"} <ArrowRight size={17} /></button>
           </form>
           <section className="marketplace-own-products">
@@ -627,12 +627,57 @@ export function MarketplaceOrderDetail() {
 }
 
 export function MarketplaceResult() {
-  useTitulo("Resultado de pago");
+  useTitulo("Verificación de pago");
   const [params] = useSearchParams();
   const orderId = params.get("orden");
-  const status = params.get("estado") || "pendiente";
-  const title = status === "exito" ? "Pago aprobado" : status === "error" ? "Pago no completado" : "Pago pendiente de confirmación";
-  return <section className="seccion-pagina contenedor marketplace-result"><div><CheckCircle2 size={36} /><p className="ceja">THAIGAX Shop</p><h1>{title}</h1><p>El estado definitivo se actualiza mediante una notificación verificada del proveedor de pagos.</p>{orderId && <p>Referencia: {orderId}</p>}<Link className="boton boton-principal" to="/marketplace/ordenes">Ver mis órdenes</Link><Link className="marketplace-result-link" to="/marketplace">Volver a la tienda</Link></div></section>;
+  const { tokenAcceso, estaAutenticado } = useApp();
+  const [order, setOrder] = useState(null);
+  const [loading, setLoading] = useState(Boolean(orderId && tokenAcceso));
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    if (!orderId || !tokenAcceso) {
+      setOrder(null);
+      setLoading(false);
+      return () => { active = false; };
+    }
+    setLoading(true);
+    setError("");
+    pedirMarketplace("/orders/" + encodeURIComponent(orderId), { token: tokenAcceso })
+      .then((data) => { if (active) setOrder(data); })
+      .catch((cause) => { if (active) setError(cause.message || "No se pudo verificar la orden."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [orderId, tokenAcceso]);
+
+  const statusMessages = {
+    pending_payment: "El pago está pendiente de confirmación.",
+    paid: "El servidor confirmó el pago.",
+    cancelled: "El proveedor rechazó o canceló el pago.",
+    refunded: "El pago figura como reembolsado o revertido.",
+    refund_required: "El pago fue recibido, pero la orden requiere gestión de reembolso.",
+  };
+  const title = order
+    ? (statusMessages[order.estado] || "Estado de la orden actualizado")
+    : "No pudimos confirmar el pago desde el navegador";
+
+  return <section className="seccion-pagina contenedor marketplace-result">
+    <div>
+      <ShieldCheck size={36} />
+      <p className="ceja">THAIGAX Shop</p>
+      <h1>{title}</h1>
+      {order && <Estado value={order.estado} />}
+      <p>La redirección del proveedor de pagos no confirma por sí sola una compra. El estado mostrado aquí procede de la orden registrada por THAIGAX y de la notificación verificada del proveedor.</p>
+      {orderId && <p>Referencia: {orderId}</p>}
+      {loading && <p role="status">Consultando el estado registrado…</p>}
+      {!estaAutenticado && <p>Inicia sesión para consultar el estado real de esta orden.</p>}
+      {error && <p className="marketplace-error" role="alert">{error}</p>}
+      {order?.estado === "refund_required" && <p className="marketplace-notice notice-warning">La orden necesita revisión manual antes de darla por cerrada.</p>}
+      <Link className="boton boton-principal" to={estaAutenticado ? "/marketplace/ordenes" : "/inicio-sesion"}>{estaAutenticado ? "Ver mis órdenes" : "Iniciar sesión"}</Link>
+      <Link className="marketplace-result-link" to="/marketplace">Volver a la tienda</Link>
+    </div>
+  </section>;
 }
 
 export function MarketplaceTerms() {
