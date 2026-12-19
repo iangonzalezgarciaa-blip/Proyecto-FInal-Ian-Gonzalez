@@ -9,6 +9,7 @@ import {
 } from "./paginas/Cuenta";
 import { Comunidad, TemaComunidad, Ayuda, Informacion, NoEncontrada } from "./paginas/ComunidadAyuda";
 import PaginaEnPreparacion from "./paginas/PaginaEnPreparacion";
+import AdministracionProfesionales from "./paginas/AdministracionProfesionales";
 
 export default function App() {
   return (
@@ -45,6 +46,7 @@ export default function App() {
         </Route>
 
         <Route element={<RutaProtegida perfilesPermitidos={["administrador"]} />}>
+          <Route path="administracion/profesionales" element={<AdministracionProfesionales />} />
           <Route path="administracion/*" element={<PaginaEnPreparacion titulo="Administración" descripcion="El panel administrativo reunirá la gestión de cuentas, publicaciones, atención y auditoría." />} />
         </Route>
 

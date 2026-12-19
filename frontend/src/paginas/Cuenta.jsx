@@ -19,10 +19,28 @@ const esquemaRegistro = z.object({
   contrasena: z.string().min(12, "Utiliza al menos 12 caracteres."),
   aceptar: z.boolean().refine((valor) => valor, "Debes aceptar las condiciones."),
 });
+const esquemaSolicitudProfesional = z.object({
+  nombrePublico: z.string().trim().min(2, "Ingresa el nombre público de tu actividad.").max(100),
+  descripcion: z.string().trim().max(3000).optional().default(""),
+});
 const esquemaPublicacion = z.object({
-  nombre: z.string().min(5, "El título debe tener al menos 5 caracteres."),
+  nombre: z.string().trim().min(5, "El título debe tener al menos 5 caracteres.").max(120),
+  resumen: z.string().trim().min(10, "Resume el servicio en al menos 10 caracteres.").max(240),
   categoria: z.string().min(1, "Selecciona una categoría."),
-  descripcion: z.string().min(30, "Describe el servicio con al menos 30 caracteres."),
+  descripcion: z.string().trim().min(20, "Describe el servicio con al menos 20 caracteres.").max(12000),
+  modalidadPrecio: z.enum(["cotizacion", "fijo", "desde"]),
+  precioDesde: z.string().optional(),
+}).superRefine((datos, contexto) => {
+  if (datos.modalidadPrecio !== "cotizacion") {
+    const importe = Number(datos.precioDesde);
+    if (!datos.precioDesde || !Number.isFinite(importe) || importe <= 0 || !Number.isSafeInteger(Math.round(importe * 100))) {
+      contexto.addIssue({
+        code: "custom",
+        path: ["precioDesde"],
+        message: "Ingresa un precio válido mayor que cero.",
+      });
+    }
+  }
 });
 
 function FormularioCampo({ etiqueta, error, children }) {
@@ -235,7 +253,58 @@ export function RecuperarAcceso() {
 
 export function Perfil() {
   useTitulo("Mi perfil");
-  const { usuario, cerrarSesion, carrito, favoritos } = useApp();
+  const {
+    usuario, cerrarSesion, carrito, favoritos, solicitarPerfilProfesional, obtenerPerfilProfesional,
+  } = useApp();
+  const [perfilProfesional, setPerfilProfesional] = useState(null);
+  const [cargandoPerfilProfesional, setCargandoPerfilProfesional] = useState(false);
+  const [mensajeProfesional, setMensajeProfesional] = useState("");
+  const [errorProfesional, setErrorProfesional] = useState("");
+  const tienePerfilProfesional = usuario?.perfiles?.includes("proveedor");
+
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+    resolver: zodResolver(esquemaSolicitudProfesional),
+    defaultValues: { nombrePublico: usuario?.nombre || "", descripcion: "" },
+  });
+
+  useEffect(() => {
+    let activo = true;
+    if (!tienePerfilProfesional) {
+      setPerfilProfesional(null);
+      setCargandoPerfilProfesional(false);
+      return () => { activo = false; };
+    }
+
+    setCargandoPerfilProfesional(true);
+    obtenerPerfilProfesional()
+      .then((data) => { if (activo) setPerfilProfesional(data); })
+      .catch((error) => { if (activo) setErrorProfesional(error.message); })
+      .finally(() => { if (activo) setCargandoPerfilProfesional(false); });
+
+    return () => { activo = false; };
+  }, [tienePerfilProfesional, obtenerPerfilProfesional]);
+
+  async function enviarSolicitud(datos) {
+    setErrorProfesional("");
+    setMensajeProfesional("");
+    const aliasBase = datos.nombrePublico.toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 45);
+    try {
+      const perfil = await solicitarPerfilProfesional({
+        alias: aliasBase + "-" + Date.now().toString(36),
+        nombrePublico: datos.nombrePublico,
+        descripcion: datos.descripcion || "",
+      });
+      setPerfilProfesional(perfil);
+      setMensajeProfesional("Tu solicitud se registró y quedó pendiente de revisión.");
+    } catch (error) {
+      setErrorProfesional(error.message || "No se pudo enviar la solicitud.");
+    }
+  }
+
   return (
     <section className="seccion-pagina contenedor">
       <div className="encabezado-pagina"><p className="ceja">Mi cuenta</p><h1>Mi perfil</h1><p>Consulta la información asociada a tu cuenta.</p></div>
@@ -247,11 +316,49 @@ export function Perfil() {
         </div>
         <button type="button" className="boton boton-suave" onClick={cerrarSesion}>Cerrar sesión</button>
       </div>
+
       <div className="rejilla-resumen-cuenta">
         <Link to="/carrito" className="tarjeta-resumen"><strong>{carrito.length}</strong><span>Servicios por cotizar</span></Link>
         <Link to="/favoritos" className="tarjeta-resumen"><strong>{favoritos.length}</strong><span>Favoritos guardados</span></Link>
         <Link to="/mis-pedidos" className="tarjeta-resumen"><strong>0</strong><span>Pedidos registrados</span></Link>
       </div>
+
+      <section className="panel-simple mt-4">
+        <p className="ceja">Perfil profesional</p>
+        <h2>¿Ofreces servicios profesionales?</h2>
+        {cargandoPerfilProfesional && <p role="status">Consultando el estado de tu solicitud…</p>}
+        {!tienePerfilProfesional && (
+          <>
+            <p>Solicita un perfil profesional para publicar servicios. THAIGAX revisará la solicitud antes de habilitar las publicaciones.</p>
+            <form className="formulario-editor" onSubmit={handleSubmit(enviarSolicitud)} noValidate>
+              <FormularioCampo etiqueta="Nombre público o nombre de tu actividad" error={errors.nombrePublico}>
+                <input autoComplete="organization" {...register("nombrePublico")} />
+              </FormularioCampo>
+              <FormularioCampo etiqueta="Presentación profesional (opcional)" error={errors.descripcion}>
+                <textarea rows="4" maxLength="3000" placeholder="Describe brevemente tu experiencia y los servicios que prestas." {...register("descripcion")} />
+              </FormularioCampo>
+              <button className="boton boton-principal" type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Enviando solicitud…" : "Solicitar perfil profesional"}
+              </button>
+            </form>
+          </>
+        )}
+        {tienePerfilProfesional && perfilProfesional && (
+          <div className="aviso-demostracion" role="status">
+            Estado de tu perfil: <strong>{({
+              pending: "Pendiente de revisión",
+              approved: "Aprobado",
+              rejected: "Rechazado",
+              suspended: "Suspendido",
+            })[perfilProfesional.estado] || perfilProfesional.estado}</strong>
+            {perfilProfesional.observacionRevision && <p>Observación: {perfilProfesional.observacionRevision}</p>}
+            {perfilProfesional.estado === "approved" && <Link className="boton boton-principal mt-3" to="/cuenta/proveedor">Ir al panel profesional</Link>}
+          </div>
+        )}
+        {mensajeProfesional && <p className="aviso-demostracion" role="status">{mensajeProfesional}</p>}
+        {errorProfesional && <p className="aviso-google" role="alert">{errorProfesional}</p>}
+      </section>
+
       <p className="nota-demostracion">Los pedidos y favoritos persistentes todavía no están conectados a la API. El carrito y los favoritos actuales se conservan localmente en este navegador.</p>
     </section>
   );
@@ -259,26 +366,89 @@ export function Perfil() {
 
 export function PublicarServicio() {
   useTitulo("Publicar un servicio");
-  const { publicarServicio } = useApp();
+  const { crearServicio, obtenerPerfilProfesional } = useApp();
   const navegar = useNavigate();
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+  const [estadoProveedor, setEstadoProveedor] = useState("consultando");
+  const [mensaje, setMensaje] = useState("");
+  const [errorEnvio, setErrorEnvio] = useState("");
+
+  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(esquemaPublicacion),
-    defaultValues: { nombre: "", categoria: "", descripcion: "" },
+    defaultValues: {
+      nombre: "", resumen: "", categoria: "", descripcion: "",
+      modalidadPrecio: "cotizacion", precioDesde: "",
+    },
   });
-  function enviar(datos) {
-    const servicio = publicarServicio(datos);
-    navegar("/servicios/" + servicio.alias);
+
+  useEffect(() => {
+    let activo = true;
+    obtenerPerfilProfesional()
+      .then((perfil) => { if (activo) setEstadoProveedor(perfil?.estado || "sin-perfil"); })
+      .catch((error) => { if (activo) { setEstadoProveedor("error"); setErrorEnvio(error.message); } });
+    return () => { activo = false; };
+  }, [obtenerPerfilProfesional]);
+
+  async function enviar(datos) {
+    setMensaje("");
+    setErrorEnvio("");
+    const slugBase = datos.nombre.toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 90);
+    const payload = {
+      categoria: datos.categoria,
+      slug: slugBase + "-" + Date.now().toString(36),
+      titulo: datos.nombre,
+      resumen: datos.resumen,
+      descripcion: datos.descripcion,
+      modalidadPrecio: datos.modalidadPrecio,
+      precioDesdeCentavos: datos.modalidadPrecio === "cotizacion"
+        ? null
+        : Math.round(Number(datos.precioDesde) * 100),
+      estado: "publicado",
+    };
+    try {
+      const servicio = await crearServicio(payload);
+      setMensaje("El servicio se publicó correctamente en el catálogo.");
+      navegar("/servicios/" + servicio.slug, { replace: true });
+    } catch (error) {
+      setErrorEnvio(error.message || "No se pudo publicar el servicio.");
+    }
   }
+
+  const modalidadPrecio = watch("modalidadPrecio");
+
+  if (estadoProveedor === "consultando") {
+    return <section className="seccion-pagina contenedor"><p role="status">Comprobando la aprobación profesional…</p></section>;
+  }
+  if (estadoProveedor !== "approved") {
+    return (
+      <section className="seccion-pagina contenedor">
+        <div className="panel-simple">
+          <p className="ceja">Publicaciones</p><h1>Perfil profesional no habilitado</h1>
+          <p>Para publicar servicios, tu perfil profesional debe estar aprobado por la administración.</p>
+          {estadoProveedor === "pending" && <p className="aviso-demostracion">Tu solicitud está pendiente de revisión.</p>}
+          {errorEnvio && <p className="aviso-google" role="alert">{errorEnvio}</p>}
+          <Link className="boton boton-suave" to="/mi-perfil">Volver a mi perfil</Link>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="seccion-pagina contenedor">
       <div className="encabezado-pagina">
-        <p className="ceja">Panel profesional</p><h1>Crear una publicación</h1>
-        <p>Completa la información básica. Las publicaciones reales requieren que THAIGAX apruebe tu perfil profesional.</p>
+        <p className="ceja">Panel profesional</p><h1>Publicar un servicio</h1>
+        <p>Describe con claridad el resultado, alcance y condiciones de tu oferta.</p>
       </div>
       <div className="panel-editor">
         <form className="formulario-editor" onSubmit={handleSubmit(enviar)} noValidate>
           <FormularioCampo etiqueta="Título del servicio" error={errors.nombre}>
             <input placeholder="Ej.: Diseño y desarrollo web" {...register("nombre")} />
+          </FormularioCampo>
+          <FormularioCampo etiqueta="Resumen" error={errors.resumen}>
+            <input maxLength="240" placeholder="Explica el resultado principal en una frase." {...register("resumen")} />
           </FormularioCampo>
           <FormularioCampo etiqueta="Categoría" error={errors.categoria}>
             <select {...register("categoria")}>
@@ -286,11 +456,26 @@ export function PublicarServicio() {
               {categorias.map((categoria) => <option value={categoria.id} key={categoria.id}>{categoria.nombre}</option>)}
             </select>
           </FormularioCampo>
-          <FormularioCampo etiqueta="Descripción" error={errors.descripcion}>
-            <textarea rows="6" placeholder="Explica qué problema resuelve, qué incluye y qué información necesitas del cliente." {...register("descripcion")} />
+          <FormularioCampo etiqueta="Descripción y alcance" error={errors.descripcion}>
+            <textarea rows="6" maxLength="12000" placeholder="Detalla qué incluye, qué no incluye y qué antecedentes necesitas del cliente." {...register("descripcion")} />
           </FormularioCampo>
-          <div className="aviso-demostracion">El formulario todavía conserva una publicación local de demostración; la creación real se habilitará cuando esté conectada a la API.</div>
-          <button className="boton boton-principal" type="submit" disabled={isSubmitting}><Plus size={17} /> Guardar ejemplo de publicación</button>
+          <FormularioCampo etiqueta="Modalidad de precio" error={errors.modalidadPrecio}>
+            <select {...register("modalidadPrecio")}>
+              <option value="cotizacion">A cotizar</option>
+              <option value="fijo">Precio fijo</option>
+              <option value="desde">Precio desde</option>
+            </select>
+          </FormularioCampo>
+          {modalidadPrecio !== "cotizacion" && (
+            <FormularioCampo etiqueta="Precio en USD" error={errors.precioDesde}>
+              <input type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Ej.: 50.00" {...register("precioDesde")} />
+            </FormularioCampo>
+          )}
+          {errorEnvio && <p className="aviso-google" role="alert">{errorEnvio}</p>}
+          {mensaje && <p className="aviso-demostracion" role="status">{mensaje}</p>}
+          <button className="boton boton-principal" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Publicando…" : "Publicar servicio"}
+          </button>
         </form>
       </div>
     </section>
@@ -299,13 +484,33 @@ export function PublicarServicio() {
 
 export function PanelProveedor() {
   useTitulo("Panel profesional");
+  const { obtenerPerfilProfesional } = useApp();
+  const [perfil, setPerfil] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let activo = true;
+    obtenerPerfilProfesional()
+      .then((data) => { if (activo) setPerfil(data); })
+      .catch((problema) => { if (activo) setError(problema.message); });
+    return () => { activo = false; };
+  }, [obtenerPerfilProfesional]);
+
   return (
     <section className="seccion-pagina contenedor">
-      <div className="encabezado-pagina"><p className="ceja">Área privada</p><h1>Panel profesional</h1><p>Desde aquí podrás administrar tus publicaciones y solicitudes.</p></div>
-      <div className="panel-simple">
-        <h2>Publicaciones</h2><p>Prepara una oferta con un alcance concreto, entregables y condiciones transparentes.</p>
-        <Link className="boton boton-principal" to="/servicios/nuevo"><Plus size={17} /> Crear publicación</Link>
-      </div>
+      <div className="encabezado-pagina"><p className="ceja">Área privada</p><h1>Panel profesional</h1><p>Administra tu perfil y las publicaciones de servicios.</p></div>
+      {error && <p className="aviso-google" role="alert">{error}</p>}
+      {perfil?.estado === "approved" ? (
+        <div className="panel-simple">
+          <p className="aviso-demostracion">Tu perfil profesional está aprobado.</p>
+          <h2>Publicaciones</h2><p>Prepara una oferta con un alcance concreto, entregables y condiciones transparentes.</p>
+          <Link className="boton boton-principal" to="/servicios/nuevo"><Plus size={17} /> Publicar un servicio</Link>
+        </div>
+      ) : (
+        <div className="panel-simple">
+          <h2>Solicitud en revisión</h2><p>Tu perfil profesional todavía no está aprobado. Podrás publicar cuando la administración complete la revisión.</p>
+          <Link className="boton boton-suave" to="/mi-perfil">Consultar mi perfil</Link>
+        </div>
+      )}
     </section>
   );
 }

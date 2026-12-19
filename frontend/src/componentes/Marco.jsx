@@ -19,6 +19,7 @@ export default function Marco() {
   const ubicacion = useLocation();
   const cerrarMenu = () => setMenuAbierto(false);
   const puedePublicar = usuario?.perfiles?.some((perfil) => ["proveedor", "administrador"].includes(perfil));
+  const puedeAdministrar = usuario?.perfiles?.includes("administrador");
 
   async function salir() {
     try {
@@ -49,6 +50,7 @@ export default function Marco() {
             ))}
           </nav>
           <div className="acciones-navegacion">
+            {puedeAdministrar && <Link className="boton boton-suave" to="/administracion/profesionales">Administración</Link>}
             <Link className="acceso-carrito" to="/carrito" aria-label={"Carrito, " + carrito.length + " servicios"}>
               <ShoppingBag size={18} /><span>{carrito.length}</span>
             </Link>
@@ -77,6 +79,7 @@ export default function Marco() {
                 <Link to="/mi-perfil" onClick={cerrarMenu}>Mi perfil</Link>
                 <Link to="/atencion/solicitudes" onClick={cerrarMenu}>Mis solicitudes de atención</Link>
                 {puedePublicar && <Link to="/servicios/nuevo" onClick={cerrarMenu}>{t("nav.publicar")}</Link>}
+                {puedeAdministrar && <Link to="/administracion/profesionales" onClick={cerrarMenu}>Revisar profesionales</Link>}
                 <button type="button" onClick={salir}>Cerrar sesión</button>
               </>
             ) : <Link to="/inicio-sesion" onClick={cerrarMenu}>Ingresar</Link>}
