@@ -1,6 +1,6 @@
 ALTER TABLE marketplace_sellers
   ADD COLUMN tax_documents_verified BOOLEAN NOT NULL DEFAULT FALSE,
-  ADD COLUMN tax_documents_verified_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  ADD COLUMN tax_documents_verified_by UUID,
   ADD COLUMN tax_documents_verified_at TIMESTAMPTZ;
 
 ALTER TABLE marketplace_sellers
