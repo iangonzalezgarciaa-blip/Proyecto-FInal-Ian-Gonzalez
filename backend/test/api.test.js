@@ -1,9 +1,11 @@
 import test, { before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import supertest from "supertest";
 import { createPool } from "../src/db/pool.js";
 import { createApp } from "../src/app.js";
+import { encryptMarketplaceToken } from "../src/utils/marketplace-crypto.js";
+import { BUYER_TERMS_TEXT, LISTING_TERMS_TEXT, SELLER_TERMS_TEXT } from "../src/utils/marketplace-legal.js";
 
 const config = {
   nodeEnv: "test",
@@ -87,6 +89,188 @@ test("el estado público del marketplace mantiene checkout y OAuth desactivados 
   assert.equal(response.body.data.checkoutEnabled, false);
   assert.equal(response.body.data.paypalEnabled, false);
   assert.equal(response.body.data.commissionRate, 0.005);
+});
+
+test("los borradores legales conservan saltos de línea reales en sus snapshots", () => {
+  for (const terms of [SELLER_TERMS_TEXT, LISTING_TERMS_TEXT, BUYER_TERMS_TEXT]) {
+    assert.ok(terms.includes(String.fromCharCode(10)), "El documento debe separar sus cláusulas con saltos de línea.");
+    assert.equal(terms.includes(String.fromCharCode(92) + "n"), false, "No debe guardar los caracteres literales \\n.");
+  }
+});
+
+test("el checkout conserva el ID del producto al unir la conexión de pagos del vendedor", async () => {
+  const buyer = await register();
+  const sellerAccount = await register();
+  const adminAccount = await register();
+  const originalFetch = global.fetch;
+  const originalConfig = {
+    marketplacePaymentsEnabled: config.marketplacePaymentsEnabled,
+    mpTokenEncryptionKey: config.mpTokenEncryptionKey,
+    mpMarketplaceId: config.mpMarketplaceId,
+    marketplacePublicApiUrl: config.marketplacePublicApiUrl,
+    marketplacePublicAppUrl: config.marketplacePublicAppUrl,
+  };
+  let preferenceBody;
+
+  try {
+    config.marketplacePaymentsEnabled = true;
+    config.mpTokenEncryptionKey = Buffer.alloc(32, 7).toString("base64");
+    config.mpMarketplaceId = "marketplace-test";
+    config.marketplacePublicApiUrl = "https://api.thaigax.test";
+    config.marketplacePublicAppUrl = "https://thaigax.test";
+
+    const sellerId = randomUUID();
+    await pool.query(
+      "INSERT INTO marketplace_sellers (id, user_id, seller_type, legal_name, public_name, rut, legal_address, city, contact_email, contact_phone, start_activity_confirmed, start_activity_reference, tax_compliance_confirmed, tax_compliance_reference, status, reviewed_by, reviewed_at, tax_documents_verified, tax_documents_verified_by, tax_documents_verified_at) " +
+      "VALUES ($1,$2,'persona_natural','Vendedor de prueba','Tienda de prueba','11111111-1','Avenida Central 123','Santiago','seller@example.test','+56912345678',TRUE,'Folio de prueba',TRUE,'Certificado de prueba','approved',$3,now(),TRUE,$3,now())",
+      [sellerId, sellerAccount.body.data.usuario.id, adminAccount.body.data.usuario.id],
+    );
+
+    const productId = randomUUID();
+    await pool.query(
+      "INSERT INTO marketplace_products (id, seller_id, slug, title, summary, description, category, brand, model, condition, country_of_origin, image_url, price_clp, stock, shipping_method, shipping_cost_clp, delivery_min_days, delivery_max_days, guarantee_text, returns_policy, retracto_applies, retracto_exclusion_basis, listing_terms_version, listing_terms_hash, listing_terms_snapshot, listing_terms_accepted_at, status, price_includes_tax) " +
+      "VALUES ($1,$2,'producto-prueba-checkout','Producto de prueba','Producto de prueba para verificar el checkout.','Descripción de prueba suficientemente extensa para cumplir la validación del catálogo.','Tecnología','Marca prueba','Modelo prueba','nuevo','Chile',NULL,10000,1,'Despacho a domicilio',1500,2,5,'Garantía legal aplicable','Se respetan los derechos legales de devolución y retracto.',TRUE,NULL,'test-v1',$3,'Borrador de reglas de publicación',now(),'published',TRUE)",
+      [productId, sellerId, "a".repeat(64)],
+    );
+
+    await pool.query(
+      "INSERT INTO marketplace_payment_connections (seller_id, provider, provider_user_id, access_token_encrypted, refresh_token_encrypted, token_expires_at, scopes) " +
+      "VALUES ($1,'mercadopago','123456',$2,$3,now() + interval '1 hour','read write')",
+      [sellerId, encryptMarketplaceToken("seller-access-token", config), encryptMarketplaceToken("seller-refresh-token", config)],
+    );
+
+    global.fetch = async (url, options) => {
+      assert.equal(String(url), "https://api.mercadopago.com/checkout/preferences");
+      preferenceBody = JSON.parse(options.body);
+      return {
+        ok: true,
+        status: 201,
+        json: async () => ({
+          id: "preference-test-123",
+          init_point: "https://www.mercadopago.cl/checkout/v1/redirect?pref_id=preference-test-123",
+        }),
+      };
+    };
+
+    const csrf = readCookie(buyer.headers, "thaigax_csrf");
+    const response = await api.post("/api/v1/marketplace/products/" + productId + "/checkout")
+      .set("Origin", "http://localhost:5173")
+      .set("Cookie", "thaigax_csrf=" + csrf)
+      .set("X-CSRF-Token", csrf)
+      .set("Authorization", "Bearer " + buyer.body.data.accessToken)
+      .send({
+        aceptarCondiciones: true,
+        destinatarioNombre: "Comprador de prueba",
+        destinatarioCorreo: "buyer@example.test",
+        destinatarioTelefono: "+56987654321",
+        direccionEntrega: "Avenida de prueba 456",
+        comunaEntrega: "Santiago",
+        regionEntrega: "Región Metropolitana",
+        instruccionesEntrega: "",
+      });
+
+    assert.equal(response.status, 201);
+    assert.equal(preferenceBody.items[0].id, productId);
+    assert.equal(preferenceBody.marketplace_fee, 60);
+    const savedOrder = await pool.query(
+      "SELECT product_id, product_price_clp, shipping_cost_clp, commission_base_clp, commission_vat_clp, marketplace_fee_clp FROM marketplace_orders WHERE id = $1",
+      [response.body.data.orderId],
+    );
+    assert.equal(savedOrder.rowCount, 1);
+    assert.equal(savedOrder.rows[0].product_id, productId);
+    assert.equal(Number(savedOrder.rows[0].product_price_clp), 10000);
+    assert.equal(Number(savedOrder.rows[0].shipping_cost_clp), 1500);
+    assert.equal(Number(savedOrder.rows[0].commission_base_clp), 50);
+    assert.equal(Number(savedOrder.rows[0].commission_vat_clp), 10);
+    assert.equal(Number(savedOrder.rows[0].marketplace_fee_clp), 60);
+  } finally {
+    global.fetch = originalFetch;
+    Object.assign(config, originalConfig);
+  }
+});
+
+test("un webhook de reembolso revierte una orden pagada y un evento tardío no la reactiva", async () => {
+  const buyer = await register();
+  const sellerAccount = await register();
+  const adminAccount = await register();
+  const originalFetch = global.fetch;
+  const originalConfig = {
+    mpTokenEncryptionKey: config.mpTokenEncryptionKey,
+    mpWebhookSecret: config.mpWebhookSecret,
+  };
+  const dataId = "payment-refund-regression";
+  const requestId = "request-refund-regression";
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const webhookSecret = "secret-for-regression-test";
+  let paymentStatus = "refunded";
+
+  try {
+    config.mpTokenEncryptionKey = Buffer.alloc(32, 9).toString("base64");
+    config.mpWebhookSecret = webhookSecret;
+    const sellerId = randomUUID();
+    await pool.query(
+      "INSERT INTO marketplace_sellers (id, user_id, seller_type, legal_name, public_name, rut, legal_address, city, contact_email, contact_phone, start_activity_confirmed, start_activity_reference, tax_compliance_confirmed, tax_compliance_reference, status, reviewed_by, reviewed_at, tax_documents_verified, tax_documents_verified_by, tax_documents_verified_at) " +
+      "VALUES ($1,$2,'persona_natural','Vendedor de prueba','Tienda de prueba','11111111-1','Avenida Central 123','Santiago','seller@example.test','+56912345678',TRUE,'Folio de prueba',TRUE,'Certificado de prueba','approved',$3,now(),TRUE,$3,now())",
+      [sellerId, sellerAccount.body.data.usuario.id, adminAccount.body.data.usuario.id],
+    );
+
+    const productId = randomUUID();
+    await pool.query(
+      "INSERT INTO marketplace_products (id, seller_id, slug, title, summary, description, category, condition, country_of_origin, price_clp, stock, shipping_method, shipping_cost_clp, delivery_min_days, delivery_max_days, returns_policy, retracto_applies, listing_terms_version, listing_terms_hash, listing_terms_snapshot, listing_terms_accepted_at, status, price_includes_tax) " +
+      "VALUES ($1,$2,'producto-prueba-reembolso','Producto prueba','Resumen de producto para prueba.','Descripción suficientemente extensa para una ficha de producto de prueba.','Tecnología','nuevo','Chile',10000,1,'Despacho a domicilio',1500,2,5,'Se respetan los derechos legales aplicables.',TRUE,'test-v1',$3,'Borrador de reglas',now(),'published',TRUE)",
+      [productId, sellerId, "b".repeat(64)],
+    );
+
+    await pool.query(
+      "INSERT INTO marketplace_payment_connections (seller_id, provider, provider_user_id, access_token_encrypted, refresh_token_encrypted, token_expires_at, scopes) " +
+      "VALUES ($1,'mercadopago','123456',$2,$3,now() + interval '1 hour','read write')",
+      [sellerId, encryptMarketplaceToken("seller-access-token", config), encryptMarketplaceToken("seller-refresh-token", config)],
+    );
+
+    const orderId = randomUUID();
+    await pool.query(
+      "INSERT INTO marketplace_orders (id, product_id, seller_id, buyer_user_id, product_snapshot, product_price_clp, shipping_cost_clp, total_clp, commission_base_clp, commission_vat_clp, marketplace_fee_clp, status, provider_payment_id, buyer_terms_version, buyer_terms_hash, buyer_terms_snapshot, buyer_accepted_at) " +
+      "VALUES ($1,$2,$3,$4,'{}'::jsonb,10000,1500,11500,50,10,60,'paid',$5,'test-v1',$6,'Borrador de condiciones',now())",
+      [orderId, productId, sellerId, buyer.body.data.usuario.id, dataId, "c".repeat(64)],
+    );
+
+    global.fetch = async (url) => {
+      assert.equal(String(url), "https://api.mercadopago.com/v1/payments/" + dataId);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: dataId,
+          external_reference: orderId,
+          collector_id: "123456",
+          currency_id: "CLP",
+          transaction_amount: 11500,
+          status: paymentStatus,
+        }),
+      };
+    };
+
+    const manifest = "id:" + dataId.toLowerCase() + ";request-id:" + requestId + ";ts:" + timestamp + ";";
+    const signature = "ts=" + timestamp + ",v1=" + createHmac("sha256", webhookSecret).update(manifest).digest("hex");
+    const webhookUrl = "/api/v1/marketplace/webhooks/mercadopago?data.id=" + dataId + "&order=" + orderId;
+    const refund = await api.post(webhookUrl).set("x-signature", signature).set("x-request-id", requestId);
+    assert.equal(refund.status, 200);
+
+    let stored = await pool.query("SELECT status FROM marketplace_orders WHERE id = $1", [orderId]);
+    assert.equal(stored.rows[0].status, "refunded");
+
+    paymentStatus = "approved";
+    const lateApprovalTime = String(Math.floor(Date.now() / 1000));
+    const lateManifest = "id:" + dataId.toLowerCase() + ";request-id:" + requestId + "-late;ts:" + lateApprovalTime + ";";
+    const lateSignature = "ts=" + lateApprovalTime + ",v1=" + createHmac("sha256", webhookSecret).update(lateManifest).digest("hex");
+    const lateApproval = await api.post(webhookUrl).set("x-signature", lateSignature).set("x-request-id", requestId + "-late");
+    assert.equal(lateApproval.status, 200);
+    stored = await pool.query("SELECT status FROM marketplace_orders WHERE id = $1", [orderId]);
+    assert.equal(stored.rows[0].status, "refunded");
+  } finally {
+    global.fetch = originalFetch;
+    Object.assign(config, originalConfig);
+  }
 });
 
 test("el portal marketplace está disponible públicamente y comienza sin productos", async () => {
