@@ -283,6 +283,7 @@ export function MarketplaceProduct() {
         </div>
         <aside className="marketplace-checkout-card">
           <span>Precio del producto</span><strong className="marketplace-price">{pesos(product.precioClp)}</strong>
+          <p className="marketplace-muted">El precio publicado incluye los impuestos aplicables. El despacho se cobra y muestra por separado.</p>
           <div className="marketplace-price-row"><span>Despacho</span><strong>{pesos(product.costoEnvioClp)}</strong></div>
           <div className="marketplace-price-row marketplace-total"><span>Total a pagar</span><strong>{pesos(total)}</strong></div>
           <p className="marketplace-muted">El monto final será confirmado por el proveedor de pagos antes de autorizarlo.</p>
@@ -390,7 +391,7 @@ export function MarketplaceSeller() {
     if (!acceptListing) { setError("Debes aceptar las reglas de publicación para enviar el producto."); return; }
     setSaving(true); setError(""); setMessage("");
     try {
-      const result = await pedirMarketplace("/seller/products", {
+      await pedirMarketplace("/seller/products", {
         method: "POST", token: tokenAcceso, csrf: csrfToken,
         body: {
           ...productForm,

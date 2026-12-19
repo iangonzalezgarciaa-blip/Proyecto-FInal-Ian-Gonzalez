@@ -61,6 +61,7 @@ const productSchema = z.object({
   origen: z.string().trim().min(2).max(100),
   imagenUrl: z.string().trim().url().max(2000).optional().or(z.literal("")).default(""),
   precioClp: z.number().int().min(200).max(500_000_000),
+  precioIncluyeImpuestos: z.literal(true),
   stock: z.number().int().min(1).max(100_000),
   metodoEnvio: z.string().trim().min(4).max(120),
   costoEnvioClp: z.number().int().min(0).max(100_000_000),
