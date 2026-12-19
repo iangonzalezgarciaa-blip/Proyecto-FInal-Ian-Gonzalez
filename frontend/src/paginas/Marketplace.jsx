@@ -146,7 +146,9 @@ export function PortalMarketplace() {
       setProductos(Array.isArray(items) ? items : []);
       setStatus(settings || { checkoutEnabled: false });
     }).catch((cause) => {
-      if (active) setError(cause.message || "No fue posible conectar con la tienda.");
+      if (active) setError(cause?.status
+        ? cause.message
+        : "La vitrina visual está lista, pero el catálogo real requiere conectar la API pública de THAIGAX. Mientras tanto no se muestran productos ficticios.");
     }).finally(() => {
       if (active) setCargando(false);
     });
@@ -248,6 +250,14 @@ export function MarketplaceProduct() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [slug]);
+
+  useEffect(() => {
+    setDelivery((current) => ({
+      ...current,
+      destinatarioNombre: current.destinatarioNombre || usuario?.nombre || "",
+      destinatarioCorreo: current.destinatarioCorreo || usuario?.correo || "",
+    }));
+  }, [usuario?.nombre, usuario?.correo]);
 
   const total = Number(product?.precioClp || 0) + Number(product?.costoEnvioClp || 0);
 
