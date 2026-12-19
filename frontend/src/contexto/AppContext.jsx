@@ -224,6 +224,49 @@ export function AppProvider({ children }) {
     });
   }, [tokenAcceso]);
 
+  const solicitarPerfilProfesional = useCallback(async (datos) => {
+    const data = await solicitar("/auth/provider-profile", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + tokenAcceso },
+      body: JSON.stringify(datos),
+    });
+    setUsuario((actual) => actual
+      ? { ...actual, perfiles: [...new Set([...(actual.perfiles || []), "proveedor"])] }
+      : actual);
+    return data;
+  }, [tokenAcceso]);
+
+  const obtenerPerfilProfesional = useCallback(async () => {
+    return solicitar("/auth/provider-profile", {
+      headers: { Authorization: "Bearer " + tokenAcceso },
+    });
+  }, [tokenAcceso]);
+
+  const crearServicio = useCallback(async (datos) => {
+    const data = await solicitar("/services", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + tokenAcceso },
+      body: JSON.stringify(datos),
+    });
+    await recargarCatalogo();
+    return data;
+  }, [tokenAcceso, recargarCatalogo]);
+
+  const listarProfesionalesPendientes = useCallback(async () => {
+    const data = await solicitar("/admin/providers/pending", {
+      headers: { Authorization: "Bearer " + tokenAcceso },
+    });
+    return Array.isArray(data) ? data : [];
+  }, [tokenAcceso]);
+
+  const revisarProfesional = useCallback(async (id, estado, comentario = "") => {
+    return solicitar("/admin/providers/" + encodeURIComponent(id) + "/review", {
+      method: "PATCH",
+      headers: { Authorization: "Bearer " + tokenAcceso },
+      body: JSON.stringify({ estado, comentario: comentario.trim() || undefined }),
+    });
+  }, [tokenAcceso]);
+
   const alternarFavorito = useCallback((servicioId) => {
     setLocal((actual) => ({
       ...actual,
