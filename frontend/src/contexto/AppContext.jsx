@@ -5,19 +5,11 @@ const API_BASE = (import.meta.env.VITE_API_URL || "/api/v1").replace(/\/$/, "");
 const ContextoApp = createContext(null);
 let renovacionEnCurso = null;
 
-function leerCookie(nombre) {
-  if (typeof document === "undefined") return "";
-  const prefijo = nombre + "=";
-  const elemento = document.cookie.split("; ").find((cookie) => cookie.startsWith(prefijo));
-  return elemento ? decodeURIComponent(elemento.slice(prefijo.length)) : "";
-}
-
-async function solicitar(ruta, opciones = {}) {
+async function solicitar(ruta, opciones = {}, csrfToken = "") {
   const headers = new Headers(opciones.headers || {});
   if (opciones.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   if (["POST", "PATCH", "DELETE"].includes((opciones.method || "GET").toUpperCase())) {
-    const csrf = leerCookie("thaigax_csrf");
-    if (csrf) headers.set("X-CSRF-Token", csrf);
+    if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
   }
   const respuesta = await fetch(API_BASE + ruta, { ...opciones, headers, credentials: "include" });
   if (respuesta.status === 204) return null;
@@ -31,19 +23,20 @@ async function solicitar(ruta, opciones = {}) {
   return cuerpo.data;
 }
 
-function renovarSesionCompartida() {
+function renovarSesionCompartida(csrfToken) {
   if (!renovacionEnCurso) {
-    renovacionEnCurso = solicitar("/auth/refresh", { method: "POST" })
+    renovacionEnCurso = solicitar("/auth/refresh", { method: "POST" }, csrfToken)
       .finally(() => { renovacionEnCurso = null; });
   }
   return renovacionEnCurso;
 }
 
-async function renovarSesionConBloqueo() {
+async function renovarSesionConBloqueo(csrfToken) {
+  const renovar = () => renovarSesionCompartida(csrfToken);
   if (typeof navigator !== "undefined" && navigator.locks?.request) {
-    return navigator.locks.request("thaigax-refresh-session", renovarSesionCompartida);
+    return navigator.locks.request("thaigax-refresh-session", renovar);
   }
-  return renovarSesionCompartida();
+  return renovar();
 }
 
 function leerEstadoLocal() {
@@ -66,6 +59,7 @@ export function AppProvider({ children }) {
   const [local, setLocal] = useState(leerEstadoLocal);
   const [usuario, setUsuario] = useState(null);
   const [tokenAcceso, setTokenAcceso] = useState("");
+  const [csrfToken, setCsrfToken] = useState("");
   const [cargandoSesion, setCargandoSesion] = useState(true);
   const [serviciosApi, setServiciosApi] = useState(null);
   const [cargandoCatalogo, setCargandoCatalogo] = useState(true);
@@ -82,21 +76,33 @@ export function AppProvider({ children }) {
   const aplicarSesion = useCallback((datos) => {
     setUsuario(datos?.usuario || null);
     setTokenAcceso(datos?.accessToken || "");
+    if (typeof datos?.csrfToken === "string" && datos.csrfToken) {
+      setCsrfToken(datos.csrfToken);
+    }
   }, []);
 
-  const renovarSesion = useCallback(async () => {
-    const data = await renovarSesionConBloqueo();
+  const renovarSesion = useCallback(async (csrfAlternativo = csrfToken) => {
+    const data = await renovarSesionConBloqueo(csrfAlternativo);
     aplicarSesion(data);
     return data;
-  }, [aplicarSesion]);
+  }, [aplicarSesion, csrfToken]);
 
   useEffect(() => {
     let activa = true;
     (async () => {
       try {
-        if (leerCookie("thaigax_csrf")) {
-          const data = await renovarSesion();
+        const respuestaCsrf = await solicitar("/auth/csrf");
+        const csrfInicial = respuestaCsrf?.csrfToken;
+        if (typeof csrfInicial !== "string" || !csrfInicial) {
+          throw new Error("No se pudo inicializar la protección CSRF.");
+        }
+        if (!activa) return;
+        setCsrfToken(csrfInicial);
+        try {
+          const data = await renovarSesion(csrfInicial);
           if (activa) aplicarSesion(data);
+        } catch {
+          if (activa) aplicarSesion(null);
         }
       } catch {
         if (activa) aplicarSesion(null);
@@ -111,33 +117,33 @@ export function AppProvider({ children }) {
     const data = await solicitar("/auth/login", {
       method: "POST",
       body: JSON.stringify({ correo, contrasena }),
-    });
+    }, csrfToken);
     aplicarSesion(data);
     return data.usuario;
-  }, [aplicarSesion]);
+  }, [aplicarSesion, csrfToken]);
 
   const registrarCuenta = useCallback(async ({ nombre, correo, contrasena }) => {
     const data = await solicitar("/auth/register", {
       method: "POST",
       body: JSON.stringify({ nombre, correo, contrasena }),
-    });
+    }, csrfToken);
     aplicarSesion(data);
     return data.usuario;
-  }, [aplicarSesion]);
+  }, [aplicarSesion, csrfToken]);
 
   const iniciarSesionGoogle = useCallback(async (idToken) => {
     const data = await solicitar("/auth/google", {
       method: "POST",
       body: JSON.stringify({ idToken }),
-    });
+    }, csrfToken);
     aplicarSesion(data);
     return data.usuario;
-  }, [aplicarSesion]);
+  }, [aplicarSesion, csrfToken]);
 
   const cerrarSesion = useCallback(async () => {
-    await solicitar("/auth/logout", { method: "POST" });
+    await solicitar("/auth/logout", { method: "POST" }, csrfToken);
     aplicarSesion(null);
-  }, [aplicarSesion]);
+  }, [aplicarSesion, csrfToken]);
 
   const recargarCatalogo = useCallback(async () => {
     setCargandoCatalogo(true);
@@ -186,12 +192,12 @@ export function AppProvider({ children }) {
       method: "POST",
       headers: { Authorization: "Bearer " + tokenAcceso },
       body: JSON.stringify(datos),
-    });
+    }, csrfToken);
     setUsuario((actual) => actual
       ? { ...actual, perfiles: [...new Set([...(actual.perfiles || []), "proveedor"])] }
       : actual);
     return data;
-  }, [tokenAcceso]);
+  }, [tokenAcceso, csrfToken]);
 
   const obtenerPerfilProfesional = useCallback(async () => {
     return solicitar("/auth/provider-profile", {
@@ -204,10 +210,10 @@ export function AppProvider({ children }) {
       method: "POST",
       headers: { Authorization: "Bearer " + tokenAcceso },
       body: JSON.stringify(datos),
-    });
+    }, csrfToken);
     await recargarCatalogo();
     return data;
-  }, [tokenAcceso, recargarCatalogo]);
+  }, [tokenAcceso, csrfToken, recargarCatalogo]);
 
   const listarProfesionalesPendientes = useCallback(async () => {
     const data = await solicitar("/admin/providers/pending", {
@@ -221,8 +227,8 @@ export function AppProvider({ children }) {
       method: "PATCH",
       headers: { Authorization: "Bearer " + tokenAcceso },
       body: JSON.stringify({ estado, comentario: comentario.trim() || undefined }),
-    });
-  }, [tokenAcceso]);
+    }, csrfToken);
+  }, [tokenAcceso, csrfToken]);
 
   const alternarFavorito = useCallback((servicioId) => {
     setLocal((actual) => ({
@@ -266,7 +272,7 @@ export function AppProvider({ children }) {
   }, []);
 
   const valor = useMemo(() => ({
-    usuario, tokenAcceso, cargandoSesion, carrito: local.carrito, favoritos: local.favoritos,
+    usuario, tokenAcceso, csrfToken, cargandoSesion, carrito: local.carrito, favoritos: local.favoritos,
     serviciosPublicados: local.serviciosPublicados, serviciosApi, cargandoCatalogo, errorCatalogo,
     catalogoConectado: serviciosApi !== null, recargarCatalogo,
     estaAutenticado: Boolean(usuario && tokenAcceso),
@@ -274,7 +280,7 @@ export function AppProvider({ children }) {
     solicitarPerfilProfesional, obtenerPerfilProfesional, crearServicio,
     listarProfesionalesPendientes, revisarProfesional,
     alternarFavorito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, publicarServicio,
-  }), [usuario, tokenAcceso, cargandoSesion, local, serviciosApi, cargandoCatalogo, errorCatalogo,
+  }), [usuario, tokenAcceso, csrfToken, cargandoSesion, local, serviciosApi, cargandoCatalogo, errorCatalogo,
     recargarCatalogo, iniciarSesion, registrarCuenta, iniciarSesionGoogle, renovarSesion, cerrarSesion,
     solicitarPerfilProfesional, obtenerPerfilProfesional, crearServicio, listarProfesionalesPendientes,
     revisarProfesional, alternarFavorito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, publicarServicio]);

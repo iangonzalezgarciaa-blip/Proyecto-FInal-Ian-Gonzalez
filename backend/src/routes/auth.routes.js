@@ -10,9 +10,10 @@ export function createAuthRouter(pool, config) {
     message: { error: { code: "LIMITE_DE_INTENTOS", message: "Demasiados intentos. Intenta más tarde." } },
   });
   const registerLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: config.nodeEnv === "test" ? 100 : 5, standardHeaders: "draft-8", legacyHeaders: false });
-  router.post("/register", registerLimiter, controller.register);
-  router.post("/login", authLimiter, controller.login);
-  router.post("/google", authLimiter, controller.google);
+  router.get("/csrf", controller.seedCsrf);
+  router.post("/register", registerLimiter, controller.csrf, controller.register);
+  router.post("/login", authLimiter, controller.csrf, controller.login);
+  router.post("/google", authLimiter, controller.csrf, controller.google);
   router.post("/refresh", controller.csrf, controller.refresh);
   router.post("/logout", controller.csrf, controller.logout);
   router.get("/me", authenticate(pool, config), controller.me);

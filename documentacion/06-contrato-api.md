@@ -11,11 +11,12 @@ La especificación OpenAPI 3.1 está en `contrato-api.yaml`. La ruta base es `/a
 | Método | Ruta | Acceso | Estado |
 |---|---|---|---|
 | GET | `/health` | Público | Comprueba conexión con PostgreSQL. |
-| POST | `/auth/register` | Público | Crea una cuenta cliente. |
-| POST | `/auth/login` | Público | Autentica correo y contraseña. |
-| POST | `/auth/google` | Público | Verifica un ID token si OAuth está configurado. |
+| POST | `/auth/register` | Público + CSRF | Crea una cuenta cliente. |
+| POST | `/auth/login` | Público + CSRF | Autentica correo y contraseña. |
+| POST | `/auth/google` | Público + CSRF | Verifica un ID token si OAuth está configurado. |
 | POST | `/auth/refresh` | Cookie de renovación + CSRF | Rota el refresh token y emite un nuevo JWT. |
 | POST | `/auth/logout` | Cookie de renovación + CSRF | Revoca la familia de sesión. |
+| GET | `/auth/csrf` | Público | Inicializa el token CSRF para clientes web. |
 | GET | `/auth/me` | Bearer JWT | Devuelve la cuenta autenticada. |
 | GET | `/auth/provider-profile` | Bearer JWT | Consulta el estado del perfil profesional propio. |
 | POST | `/auth/provider-profile` | Bearer JWT | Solicita la habilitación profesional; queda pendiente. |
@@ -37,7 +38,7 @@ La especificación OpenAPI 3.1 está en `contrato-api.yaml`. La ruta base es `/a
 - El JWT contiene un identificador de familia de sesión. Cada endpoint protegido comprueba en PostgreSQL que esa familia siga activa.
 - El refresh token es aleatorio y solo se almacena como SHA-256. Se entrega en cookie HttpOnly y se rota al renovar.
 - El servidor revoca la familia cuando detecta reutilización de un refresh token sustituido. También invalida los JWT vinculados a esa familia.
-- Las rutas de renovación y cierre de sesión exigen cookie CSRF, cabecera `X-CSRF-Token` y un `Origin` permitido.
+- El endpoint `GET /auth/csrf` establece una cookie CSRF y devuelve el token en JSON. El frontend lo guarda solo en memoria y lo envía en `X-CSRF-Token`; esto permite desplegar frontend y API en dominios distintos sin leer cookies de otro origen. Registro, inicio de sesión, Google, renovación y cierre de sesión exigen el token, la cookie y un `Origin` permitido.
 - La cookie de producción utiliza el prefijo `__Secure-`; requiere HTTPS.
 
 ## Perfiles profesionales

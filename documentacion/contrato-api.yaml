@@ -30,11 +30,47 @@ paths:
         default:
           $ref: "#/components/responses/Error"
 
+  /auth/csrf:
+    get:
+      tags: [Autenticación]
+      summary: Inicializar protección CSRF
+      description: Establece la cookie CSRF y devuelve el mismo token en JSON para que la SPA lo mantenga en memoria.
+      responses:
+        "200":
+          description: Token CSRF inicializado.
+          headers:
+            Set-Cookie:
+              schema:
+                type: array
+                items: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      csrfToken: { type: string }
+                  meta:
+                    type: object
+        default:
+          $ref: "#/components/responses/Error"
+
   /auth/register:
     post:
       tags: [Autenticación]
       summary: Registrar una cuenta de cliente
       description: La cuenta recibe únicamente el perfil cliente. El cuerpo no permite solicitar perfiles privilegiados.
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Origin
+          required: true
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -68,6 +104,15 @@ paths:
     post:
       tags: [Autenticación]
       summary: Iniciar sesión con correo y contraseña
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Origin
+          required: true
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -100,6 +145,15 @@ paths:
       tags: [Autenticación]
       summary: Iniciar sesión verificando un ID token de Google
       description: Requiere configurar GOOGLE_CLIENT_ID en el servidor y VITE_GOOGLE_CLIENT_ID en el frontend.
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Origin
+          required: true
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -601,10 +655,11 @@ components:
       properties:
         data:
           type: object
-          required: [usuario, accessToken]
+          required: [usuario, accessToken, csrfToken]
           properties:
             usuario: { $ref: "#/components/schemas/Usuario" }
             accessToken: { type: string }
+            csrfToken: { type: string }
         meta:
           type: object
     RespuestaCuenta:

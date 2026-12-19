@@ -38,10 +38,24 @@ after(async () => {
   await pool.end();
 });
 
+async function seedCsrf() {
+  const response = await api.get("/api/v1/auth/csrf").set("Origin", "http://localhost:5173");
+  assert.equal(response.status, 200);
+  assert.equal(typeof response.body.data.csrfToken, "string");
+  assert.equal(response.headers["access-control-allow-origin"], "http://localhost:5173");
+  assert.equal(response.headers["access-control-allow-credentials"], "true");
+  const cookie = response.headers["set-cookie"].find((value) => value.startsWith("thaigax_csrf="));
+  assert.ok(cookie, "El endpoint CSRF debe establecer la cookie.");
+  return { token: response.body.data.csrfToken, cookie: cookie.split(";")[0] };
+}
+
 async function register() {
+  const csrf = await seedCsrf();
   return api
     .post("/api/v1/auth/register")
     .set("Origin", "http://localhost:5173")
+    .set("Cookie", csrf.cookie)
+    .set("X-CSRF-Token", csrf.token)
     .send({
       nombre: "Cuenta de Prueba",
       correo: "prueba-" + randomUUID() + "@example.test",
@@ -63,6 +77,25 @@ test("health responde después de comprobar PostgreSQL", async () => {
   assert.ok(response.headers["content-security-policy"]);
 });
 
+test("el endpoint CSRF inicial devuelve token y cookie para clientes web cross-origin", async () => {
+  const csrf = await seedCsrf();
+  assert.equal(typeof csrf.token, "string");
+  assert.ok(csrf.cookie.startsWith("thaigax_csrf="));
+});
+
+test("registro público rechaza peticiones sin CSRF", async () => {
+  const response = await api
+    .post("/api/v1/auth/register")
+    .set("Origin", "http://localhost:5173")
+    .send({
+      nombre: "Cuenta sin CSRF",
+      correo: "sin-csrf-" + randomUUID() + "@example.test",
+      contrasena: "ClaveSegura!2026",
+    });
+  assert.equal(response.status, 403);
+  assert.equal(response.body.error.code, "CSRF_INVALIDO");
+});
+
 test("registro crea cuenta cliente y cookie HttpOnly de renovación", async () => {
   const response = await register();
   assert.equal(response.status, 201);
@@ -73,12 +106,16 @@ test("registro crea cuenta cliente y cookie HttpOnly de renovación", async () =
   assert.match(refreshCookie, /HttpOnly/i);
   assert.match(csrfCookie, /SameSite=Lax/i);
   assert.equal(response.body.data.usuario.contrasena, undefined);
+  assert.equal(typeof response.body.data.csrfToken, "string");
 });
 
 test("registro rechaza campos inesperados y autoasignación de privilegios", async () => {
+  const csrf = await seedCsrf();
   const response = await api
     .post("/api/v1/auth/register")
     .set("Origin", "http://localhost:5173")
+    .set("Cookie", csrf.cookie)
+    .set("X-CSRF-Token", csrf.token)
     .send({
       nombre: "Cuenta de Prueba",
       correo: "extra-" + randomUUID() + "@example.test",
@@ -89,9 +126,12 @@ test("registro rechaza campos inesperados y autoasignación de privilegios", asy
 });
 
 test("registro exige contraseña de al menos 12 caracteres", async () => {
+  const csrf = await seedCsrf();
   const response = await api
     .post("/api/v1/auth/register")
     .set("Origin", "http://localhost:5173")
+    .set("Cookie", csrf.cookie)
+    .set("X-CSRF-Token", csrf.token)
     .send({
       nombre: "Cuenta de Prueba",
       correo: "corta-" + randomUUID() + "@example.test",
@@ -103,9 +143,12 @@ test("registro exige contraseña de al menos 12 caracteres", async () => {
 test("inicio de sesión rechaza contraseña incorrecta", async () => {
   const created = await register();
   assert.equal(created.status, 201);
+  const csrf = readCookie(created.headers, "thaigax_csrf");
   const response = await api
     .post("/api/v1/auth/login")
     .set("Origin", "http://localhost:5173")
+    .set("Cookie", "thaigax_csrf=" + csrf)
+    .set("X-CSRF-Token", csrf)
     .send({
       correo: created.body.data.usuario.correo,
       contrasena: "NoEsLaClave!2026",
@@ -166,9 +209,12 @@ test("el catálogo público expone servicios publicados", async () => {
 });
 
 test("Google permanece desactivado hasta configurar OAuth en el servidor", async () => {
+  const csrf = await seedCsrf();
   const response = await api
     .post("/api/v1/auth/google")
     .set("Origin", "http://localhost:5173")
+    .set("Cookie", csrf.cookie)
+    .set("X-CSRF-Token", csrf.token)
     .send({ idToken: "x".repeat(120) });
   assert.equal(response.status, 503);
   assert.equal(response.body.error.code, "GOOGLE_NO_CONFIGURADO");
@@ -219,7 +265,7 @@ test("CSRF bloquea renovación sin un token válido", async () => {
   assert.equal(response.body.error.code, "CSRF_INVALIDO");
 });
 
-test("cierre de sesión revoca la sesión y elimina cookies con CSRF válido", async () => {
+test("cierre de sesión revoca la sesión y elimina el refresh cookie con CSRF válido", async () => {
   const created = await register();
   const accessToken = created.body.data.accessToken;
   const refresh = readCookie(created.headers, "thaigax_refresh");
