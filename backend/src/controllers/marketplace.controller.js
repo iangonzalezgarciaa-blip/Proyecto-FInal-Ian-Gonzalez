@@ -364,7 +364,7 @@ export function marketplaceController(pool, config) {
     if (!config.marketplacePaymentsEnabled) throw new AppError(503, "CHECKOUT_NO_HABILITADO", "El checkout de THAIGAX todavía no está habilitado. Falta configurar la aplicación de pagos y completar la revisión legal.");
     const input = z.object({ aceptarCondiciones: z.literal(true) }).strict().parse(req.body);
     const productResult = await pool.query(
-      "SELECT p.*, s.id AS seller_id, s.user_id AS seller_user_id, s.status AS seller_status, s.public_name AS seller_public_name, c.id AS connection_id, c.provider_user_id, c.access_token_encrypted, c.refresh_token_encrypted, c.token_expires_at " +
+      "SELECT p.*, s.id AS seller_id, s.user_id AS seller_user_id, s.status AS seller_status, s.public_name AS seller_public_name, c.id AS id, c.id AS connection_id, c.provider_user_id, c.access_token_encrypted, c.refresh_token_encrypted, c.token_expires_at " +
       "FROM marketplace_products p JOIN marketplace_sellers s ON s.id = p.seller_id " +
       "LEFT JOIN marketplace_payment_connections c ON c.seller_id = s.id " +
       "WHERE p.id = $1 AND p.status = 'published' AND p.stock > 0 AND s.status = 'approved'",
@@ -497,7 +497,7 @@ export function marketplaceController(pool, config) {
     if (!signatureOk) throw new AppError(401, "FIRMA_WEBHOOK_INVALIDA", "La firma del evento de pago no es válida.");
     if (!z.string().uuid().safeParse(orderId).success) throw new AppError(400, "REFERENCIA_ORDEN_INVALIDA", "La referencia de la orden no es válida.");
     const orderResult = await pool.query(
-      "SELECT o.id, o.status, o.total_clp, o.external_reference, o.product_id, s.id AS seller_id, " +
+      "SELECT o.id, o.status, o.total_clp, o.product_id, s.id AS seller_id, " +
       "c.id AS connection_id, c.provider_user_id, c.access_token_encrypted, c.refresh_token_encrypted, c.token_expires_at " +
       "FROM marketplace_orders o JOIN marketplace_sellers s ON s.id = o.seller_id " +
       "LEFT JOIN marketplace_payment_connections c ON c.seller_id = s.id WHERE o.id = $1",
@@ -585,6 +585,7 @@ export function marketplaceController(pool, config) {
     const sellerResult = await pool.query("SELECT id, user_id, start_activity_confirmed, start_activity_reference, tax_compliance_confirmed, tax_compliance_reference FROM marketplace_sellers WHERE id = $1", [req.params.id]);
     const seller = sellerResult.rows[0];
     if (!seller) throw new AppError(404, "VENDEDOR_NO_ENCONTRADO", "No se encontró la solicitud de vendedor.");
+    if (seller.user_id === req.auth.id) throw new AppError(403, "REVISION_INDEPENDIENTE_REQUERIDA", "No puedes aprobar tu propia cuenta de vendedor.");
     if (input.estado === "approved" && (!seller.start_activity_confirmed || !seller.start_activity_reference || !seller.tax_compliance_confirmed || !seller.tax_compliance_reference)) {
       throw new AppError(409, "ANTECEDENTES_TRIBUTARIOS_INCOMPLETOS", "No se puede aprobar sin referencias de inicio de actividades y cumplimiento tributario verificables.");
     }
@@ -622,8 +623,8 @@ export function marketplaceController(pool, config) {
     if (input.estado === "approved" && product.seller_status !== "approved") {
       throw new AppError(409, "VENDEDOR_NO_APROBADO", "El vendedor debe estar aprobado antes de publicar productos.");
     }
-    if (input.estado === "approved" && !product.retracto_applies && !product.retracto_exclusion_basis) {
-      throw new AppError(409, "RETRACTO_SIN_FUNDAMENTO", "No puedes publicar una exclusión de retracto sin fundamento legal registrado.");
+    if (input.estado === "approved" && !product.retracto_applies) {
+      throw new AppError(409, "RETRACTO_REQUIERE_REVISION_LEGAL", "Las exclusiones del retracto no se habilitarán hasta contar con revisión jurídica específica.");
     }
     const result = await pool.query(
       "UPDATE marketplace_products SET status = $1, review_note = $2, reviewed_by = $3, reviewed_at = now(), updated_at = now() WHERE id = $4 RETURNING id, slug, title, status",

@@ -79,7 +79,7 @@ export function loadConfig(source = process.env) {
     let parsed;
     try { parsed = new URL(raw); } catch { throw new Error(name + " debe ser una URL válida."); }
     if (value.NODE_ENV === "production" && parsed.protocol !== "https:") throw new Error(name + " debe usar HTTPS en producción.");
-    if (parsed.origin !== raw.replace(/\\/$/, "") && name !== "MP_REDIRECT_URI") throw new Error(name + " debe ser un origen sin rutas.");
+    if (parsed.origin !== raw.replace(/\/$/, "") && name !== "MP_REDIRECT_URI") throw new Error(name + " debe ser un origen sin rutas.");
   }
   return Object.freeze({
     marketplaceOAuthEnabled,
@@ -90,8 +90,8 @@ export function loadConfig(source = process.env) {
     mpMarketplaceId: value.MP_MARKETPLACE_ID,
     mpWebhookSecret: value.MP_WEBHOOK_SECRET,
     mpTokenEncryptionKey: value.MP_TOKEN_ENCRYPTION_KEY,
-    marketplacePublicApiUrl: value.MARKETPLACE_PUBLIC_API_URL.replace(/\\/$/, ""),
-    marketplacePublicAppUrl: value.MARKETPLACE_PUBLIC_APP_URL.replace(/\\/$/, ""),
+    marketplacePublicApiUrl: value.MARKETPLACE_PUBLIC_API_URL.replace(/\/$/, ""),
+    marketplacePublicAppUrl: value.MARKETPLACE_PUBLIC_APP_URL.replace(/\/$/, ""),
     nodeEnv: value.NODE_ENV,
     port: value.PORT,
     databaseUrl: value.DATABASE_URL,

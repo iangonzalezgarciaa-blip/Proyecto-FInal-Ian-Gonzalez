@@ -7,7 +7,7 @@ export function createMarketplaceRouter(pool, config) {
   const router = Router();
   const controller = marketplaceController(pool, config);
   const auth = authenticate(pool, config);
-  const csrf = requireCsrf(config);
+  const csrf = requireCsrf;
 
   router.get("/products", controller.listProducts);
   router.get("/products/:slug", controller.productDetail);
