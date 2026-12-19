@@ -102,7 +102,7 @@ test("el checkout conserva el ID del producto al unir la conexión de pagos del 
   const buyer = await register();
   const sellerAccount = await register();
   const adminAccount = await register();
-  const originalFetch = global.fetch;
+  const originalFetch = globalThis.fetch;
   const originalConfig = {
     marketplacePaymentsEnabled: config.marketplacePaymentsEnabled,
     mpTokenEncryptionKey: config.mpTokenEncryptionKey,
@@ -139,7 +139,7 @@ test("el checkout conserva el ID del producto al unir la conexión de pagos del 
       [sellerId, encryptMarketplaceToken("seller-access-token", config), encryptMarketplaceToken("seller-refresh-token", config)],
     );
 
-    global.fetch = async (url, options) => {
+    globalThis.fetch = async (url, options) => {
       assert.equal(String(url), "https://api.mercadopago.com/checkout/preferences");
       preferenceBody = JSON.parse(options.body);
       return {
@@ -184,7 +184,7 @@ test("el checkout conserva el ID del producto al unir la conexión de pagos del 
     assert.equal(Number(savedOrder.rows[0].commission_vat_clp), 10);
     assert.equal(Number(savedOrder.rows[0].marketplace_fee_clp), 60);
   } finally {
-    global.fetch = originalFetch;
+    globalThis.fetch = originalFetch;
     Object.assign(config, originalConfig);
   }
 });
@@ -193,7 +193,7 @@ test("un webhook de reembolso revierte una orden pagada y un evento tardío no l
   const buyer = await register();
   const sellerAccount = await register();
   const adminAccount = await register();
-  const originalFetch = global.fetch;
+  const originalFetch = globalThis.fetch;
   const originalConfig = {
     mpTokenEncryptionKey: config.mpTokenEncryptionKey,
     mpWebhookSecret: config.mpWebhookSecret,
@@ -234,7 +234,7 @@ test("un webhook de reembolso revierte una orden pagada y un evento tardío no l
       [orderId, productId, sellerId, buyer.body.data.usuario.id, dataId, "c".repeat(64)],
     );
 
-    global.fetch = async (url) => {
+    globalThis.fetch = async (url) => {
       assert.equal(String(url), "https://api.mercadopago.com/v1/payments/" + dataId);
       return {
         ok: true,
@@ -268,7 +268,7 @@ test("un webhook de reembolso revierte una orden pagada y un evento tardío no l
     stored = await pool.query("SELECT status FROM marketplace_orders WHERE id = $1", [orderId]);
     assert.equal(stored.rows[0].status, "refunded");
   } finally {
-    global.fetch = originalFetch;
+    globalThis.fetch = originalFetch;
     Object.assign(config, originalConfig);
   }
 });
