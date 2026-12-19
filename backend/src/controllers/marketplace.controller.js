@@ -129,6 +129,7 @@ function publicProduct(row) {
     entregaMinDias: row.delivery_min_days,
     entregaMaxDias: row.delivery_max_days,
     garantia: row.guarantee_text,
+    precioIncluyeImpuestos: row.price_includes_tax,
     politicaDevoluciones: row.returns_policy,
     retractoAplica: row.retracto_applies,
     fundamentoExclusionRetracto: row.retracto_exclusion_basis,
@@ -406,6 +407,7 @@ export function marketplaceController(pool, config) {
       metodoEnvio: product.shipping_method, plazoEntrega: [product.delivery_min_days, product.delivery_max_days],
       garantia: product.guarantee_text, politicaDevoluciones: product.returns_policy,
       retractoAplica: product.retracto_applies, fundamentoExclusionRetracto: product.retracto_exclusion_basis,
+      precioIncluyeImpuestos: product.price_includes_tax,
       vendedor: product.seller_public_name, vendedorNombreLegal: product.seller_legal_name, vendedorRut: product.seller_rut,
       vendedorDomicilio: product.seller_address, vendedorCorreo: product.seller_contact_email, vendedorTelefono: product.seller_phone,
     };

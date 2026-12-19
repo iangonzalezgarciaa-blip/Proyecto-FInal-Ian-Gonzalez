@@ -111,7 +111,8 @@ test("la conexión Mercado Pago permanece desactivada mientras falten credencial
     .set("X-CSRF-Token", csrf)
     .set("Authorization", "Bearer " + account.body.data.accessToken)
     .send({});
-  assert.equal(response.status, 403);
+  assert.equal(response.status, 503);
+  assert.equal(response.body.error.code, "OAUTH_MERCADOPAGO_NO_CONFIGURADO");
 });
 
 test("health responde después de comprobar PostgreSQL", async () => {

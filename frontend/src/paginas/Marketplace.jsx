@@ -327,7 +327,7 @@ export function MarketplaceSeller() {
     condicion: "nuevo", origen: "Chile", imagenUrl: "", precioClp: "", stock: "1",
     metodoEnvio: "Envío a domicilio", costoEnvioClp: "0", entregaMinDias: "2", entregaMaxDias: "5",
     garantia: "", politicaDevoluciones: "Contacta al vendedor para coordinar una devolución conforme a los derechos legales aplicables.",
-    retractoAplica: true, fundamentoExclusionRetracto: "",
+    retractoAplica: true, fundamentoExclusionRetracto: "", precioIncluyeImpuestos: true,
   });
 
   const load = useCallback(async () => {
@@ -400,6 +400,7 @@ export function MarketplaceSeller() {
           entregaMinDias: Number(productForm.entregaMinDias),
           entregaMaxDias: Number(productForm.entregaMaxDias),
           aceptarReglasPublicacion: true,
+          precioIncluyeImpuestos: true,
         },
       });
       setMessage("Producto enviado a revisión. No será visible hasta que THAIGAX apruebe la publicación.");
@@ -507,6 +508,7 @@ export function MarketplaceSeller() {
               <label>País de origen<input required name="origen" value={productForm.origen} onChange={updateProduct} /></label>
               <label className="marketplace-field-wide">URL de imagen segura (HTTPS)<input type="url" name="imagenUrl" value={productForm.imagenUrl} onChange={updateProduct} placeholder="https://..." /></label>
               <label>Precio del producto (CLP)<input required type="number" min="200" step="1" name="precioClp" value={productForm.precioClp} onChange={updateProduct} /></label>
+            <div className="marketplace-price-tax-note"><CheckCircle2 size={16} /> El precio anunciado debe incluir los impuestos que correspondan. El despacho se muestra por separado.</div>
               <label>Unidades disponibles<input required type="number" min="1" step="1" name="stock" value={productForm.stock} onChange={updateProduct} /></label>
               <label>Método de despacho<input required name="metodoEnvio" value={productForm.metodoEnvio} onChange={updateProduct} /></label>
               <label>Costo de despacho (CLP)<input required type="number" min="0" name="costoEnvioClp" value={productForm.costoEnvioClp} onChange={updateProduct} /></label>
