@@ -64,3 +64,15 @@ La suite Supertest borra usuarios de la base configurada. Usa una base exclusiva
 ## Producción
 
 Configura HTTPS, PostgreSQL con TLS, backups restaurables, rotación de secretos y monitorización. \`COOKIE_SAME_SITE=none\` solo debe activarse cuando frontend y API requieran cookies entre sitios y ambos utilicen HTTPS. El limitador incluido usa memoria local y sirve para una sola instancia; antes de escalar horizontalmente deberá cambiarse por un almacén compartido.
+
+## Primer administrador y revisión profesional
+
+Después de migrar la base de datos, crea la primera cuenta administradora mediante un comando de bootstrap de un solo uso. Define temporalmente \`BOOTSTRAP_ADMIN_NAME\`, \`BOOTSTRAP_ADMIN_EMAIL\` y \`BOOTSTRAP_ADMIN_PASSWORD\` (mínimo 20 caracteres) en el entorno del servidor y ejecuta:
+
+\`\`\`bash
+npm run admin:bootstrap
+\`\`\`
+
+El comando se niega a elevar una cuenta existente y se bloquea si ya hay un administrador. Retira las tres variables después de usarlo. No existe una contraseña predeterminada ni una ruta pública para crear administradores.
+
+El administrador puede consultar perfiles profesionales pendientes en \`GET /api/v1/admin/providers/pending\` y resolverlos con \`PATCH /api/v1/admin/providers/:id/review\`. La decisión queda auditada. Un administrador no puede revisar su propio perfil.

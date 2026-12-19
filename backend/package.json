@@ -11,7 +11,8 @@
     "dev": "node --watch src/server.js",
     "db:migrate": "node src/db/migrate.js",
     "lint": "eslint .",
-    "test": "node --test --test-concurrency=1"
+    "test": "node --test --test-concurrency=1",
+    "admin:bootstrap": "node src/db/bootstrap-admin.js"
   },
   "dependencies": {
     "argon2": "^0.45.3",

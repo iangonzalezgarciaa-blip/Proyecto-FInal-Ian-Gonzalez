@@ -241,3 +241,77 @@ test("cierre de sesión revoca la sesión y elimina cookies con CSRF válido", a
     .set("X-CSRF-Token", csrf);
   assert.equal(invalidated.status, 401);
 });
+
+test("solo administradores pueden revisar y aprobar perfiles profesionales", async () => {
+  const adminAccount = await register();
+  const providerAccount = await register();
+
+  await pool.query(
+    "INSERT INTO user_profiles (user_id, profile_id) SELECT $1, id FROM access_profiles WHERE code = 'administrador' ON CONFLICT DO NOTHING",
+    [adminAccount.body.data.usuario.id],
+  );
+
+  const providerRequest = await api
+    .post("/api/v1/auth/provider-profile")
+    .set("Authorization", "Bearer " + providerAccount.body.data.accessToken)
+    .send({
+      alias: "profesional-" + randomUUID().slice(0, 8),
+      nombrePublico: "Profesional de Prueba",
+      descripcion: "Perfil de prueba para verificar el circuito administrativo.",
+    });
+  assert.equal(providerRequest.status, 201);
+  assert.equal(providerRequest.body.data.estado, "pending");
+
+  const denied = await api
+    .get("/api/v1/admin/providers/pending")
+    .set("Authorization", "Bearer " + providerAccount.body.data.accessToken);
+  assert.equal(denied.status, 403);
+
+  const pending = await api
+    .get("/api/v1/admin/providers/pending")
+    .set("Authorization", "Bearer " + adminAccount.body.data.accessToken);
+  assert.equal(pending.status, 200);
+  assert.ok(pending.body.data.some((item) => item.id === providerRequest.body.data.id));
+
+  const approved = await api
+    .patch("/api/v1/admin/providers/" + providerRequest.body.data.id + "/review")
+    .set("Authorization", "Bearer " + adminAccount.body.data.accessToken)
+    .send({ estado: "approved", comentario: "Antecedentes revisados para esta prueba." });
+  assert.equal(approved.status, 200);
+  assert.equal(approved.body.data.estado, "approved");
+
+  const publication = await api
+    .post("/api/v1/services")
+    .set("Authorization", "Bearer " + providerAccount.body.data.accessToken)
+    .send({
+      categoria: "desarrollo",
+      slug: "servicio-validado-" + randomUUID().slice(0, 8),
+      titulo: "Servicio profesional validado",
+      resumen: "Solución profesional de prueba con alcance claro.",
+      descripcion: "Descripción suficientemente extensa para registrar una publicación de prueba en el catálogo.",
+    });
+  assert.equal(publication.status, 201);
+});
+
+test("un administrador no puede revisar su propio perfil profesional", async () => {
+  const account = await register();
+  await pool.query(
+    "INSERT INTO user_profiles (user_id, profile_id) SELECT $1, id FROM access_profiles WHERE code = 'administrador' ON CONFLICT DO NOTHING",
+    [account.body.data.usuario.id],
+  );
+  const provider = await api
+    .post("/api/v1/auth/provider-profile")
+    .set("Authorization", "Bearer " + account.body.data.accessToken)
+    .send({
+      alias: "self-" + randomUUID().slice(0, 8),
+      nombrePublico: "Perfil propio",
+      descripcion: "Intento de auto revisión de perfil profesional.",
+    });
+  assert.equal(provider.status, 201);
+  const response = await api
+    .patch("/api/v1/admin/providers/" + provider.body.data.id + "/review")
+    .set("Authorization", "Bearer " + account.body.data.accessToken)
+    .send({ estado: "approved" });
+  assert.equal(response.status, 403);
+  assert.equal(response.body.error.code, "REVISION_INDEPENDIENTE_REQUERIDA");
+});
