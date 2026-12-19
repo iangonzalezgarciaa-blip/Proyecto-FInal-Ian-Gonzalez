@@ -12,11 +12,11 @@ async function dummyHash() {
 }
 async function loadUser(pool, userId) {
   const result = await pool.query(
-    \`SELECT u.id, u.display_name AS name, u.email_normalized AS email,
+    `SELECT u.id, u.display_name AS name, u.email_normalized AS email,
             COALESCE(array_agg(DISTINCT ap.code) FILTER (WHERE ap.code IS NOT NULL), ARRAY[]::text[]) AS profiles
      FROM users u LEFT JOIN user_profiles up ON up.user_id = u.id
      LEFT JOIN access_profiles ap ON ap.id = up.profile_id
-     WHERE u.id = $1 AND u.status = 'active' GROUP BY u.id\`,
+     WHERE u.id = $1 AND u.status = 'active' GROUP BY u.id`,
     [userId],
   );
   return result.rows[0] || null;
@@ -60,11 +60,11 @@ export async function registerUser(pool, input, config) {
 export async function loginUser(pool, input, config) {
   const email = input.correo.trim().toLowerCase();
   const result = await pool.query(
-    \`SELECT u.id, u.display_name AS name, u.email_normalized AS email, u.password_hash, u.status,
+    `SELECT u.id, u.display_name AS name, u.email_normalized AS email, u.password_hash, u.status,
             COALESCE(array_agg(DISTINCT ap.code) FILTER (WHERE ap.code IS NOT NULL), ARRAY[]::text[]) AS profiles
      FROM users u LEFT JOIN user_profiles up ON up.user_id = u.id
      LEFT JOIN access_profiles ap ON ap.id = up.profile_id
-     WHERE u.email_normalized = $1 GROUP BY u.id\`,
+     WHERE u.email_normalized = $1 GROUP BY u.id`,
     [email],
   );
   const user = result.rows[0];
@@ -85,9 +85,9 @@ export async function rotateRefreshSession(pool, token, config) {
   try {
     await client.query("BEGIN");
     const existing = await client.query(
-      \`SELECT s.id, s.user_id, s.family_id, s.expires_at, s.revoked_at, s.replaced_by_id, u.status
+      `SELECT s.id, s.user_id, s.family_id, s.expires_at, s.revoked_at, s.replaced_by_id, u.status
        FROM refresh_sessions s JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = $1 FOR UPDATE OF s\`,
+       WHERE s.token_hash = $1 FOR UPDATE OF s`,
       [hashOpaqueToken(token)],
     );
     const current = existing.rows[0];
@@ -168,9 +168,9 @@ export async function loginWithGoogle(pool, idToken, config) {
   try {
     await db.query("BEGIN");
     const identity = await db.query(
-      \`SELECT u.id, u.display_name AS name, u.email_normalized AS email
+      `SELECT u.id, u.display_name AS name, u.email_normalized AS email
        FROM user_identities i JOIN users u ON u.id = i.user_id
-       WHERE i.provider = 'google' AND i.subject = $1 AND u.status = 'active'\`,
+       WHERE i.provider = 'google' AND i.subject = $1 AND u.status = 'active'`,
       [payload.sub],
     );
     if (identity.rows[0]) {

@@ -219,6 +219,7 @@ test("CSRF bloquea renovación sin un token válido", async () => {
 
 test("cierre de sesión revoca la sesión y elimina cookies con CSRF válido", async () => {
   const created = await register();
+  const accessToken = created.body.data.accessToken;
   const refresh = readCookie(created.headers, "thaigax_refresh");
   const csrf = readCookie(created.headers, "thaigax_csrf");
   const response = await api
@@ -227,6 +228,11 @@ test("cierre de sesión revoca la sesión y elimina cookies con CSRF válido", a
     .set("Cookie", "thaigax_refresh=" + refresh + "; thaigax_csrf=" + csrf)
     .set("X-CSRF-Token", csrf);
   assert.equal(response.status, 204);
+
+  const oldAccessToken = await api
+    .get("/api/v1/auth/me")
+    .set("Authorization", "Bearer " + accessToken);
+  assert.equal(oldAccessToken.status, 401);
 
   const invalidated = await api
     .post("/api/v1/auth/refresh")
