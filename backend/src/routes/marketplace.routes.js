@@ -24,10 +24,11 @@ export function createMarketplaceRouter(pool, config) {
   router.get("/orders/:id", auth, controller.orderDetail);
 
   const admin = [auth, requireProfiles("administrador")];
+  const adminWrite = [auth, requireProfiles("administrador"), csrf];
   router.get("/admin/sellers/pending", ...admin, controller.adminPendingSellers);
-  router.patch("/admin/sellers/:id/review", ...admin, controller.adminReviewSeller);
+  router.patch("/admin/sellers/:id/review", ...adminWrite, controller.adminReviewSeller);
   router.get("/admin/products/pending", ...admin, controller.adminPendingProducts);
-  router.patch("/admin/products/:id/review", ...admin, controller.adminReviewProduct);
+  router.patch("/admin/products/:id/review", ...adminWrite, controller.adminReviewProduct);
 
   return router;
 }

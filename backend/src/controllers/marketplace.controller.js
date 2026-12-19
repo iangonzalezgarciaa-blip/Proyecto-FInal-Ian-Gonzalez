@@ -1,8 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { AppError } from "../middleware/error-handler.js";
-import { authenticate, requireProfiles } from "../middleware/authenticate.js";
-import { requireCsrf } from "../middleware/csrf.js";
 import { BUYER_TERMS_TEXT, BUYER_TERMS_VERSION, LISTING_TERMS_TEXT, LISTING_TERMS_VERSION,
   SELLER_TERMS_TEXT, SELLER_TERMS_VERSION, hashLegalText } from "../utils/marketplace-legal.js";
 import { decryptMarketplaceToken, encryptMarketplaceToken, hashMarketplaceValue,
@@ -135,6 +133,10 @@ function publicProduct(row) {
     retractoAplica: row.retracto_applies,
     fundamentoExclusionRetracto: row.retracto_exclusion_basis,
     vendedor: row.seller_public_name,
+    vendedorNombreLegal: row.seller_legal_name,
+    vendedorRut: row.seller_rut,
+    vendedorDomicilio: row.seller_address,
+    vendedorTelefono: row.seller_phone,
     vendedorContacto: row.seller_contact_email,
     creadoEn: row.created_at,
   };
@@ -198,7 +200,7 @@ export function marketplaceController(pool, config) {
     const search = typeof req.query.busqueda === "string" ? req.query.busqueda.trim().slice(0, 100) : "";
     const category = typeof req.query.categoria === "string" ? req.query.categoria.trim().slice(0, 80) : "";
     const result = await pool.query(
-      "SELECT p.*, s.public_name AS seller_public_name, s.contact_email AS seller_contact_email " +
+      "SELECT p.*, s.public_name AS seller_public_name, s.contact_email AS seller_contact_email, s.legal_name AS seller_legal_name, s.rut AS seller_rut, s.legal_address AS seller_address, s.contact_phone AS seller_phone " +
       "FROM marketplace_products p JOIN marketplace_sellers s ON s.id = p.seller_id " +
       "WHERE p.status = 'published' AND p.stock > 0 AND s.status = 'approved' " +
       "AND ($1 = '' OR p.title ILIKE '%' || $1 || '%' OR p.summary ILIKE '%' || $1 || '%') " +
@@ -210,7 +212,7 @@ export function marketplaceController(pool, config) {
 
   const productDetail = async (req, res) => {
     const result = await pool.query(
-      "SELECT p.*, s.public_name AS seller_public_name, s.contact_email AS seller_contact_email " +
+      "SELECT p.*, s.public_name AS seller_public_name, s.contact_email AS seller_contact_email, s.legal_name AS seller_legal_name, s.rut AS seller_rut, s.legal_address AS seller_address, s.contact_phone AS seller_phone " +
       "FROM marketplace_products p JOIN marketplace_sellers s ON s.id = p.seller_id " +
       "WHERE p.slug = $1 AND p.status = 'published' AND p.stock > 0 AND s.status = 'approved'",
       [req.params.slug],
@@ -267,7 +269,7 @@ export function marketplaceController(pool, config) {
 
   const listOwnProducts = async (req, res) => {
     const result = await pool.query(
-      "SELECT p.*, s.public_name AS seller_public_name, s.contact_email AS seller_contact_email " +
+      "SELECT p.*, s.public_name AS seller_public_name, s.contact_email AS seller_contact_email, s.legal_name AS seller_legal_name, s.rut AS seller_rut, s.legal_address AS seller_address, s.contact_phone AS seller_phone " +
       "FROM marketplace_products p JOIN marketplace_sellers s ON s.id = p.seller_id " +
       "WHERE s.user_id = $1 ORDER BY p.created_at DESC LIMIT 100",
       [req.auth.id],
@@ -362,9 +364,9 @@ export function marketplaceController(pool, config) {
 
   const createCheckout = async (req, res) => {
     if (!config.marketplacePaymentsEnabled) throw new AppError(503, "CHECKOUT_NO_HABILITADO", "El checkout de THAIGAX todavía no está habilitado. Falta configurar la aplicación de pagos y completar la revisión legal.");
-    const input = z.object({ aceptarCondiciones: z.literal(true) }).strict().parse(req.body);
+    z.object({ aceptarCondiciones: z.literal(true) }).strict().parse(req.body);
     const productResult = await pool.query(
-      "SELECT p.*, s.id AS seller_id, s.user_id AS seller_user_id, s.status AS seller_status, s.public_name AS seller_public_name, c.id AS id, c.id AS connection_id, c.provider_user_id, c.access_token_encrypted, c.refresh_token_encrypted, c.token_expires_at " +
+      "SELECT p.*, s.id AS seller_id, s.user_id AS seller_user_id, s.status AS seller_status, s.public_name AS seller_public_name, s.legal_name AS seller_legal_name, s.rut AS seller_rut, s.legal_address AS seller_address, s.contact_email AS seller_contact_email, s.contact_phone AS seller_phone, c.id AS id, c.id AS connection_id, c.provider_user_id, c.access_token_encrypted, c.refresh_token_encrypted, c.token_expires_at " +
       "FROM marketplace_products p JOIN marketplace_sellers s ON s.id = p.seller_id " +
       "LEFT JOIN marketplace_payment_connections c ON c.seller_id = s.id " +
       "WHERE p.id = $1 AND p.status = 'published' AND p.stock > 0 AND s.status = 'approved'",
@@ -386,7 +388,8 @@ export function marketplaceController(pool, config) {
       metodoEnvio: product.shipping_method, plazoEntrega: [product.delivery_min_days, product.delivery_max_days],
       garantia: product.guarantee_text, politicaDevoluciones: product.returns_policy,
       retractoAplica: product.retracto_applies, fundamentoExclusionRetracto: product.retracto_exclusion_basis,
-      vendedor: product.seller_public_name, vendedorCorreo: product.seller_public_name ? undefined : undefined,
+      vendedor: product.seller_public_name, vendedorNombreLegal: product.seller_legal_name, vendedorRut: product.seller_rut,
+      vendedorDomicilio: product.seller_address, vendedorCorreo: product.seller_contact_email, vendedorTelefono: product.seller_phone,
     };
     const client = await pool.connect();
     let order;
@@ -442,7 +445,7 @@ export function marketplaceController(pool, config) {
       );
       res.status(201).json({ data: { orderId: order.id, checkoutUrl: preference.init_point, totalClp: total,
         productPriceClp: productPrice, shippingClp: shippingPrice, commissionSellerClp: marketplaceFee }, meta: { requestId: res.locals.requestId } });
-    } catch (error) {
+    } catch {
       await pool.query("UPDATE marketplace_orders SET status = 'cancelled', updated_at = now() WHERE id = $1 AND status = 'pending_payment'", [order.id]);
       throw new AppError(502, "CHECKOUT_PROVEEDOR_ERROR", "No fue posible iniciar el checkout. No se realizó el cobro; inténtalo nuevamente.");
     }
@@ -578,6 +581,7 @@ export function marketplaceController(pool, config) {
   };
 
   const adminReviewSeller = async (req, res) => {
+    if (!z.string().uuid().safeParse(req.params.id).success) throw new AppError(400, "IDENTIFICADOR_INVALIDO", "El identificador del vendedor no es válido.");
     const input = z.object({ estado: z.enum(["approved", "rejected", "suspended"]), comentario: z.string().trim().min(10).max(1000).optional() })
       .strict().superRefine((value, context) => {
         if (value.estado !== "approved" && !value.comentario) context.addIssue({ code: "custom", path: ["comentario"], message: "Debes registrar el motivo." });
@@ -602,7 +606,7 @@ export function marketplaceController(pool, config) {
 
   const adminPendingProducts = async (_req, res) => {
     const result = await pool.query(
-      "SELECT p.*, s.public_name AS seller_public_name, s.contact_email AS seller_contact_email " +
+      "SELECT p.*, s.public_name AS seller_public_name, s.contact_email AS seller_contact_email, s.legal_name AS seller_legal_name, s.rut AS seller_rut, s.legal_address AS seller_address, s.contact_phone AS seller_phone " +
       "FROM marketplace_products p JOIN marketplace_sellers s ON s.id = p.seller_id " +
       "WHERE p.status = 'pending_review' ORDER BY p.created_at ASC LIMIT 100",
     );
@@ -610,6 +614,7 @@ export function marketplaceController(pool, config) {
   };
 
   const adminReviewProduct = async (req, res) => {
+    if (!z.string().uuid().safeParse(req.params.id).success) throw new AppError(400, "IDENTIFICADOR_INVALIDO", "El identificador del producto no es válido.");
     const input = z.object({ estado: z.enum(["approved", "rejected"]), comentario: z.string().trim().min(10).max(1000).optional() })
       .strict().superRefine((value, context) => {
         if (value.estado === "rejected" && !value.comentario) context.addIssue({ code: "custom", path: ["comentario"], message: "Debes indicar el motivo del rechazo." });

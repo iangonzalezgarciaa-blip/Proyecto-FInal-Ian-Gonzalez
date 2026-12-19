@@ -7,7 +7,7 @@ export default [
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
-      globals: { process: "readonly", Buffer: "readonly", console: "readonly", setTimeout: "readonly", URL: "readonly" },
+      globals: { process: "readonly", Buffer: "readonly", console: "readonly", setTimeout: "readonly", URL: "readonly", fetch: "readonly", AbortSignal: "readonly" },
     },
     rules: {
       "no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],

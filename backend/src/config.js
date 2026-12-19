@@ -63,7 +63,7 @@ export function loadConfig(source = process.env) {
   const marketplaceValues = [value.MP_CLIENT_ID, value.MP_CLIENT_SECRET, value.MP_REDIRECT_URI,
     value.MP_MARKETPLACE_ID, value.MP_WEBHOOK_SECRET, value.MP_TOKEN_ENCRYPTION_KEY,
     value.MARKETPLACE_PUBLIC_API_URL, value.MARKETPLACE_PUBLIC_APP_URL];
-  const marketplaceOAuthEnabled = Boolean(value.MP_CLIENT_ID && value.MP_CLIENT_SECRET && value.MP_REDIRECT_URI && value.MP_TOKEN_ENCRYPTION_KEY);
+  const marketplaceOAuthEnabled = Boolean(value.MP_CLIENT_ID && value.MP_CLIENT_SECRET && value.MP_REDIRECT_URI && value.MP_TOKEN_ENCRYPTION_KEY && value.MARKETPLACE_PUBLIC_APP_URL);
   const marketplacePaymentsEnabled = value.MARKETPLACE_CHECKOUT_ENABLED === "true"
     && value.MARKETPLACE_LEGAL_REVIEWED === "true" && marketplaceValues.every(Boolean);
   if (value.MARKETPLACE_CHECKOUT_ENABLED === "true" && !marketplacePaymentsEnabled) {
