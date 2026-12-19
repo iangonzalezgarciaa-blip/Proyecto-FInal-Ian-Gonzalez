@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, BadgeCheck, Box, CheckCircle2, ChevronRight, CircleAlert,
-  CreditCard, FileText, HeartHandshake, Package, Plus, RefreshCw, Search, ShieldCheck,
-  ShoppingBag, Store, Truck, UserRound, Wallet
+  CreditCard, FileText, Package, RefreshCw, Search, ShieldCheck, ShoppingBag, Store, Truck, Wallet
 } from "lucide-react";
 import { useTitulo } from "../hooks/useTitulo";
 import { useApp } from "../contexto/AppContext";
@@ -12,6 +11,7 @@ import {
 } from "../datos/marketplace-legal";
 
 const API_BASE = (import.meta.env.VITE_API_URL || "/api/v1").replace(/\/$/, "");
+const MARKETPLACE_CATEGORIES = ["Accesorios", "Artesanía", "Automotriz", "Belleza", "Deportes", "Hogar", "Jardín", "Infantil", "Moda", "Tecnología", "Otros"];
 
 async function pedirMarketplace(ruta, { token = "", csrf = "", method = "GET", body } = {}) {
   const headers = new Headers();
@@ -140,7 +140,7 @@ export function PortalMarketplace() {
     return () => { active = false; };
   }, [busqueda, categoria, recargar]);
 
-  const categorias = useMemo(() => [...new Set(productos.map((item) => item.categoria).filter(Boolean))].sort(), [productos]);
+  const categorias = MARKETPLACE_CATEGORIES;
 
   return (
     <div className="marketplace-page">
@@ -196,6 +196,7 @@ export function PortalMarketplace() {
           <span>THAIGAX cobra al vendedor una comisión de 0,5% del precio del producto más el IVA aplicable sobre esa comisión, solo por una venta efectiva. El costo de despacho se informa por separado y no integra esa base.</span>
           <Link to="/marketplace/condiciones">Revisar condiciones</Link>
         </div>
+        {!status.checkoutEnabled && <p className="marketplace-smallprint">La vitrina está abierta para revisar productos, pero el pago en línea se habilitará cuando THAIGAX complete la conexión de cobro y la revisión legal.</p>}
         <div className="marketplace-payment-note">
           <Wallet size={20} /><div><strong>Medios de pago</strong><p>La primera integración prevista es Mercado Pago Split. El pago se habilitará cuando la aplicación de marketplace y su revisión legal estén configuradas. PayPal y otros proveedores no están activos todavía.</p></div>
         </div>
@@ -208,7 +209,7 @@ export function MarketplaceProduct() {
   useTitulo("Producto");
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { usuario, estaAutenticado, tokenAcceso, csrfToken } = useApp();
+  const { estaAutenticado, tokenAcceso, csrfToken } = useApp();
   const [product, setProduct] = useState(null);
   const [status, setStatus] = useState({ checkoutEnabled: false });
   const [accepted, setAccepted] = useState(false);
@@ -497,7 +498,7 @@ export function MarketplaceSeller() {
             <div className="marketplace-form-heading"><div><span>PASO 2</span><h2>Publica tu producto</h2><p>El producto quedará en revisión antes de aparecer en la tienda.</p></div><Package size={28} /></div>
             <div className="marketplace-form-grid">
               <label>Nombre del producto<input required minLength="5" maxLength="140" name="titulo" value={productForm.titulo} onChange={updateProduct} /></label>
-              <label>Categoría<input required name="categoria" value={productForm.categoria} onChange={updateProduct} placeholder="Ej.: hogar, tecnología, ropa" /></label>
+              <label>Categoría<select required name="categoria" value={productForm.categoria} onChange={updateProduct}><option value="">Selecciona una categoría</option>{MARKETPLACE_CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
               <label className="marketplace-field-wide">Resumen<input required minLength="12" maxLength="280" name="resumen" value={productForm.resumen} onChange={updateProduct} /></label>
               <label className="marketplace-field-wide">Descripción<textarea required minLength="30" maxLength="12000" rows="5" name="descripcion" value={productForm.descripcion} onChange={updateProduct} /></label>
               <label>Marca<input name="marca" value={productForm.marca} onChange={updateProduct} /></label>
