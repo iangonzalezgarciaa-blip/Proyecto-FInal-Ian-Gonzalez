@@ -26,6 +26,7 @@ export function createMarketplaceRouter(pool, config) {
 
   const admin = [auth, requireProfiles("administrador")];
   const adminWrite = [auth, requireProfiles("administrador"), csrf];
+  router.get("/admin/orders/attention", ...admin, controller.adminAttentionOrders);
   router.get("/admin/sellers/pending", ...admin, controller.adminPendingSellers);
   router.patch("/admin/sellers/:id/review", ...adminWrite, controller.adminReviewSeller);
   router.get("/admin/products/pending", ...admin, controller.adminPendingProducts);

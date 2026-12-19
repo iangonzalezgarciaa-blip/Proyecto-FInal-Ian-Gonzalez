@@ -62,6 +62,25 @@ Antes de redactar la versión final se debe confirmar por escrito si la base de 
 
 ## 5. Revisión jurídica y tributaria para Chile
 
+### Puntos que deben revisarse con el modelo comercial real
+
+El artículo 3 bis del DL 825, incorporado por la Ley 21.713, contempla que el operador de una plataforma digital de intermediación pueda ser contribuyente de IVA como si fuera vendedor habitual para operaciones gravadas concluidas a través de la plataforma, con excepciones que dependen, entre otros factores, de si el bien o servicio es vendido/prestado por o a un contribuyente de IVA. Si varias plataformas participan, la norma considera la que autoriza o procesa el pago. La calificación de THAIGAX depende de cómo se contrate y opere efectivamente; no se debe asumir que la comisión del 0,5% sea la única obligación tributaria.
+
+El Decreto 6 de 2021 (Reglamento de Comercio Electrónico) alcanza a vendedores y operadores de plataformas con terceros. Entre otros asuntos, exige revisar la información previa al consumidor, el costo total, el rol y obligaciones del operador, stock, entrega, condiciones y acceso a los términos antes del consentimiento. Este es un checklist de implementación, no una conclusión sobre cumplimiento.
+
+Para protección de datos, revisar la Ley 19.628 actualmente aplicable y preparar el proyecto para la Ley 21.719. Su entrada en vigencia fue modificada por la Ley 21.855 y, a la fecha de este borrador, está fijada para el **15 de octubre de 2027**. La fecha y cualquier reglamento o cambio posterior deben volver a comprobarse antes del lanzamiento.
+
+### Modelo de recepción y liquidación de fondos pendiente de decisión
+
+El código actual prepara una integración Mercado Pago Split 1:1: el pago se distribuye entre la cuenta del vendedor y el marketplace. Según la documentación oficial del proveedor, ambos importes se distribuyen automáticamente y la comisión de procesamiento de Mercado Pago se descuenta primero de los fondos del vendedor; después se descuenta la comisión del marketplace. Esto **no equivale** a que THAIGAX reciba primero el 100% del precio y luego pague al vendedor en una liquidación separada.
+
+Antes de avanzar, confirmar expresamente el modelo deseado:
+- **Split 1:1:** el proveedor distribuye los fondos entre vendedor y marketplace.
+- **Recaudación y liquidación por THAIGAX:** THAIGAX recibe el total y luego remite el saldo al vendedor; requiere un diseño, contrato, contabilidad, conciliación, gestión de fondos y revisión regulatoria/tributaria propios.
+
+No comunicar ni implementar el segundo modelo usando el código Split actual. La decisión debe estar cerrada con el proveedor de pagos, abogado y asesor tributario.
+
+
 Una vez cerrados los hitos técnicos, solicitar revisión formal e independiente de un abogado chileno y un asesor tributario. Como mínimo, revisar:
 
 1. **Rol de THAIGAX:** operador, intermediario, proveedor, mandatario u otra calificación que corresponda según la operación real; obligaciones propias que no pueden excluirse por contrato.
@@ -121,3 +140,15 @@ Solo después de recibir aprobación escrita:
 - [ ] `MARKETPLACE_LEGAL_REVIEWED=true` y `MARKETPLACE_CHECKOUT_ENABLED=true` habilitadas únicamente al final.
 
 **Estado actual de salida a producción: bloqueado.** Esta matriz permite preparar el trabajo legal de forma ordenada cuando los hitos terminen; no anticipa ni sustituye la revisión profesional.
+
+
+## 9. Fuentes oficiales iniciales para la revisión profesional
+
+- [DL 825, artículo 3 bis, texto actualizado en LeyChile](https://www.bcn.cl/leychile/navegar?idNorma=6369&idParte=10521593&idVersion=2025-10-25).
+- [Ley 21.713, modificación del DL 825 e incorporación del artículo 3 bis](https://www.bcn.cl/leychile/navegar?idNorma=1207746&idVersion=2026-02-05).
+- [Decreto 6 de 2021, Reglamento de Comercio Electrónico](https://www.bcn.cl/leychile/navegar?idNorma=1165504).
+- [Ley 21.719, versión vigente diferida al 15 de octubre de 2027 tras la Ley 21.855](https://www.bcn.cl/leychile/navegar?idNorma=1209272).
+- [Ley 21.855, modificación de la vigencia de la Ley 21.719](https://www.bcn.cl/leychile/Navegar?idNorma=1230520&idVersion=2026-11-23).
+- [Mercado Pago Developers, integración Split 1:1 para marketplaces](https://www.mercadopago.cl/developers/es/docs/split-payments/split-1-1/integration-configuration/integrate-marketplace).
+
+Estas referencias deben cotejarse otra vez al contratar al profesional y antes del lanzamiento; no sustituyen su análisis ni constituyen una lista exhaustiva.

@@ -612,6 +612,17 @@ export function marketplaceController(pool, config) {
     res.status(200).json({ data: { recibido: true, duplicado: duplicate }, meta: { requestId: res.locals.requestId } });
   };
 
+  const adminAttentionOrders = async (_req, res) => {
+    const result = await pool.query(
+      "SELECT o.id, o.status AS estado, o.total_clp AS totalClp, o.created_at AS creadoEn, o.updated_at AS actualizadoEn, " +
+      "o.provider_payment_id AS pagoProveedor, p.title AS producto, s.public_name AS vendedor " +
+      "FROM marketplace_orders o JOIN marketplace_products p ON p.id = o.product_id " +
+      "JOIN marketplace_sellers s ON s.id = o.seller_id " +
+      "WHERE o.status = 'refund_required' ORDER BY o.updated_at DESC LIMIT 100",
+    );
+    res.status(200).json({ data: result.rows, meta: { requestId: res.locals.requestId } });
+  };
+
   const adminPendingSellers = async (_req, res) => {
     const result = await pool.query(
       "SELECT s.*, u.display_name AS account_name, u.email_normalized AS account_email " +
@@ -691,6 +702,6 @@ export function marketplaceController(pool, config) {
   };
 
   return { status, listProducts, productDetail, getSeller, submitSeller, listOwnProducts, createProduct, connectMercadoPago,
-    mercadoPagoCallback, createCheckout, listOrders, orderDetail, mercadoPagoWebhook, adminPendingSellers,
+    mercadoPagoCallback, createCheckout, listOrders, orderDetail, mercadoPagoWebhook, adminAttentionOrders, adminPendingSellers,
     adminReviewSeller, adminPendingProducts, adminReviewProduct };
 }

@@ -50,3 +50,6 @@ THAIGAX Shop se mantiene como módulo en prueba. La rama de trabajo contiene alt
 Durante la revisión técnica se corrigieron la colisión del identificador de producto en checkout, el manejo de eventos de reembolso y la confianza indebida en el parámetro de retorno del navegador. Se añadieron pruebas de regresión para impedir que reaparezcan estos errores. Las condiciones de vendedor, comprador y publicación siguen siendo borradores; la interacción con las casillas durante pruebas no constituye aprobación jurídica ni habilita una operación comercial real.
 
 La habilitación legal y comercial se rige por `documentacion/12-matriz-cierre-produccion-y-legal.md`. No se debe activar `MARKETPLACE_LEGAL_REVIEWED` ni `MARKETPLACE_CHECKOUT_ENABLED` mientras falte cualquiera de las aprobaciones o evidencias enumeradas.
+
+
+La bandeja administrativa de órdenes con incidencia `refund_required` permite localizar y revisar los casos de pago aprobado sin stock reservado. La interfaz no ejecuta ni acredita reembolsos automáticos: la resolución, comprobante y conciliación siguen siendo un procedimiento operativo pendiente de diseñar y probar.

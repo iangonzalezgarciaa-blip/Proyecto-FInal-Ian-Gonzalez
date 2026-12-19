@@ -227,6 +227,26 @@ test("un webhook de reembolso revierte una orden pagada y un evento tardío no l
       [sellerId, encryptMarketplaceToken("seller-access-token", config), encryptMarketplaceToken("seller-refresh-token", config)],
     );
 
+    await pool.query(
+      "INSERT INTO user_profiles (user_id, profile_id) SELECT $1, id FROM access_profiles WHERE code = 'administrador' ON CONFLICT DO NOTHING",
+      [adminAccount.body.data.usuario.id],
+    );
+
+    const attentionOrderId = randomUUID();
+    await pool.query(
+      "INSERT INTO marketplace_orders (id, product_id, seller_id, buyer_user_id, product_snapshot, product_price_clp, shipping_cost_clp, total_clp, commission_base_clp, commission_vat_clp, marketplace_fee_clp, status, buyer_terms_version, buyer_terms_hash, buyer_terms_snapshot, buyer_accepted_at) " +
+      "VALUES ($1,$2,$3,$4,'{}'::jsonb,10000,1500,11500,50,10,60,'refund_required','test-v1',$5,'Borrador de condiciones',now())",
+      [attentionOrderId, productId, sellerId, buyer.body.data.usuario.id, "d".repeat(64)],
+    );
+
+    const buyerQueue = await api.get("/api/v1/marketplace/admin/orders/attention")
+      .set("Authorization", "Bearer " + buyer.body.data.accessToken);
+    assert.equal(buyerQueue.status, 403);
+    const adminQueue = await api.get("/api/v1/marketplace/admin/orders/attention")
+      .set("Authorization", "Bearer " + adminAccount.body.data.accessToken);
+    assert.equal(adminQueue.status, 200);
+    assert.equal(adminQueue.body.data.some((item) => item.id === attentionOrderId), true);
+
     const orderId = randomUUID();
     await pool.query(
       "INSERT INTO marketplace_orders (id, product_id, seller_id, buyer_user_id, product_snapshot, product_price_clp, shipping_cost_clp, total_clp, commission_base_clp, commission_vat_clp, marketplace_fee_clp, status, provider_payment_id, buyer_terms_version, buyer_terms_hash, buyer_terms_snapshot, buyer_accepted_at) " +

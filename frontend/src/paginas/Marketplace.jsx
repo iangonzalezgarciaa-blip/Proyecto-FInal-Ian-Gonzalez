@@ -695,6 +695,7 @@ export function MarketplaceAdmin() {
   const { tokenAcceso, csrfToken } = useApp();
   const [sellers, setSellers] = useState([]);
   const [products, setProducts] = useState([]);
+  const [attentionOrders, setAttentionOrders] = useState([]);
   const [comment, setComment] = useState({});
   const [taxVerified, setTaxVerified] = useState({});
   const [error, setError] = useState("");
@@ -702,12 +703,14 @@ export function MarketplaceAdmin() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const [sellerItems, productItems] = await Promise.all([
+    const [sellerItems, productItems, attentionItems] = await Promise.all([
       pedirMarketplace("/admin/sellers/pending", { token: tokenAcceso }),
       pedirMarketplace("/admin/products/pending", { token: tokenAcceso }),
+      pedirMarketplace("/admin/orders/attention", { token: tokenAcceso }),
     ]);
     setSellers(Array.isArray(sellerItems) ? sellerItems : []);
     setProducts(Array.isArray(productItems) ? productItems : []);
+    setAttentionOrders(Array.isArray(attentionItems) ? attentionItems : []);
   }, [tokenAcceso]);
 
   useEffect(() => { load().catch((cause) => setError(cause.message)); }, [load]);
@@ -734,6 +737,13 @@ export function MarketplaceAdmin() {
     <TituloPagina ceja="Administración" titulo="Revisiones de la tienda" bajada="Verifica identidad del vendedor, referencias tributarias, legitimidad y condiciones de las publicaciones antes de autorizarlas." />
     {error && <p className="marketplace-error" role="alert">{error}</p>}
     {message && <p className="marketplace-success" role="status">{message}</p>}
+    <h2>Órdenes con incidencia de pago ({attentionOrders.length})</h2>
+    {attentionOrders.map((order) => <article className="marketplace-admin-card" key={order.id}>
+      <div className="marketplace-admin-card-heading"><div><strong>{order.producto}</strong><small>{order.vendedor} · {pesos(order.totalClp)} · Actualizada {new Date(order.actualizadoEn).toLocaleString("es-CL")}</small></div><Estado value={order.estado} /></div>
+      <p>El proveedor confirmó el pago, pero THAIGAX no pudo reservar stock. Esta orden requiere revisión y gestión manual del reembolso; la plataforma no debe marcarla como resuelta hasta confirmar la operación con el proveedor.</p>
+      <Link to={"/marketplace/ordenes/" + order.id}>Revisar orden <ChevronRight size={15} /></Link>
+    </article>)}
+    {attentionOrders.length === 0 && <p className="marketplace-smallprint">No hay órdenes que requieran esta revisión.</p>}
     <h2>Vendedores pendientes ({sellers.length})</h2>
     {sellers.map((seller) => <article className="marketplace-admin-card" key={seller.id}>
       <div className="marketplace-admin-card-heading"><div><strong>{seller.nombrePublico} · {seller.razonSocial}</strong><small>{seller.tipoPersona} · {seller.rut}</small></div><Estado value={seller.estado} /></div>
@@ -751,6 +761,6 @@ export function MarketplaceAdmin() {
       <label>Observación de revisión<textarea rows="2" value={comment[product.id] || ""} onChange={(event) => setComment((current) => ({ ...current, [product.id]: event.target.value }))} /></label>
       <div className="marketplace-admin-actions"><button type="button" className="boton boton-principal" disabled={busy} onClick={() => review("products", product.id, "approved")}>Aprobar y publicar</button><button type="button" className="boton boton-suave" disabled={busy || !(comment[product.id] || "").trim()} onClick={() => review("products", product.id, "rejected")}>Rechazar</button></div>
     </article>)}
-    {sellers.length === 0 && products.length === 0 && <p className="marketplace-smallprint">No hay revisiones pendientes.</p>}
+    {sellers.length === 0 && products.length === 0 && attentionOrders.length === 0 && <p className="marketplace-smallprint">No hay revisiones pendientes.</p>}
   </section>;
 }
