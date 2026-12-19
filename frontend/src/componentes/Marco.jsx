@@ -7,6 +7,7 @@ import { useApp } from "../contexto/AppContext";
 const enlaces = [
   { to: "/", clave: "nav.inicio", exacto: true },
   { to: "/servicios", clave: "nav.servicios" },
+  { to: "/marketplace", clave: "THAIGAX Shop" },
   { to: "/comunidad", clave: "nav.comunidad" },
   { to: "/ayuda", clave: "nav.ayuda" },
 ];
@@ -51,6 +52,7 @@ export default function Marco() {
           </nav>
           <div className="acciones-navegacion">
             {puedeAdministrar && <Link className="boton boton-suave" to="/administracion/profesionales">Administración</Link>}
+            {puedeAdministrar && <Link className="boton boton-suave" to="/administracion/marketplace">Tienda</Link>}
             <Link className="acceso-carrito" to="/carrito" aria-label={"Carrito, " + carrito.length + " servicios"}>
               <ShoppingBag size={18} /><span>{carrito.length}</span>
             </Link>
@@ -73,6 +75,7 @@ export default function Marco() {
             {enlaces.map((enlace) => (
               <NavLink key={enlace.to} to={enlace.to} end={enlace.exacto} onClick={cerrarMenu}>{t(enlace.clave)}</NavLink>
             ))}
+            <Link to="/marketplace" onClick={cerrarMenu}>THAIGAX Shop</Link>
             <Link to="/carrito" onClick={cerrarMenu}>Solicitudes ({carrito.length})</Link>
             {estaAutenticado ? (
               <>
@@ -80,6 +83,7 @@ export default function Marco() {
                 <Link to="/atencion/solicitudes" onClick={cerrarMenu}>Mis solicitudes de atención</Link>
                 {puedePublicar && <Link to="/servicios/nuevo" onClick={cerrarMenu}>{t("nav.publicar")}</Link>}
                 {puedeAdministrar && <Link to="/administracion/profesionales" onClick={cerrarMenu}>Revisar profesionales</Link>}
+                {puedeAdministrar && <Link to="/administracion/marketplace" onClick={cerrarMenu}>Revisar tienda</Link>}
                 <button type="button" onClick={salir}>Cerrar sesión</button>
               </>
             ) : <Link to="/inicio-sesion" onClick={cerrarMenu}>Ingresar</Link>}
@@ -95,7 +99,7 @@ export default function Marco() {
             <img src="/identidad/logotipo-thaigax.svg" alt="THAIGAX" />
             <p>Soluciones claras. Profesionales que responden.</p>
           </div>
-          <div><strong>Explorar</strong><Link to="/servicios">Servicios</Link><Link to="/comunidad">Comunidad</Link></div>
+          <div><strong>Explorar</strong><Link to="/servicios">Servicios</Link><Link to="/marketplace">THAIGAX Shop</Link><Link to="/comunidad">Comunidad</Link></div>
           <div><strong>Información</strong><Link to="/ayuda">Atención</Link><Link to="/privacidad">Privacidad</Link><Link to="/condiciones">Condiciones</Link></div>
           <div className="pie-nota"><span>Plataforma en desarrollo</span><span>Los servicios y operaciones se habilitan progresivamente.</span></div>
         </div>

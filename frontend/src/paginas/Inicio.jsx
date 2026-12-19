@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, ShieldCheck, UsersRound, Zap, Target, BriefcaseBusiness } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ShieldCheck, UsersRound, Zap, Target, BriefcaseBusiness, Store, ShoppingBag } from "lucide-react";
 import { useTitulo } from "../hooks/useTitulo";
 import { useApp } from "../contexto/AppContext";
 import { categorias, obtenerServicios } from "../datos/catalogo";
@@ -85,6 +85,21 @@ export default function Inicio() {
           {cargandoCatalogo && <p className="nota-demostracion" role="status">Actualizando el catálogo…</p>}
           {!catalogoConectado && errorCatalogo && <p className="nota-demostracion" role="status">Vista de demostración: el catálogo del servidor no está conectado en este entorno.</p>}
           {!catalogoConectado && <p className="nota-demostracion">Las tarjetas de muestra no son ofertas contractuales ni publicaciones de profesionales aprobados.</p>}
+        </div>
+      </section>
+
+      <section className="seccion contenedor">
+        <div className="marketplace-home-banner">
+          <div className="marketplace-home-icon"><Store size={28} /></div>
+          <div className="marketplace-home-copy">
+            <p className="ceja">THAIGAX SHOP · NUEVO CANAL DE VENTAS</p>
+            <h2>¿Tienes un producto? Podemos ayudarte a venderlo.</h2>
+            <p>Inicia sesión y publícalo en 2 simples pasos: registra tu negocio, presenta tu producto y deja que THAIGAX gestione la vitrina y el acceso al checkout cuando esté habilitado.</p>
+          </div>
+          <div className="marketplace-home-actions">
+            <Link className="boton boton-principal" to="/marketplace/publicar">Publicar mi producto <ArrowRight size={16} /></Link>
+            <Link className="marketplace-text-link" to="/marketplace">Quiero comprar <ShoppingBag size={15} /></Link>
+          </div>
         </div>
       </section>
 

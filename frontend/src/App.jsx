@@ -6,6 +6,7 @@ import RutaProtegida from "./componentes/RutaProtegida";
 const cargarServicios = () => import("./paginas/Servicios");
 const cargarCuenta = () => import("./paginas/Cuenta");
 const cargarComunidad = () => import("./paginas/ComunidadAyuda");
+const cargarMarketplace = () => import("./paginas/Marketplace");
 const lazyNombrado = (cargar, nombre) => lazy(() => cargar().then((modulo) => ({ default: modulo[nombre] })));
 
 const Inicio = lazy(() => import("./paginas/Inicio"));
@@ -26,6 +27,14 @@ const TemaComunidad = lazyNombrado(cargarComunidad, "TemaComunidad");
 const Ayuda = lazyNombrado(cargarComunidad, "Ayuda");
 const Informacion = lazyNombrado(cargarComunidad, "Informacion");
 const NoEncontrada = lazyNombrado(cargarComunidad, "NoEncontrada");
+const PortalMarketplace = lazyNombrado(cargarMarketplace, "PortalMarketplace");
+const MarketplaceProduct = lazyNombrado(cargarMarketplace, "MarketplaceProduct");
+const MarketplaceSeller = lazyNombrado(cargarMarketplace, "MarketplaceSeller");
+const MarketplaceOrders = lazyNombrado(cargarMarketplace, "MarketplaceOrders");
+const MarketplaceOrderDetail = lazyNombrado(cargarMarketplace, "MarketplaceOrderDetail");
+const MarketplaceResult = lazyNombrado(cargarMarketplace, "MarketplaceResult");
+const MarketplaceTerms = lazyNombrado(cargarMarketplace, "MarketplaceTerms");
+const MarketplaceAdmin = lazyNombrado(cargarMarketplace, "MarketplaceAdmin");
 const PaginaEnPreparacion = lazy(() => import("./paginas/PaginaEnPreparacion"));
 const AdministracionProfesionales = lazy(() => import("./paginas/AdministracionProfesionales"));
 
@@ -35,7 +44,11 @@ export default function App() {
       <Routes>
         <Route element={<Marco />}>
           <Route index element={<Inicio />} />
-          <Route path="servicios" element={<Catalogo />} />
+          <Route path="marketplace" element={<PortalMarketplace />} />
+        <Route path="marketplace/productos/:slug" element={<MarketplaceProduct />} />
+        <Route path="marketplace/condiciones" element={<MarketplaceTerms />} />
+        <Route path="marketplace/resultado" element={<MarketplaceResult />} />
+        <Route path="servicios" element={<Catalogo />} />
           <Route path="servicios/:alias" element={<DetalleServicio />} />
           <Route path="categorias/:alias" element={<Catalogo />} />
           <Route path="comunidad" element={<Comunidad />} />
@@ -50,6 +63,9 @@ export default function App() {
           <Route element={<RutaProtegida />}>
             <Route path="mi-perfil" element={<Perfil />} />
             <Route path="mis-pedidos" element={<MisPedidos />} />
+            <Route path="marketplace/publicar" element={<MarketplaceSeller />} />
+            <Route path="marketplace/ordenes" element={<MarketplaceOrders />} />
+            <Route path="marketplace/ordenes/:id" element={<MarketplaceOrderDetail />} />
             <Route path="favoritos" element={<Favoritos />} />
             <Route path="carrito" element={<Carrito />} />
             <Route path="pago/:idPedido" element={<PagoDemostracion />} />
@@ -65,6 +81,7 @@ export default function App() {
           </Route>
 
           <Route element={<RutaProtegida perfilesPermitidos={["administrador"]} />}>
+            <Route path="administracion/marketplace" element={<MarketplaceAdmin />} />
             <Route path="administracion/profesionales" element={<AdministracionProfesionales />} />
             <Route path="administracion/*" element={<PaginaEnPreparacion titulo="Administración" descripcion="El panel administrativo reunirá la gestión de cuentas, publicaciones, atención y auditoría." />} />
           </Route>
