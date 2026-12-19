@@ -222,7 +222,16 @@ export function MarketplaceProduct() {
   useTitulo("Producto");
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { estaAutenticado, tokenAcceso, csrfToken } = useApp();
+  const { usuario, estaAutenticado, tokenAcceso, csrfToken } = useApp();
+  const [delivery, setDelivery] = useState({
+    destinatarioNombre: usuario?.nombre || "",
+    destinatarioCorreo: usuario?.correo || "",
+    destinatarioTelefono: "",
+    direccionEntrega: "",
+    comunaEntrega: "",
+    regionEntrega: "",
+    instruccionesEntrega: "",
+  });
   const [product, setProduct] = useState(null);
   const [status, setStatus] = useState({ checkoutEnabled: false });
   const [accepted, setAccepted] = useState(false);
@@ -248,11 +257,15 @@ export function MarketplaceProduct() {
       return;
     }
     if (!accepted) { setError("Debes aceptar las condiciones de compra antes de continuar."); return; }
+    if (Object.values(delivery).slice(0, 6).some((value) => !String(value || "").trim())) {
+      setError("Completa los datos de contacto y despacho para continuar.");
+      return;
+    }
     setWorking(true);
     setError("");
     try {
       const result = await pedirMarketplace("/products/" + encodeURIComponent(product.id) + "/checkout", {
-        method: "POST", token: tokenAcceso, csrf: csrfToken, body: { aceptarCondiciones: true },
+        method: "POST", token: tokenAcceso, csrf: csrfToken, body: { aceptarCondiciones: true, ...delivery },
       });
       window.location.assign(result.checkoutUrl);
     } catch (cause) {
@@ -300,6 +313,16 @@ export function MarketplaceProduct() {
           <div className="marketplace-price-row"><span>Despacho</span><strong>{pesos(product.costoEnvioClp)}</strong></div>
           <div className="marketplace-price-row marketplace-total"><span>Total a pagar</span><strong>{pesos(total)}</strong></div>
           <p className="marketplace-muted">El monto final será confirmado por el proveedor de pagos antes de autorizarlo.</p>
+          <div className="marketplace-shipping-form">
+            <h3><Truck size={17} /> Datos para la entrega</h3>
+            <label>Nombre de quien recibe<input required maxLength="120" value={delivery.destinatarioNombre} onChange={(event) => setDelivery((current) => ({ ...current, destinatarioNombre: event.target.value }))} /></label>
+            <label>Correo de contacto<input type="email" required maxLength="254" value={delivery.destinatarioCorreo} onChange={(event) => setDelivery((current) => ({ ...current, destinatarioCorreo: event.target.value }))} /></label>
+            <label>Teléfono de contacto<input required maxLength="40" value={delivery.destinatarioTelefono} onChange={(event) => setDelivery((current) => ({ ...current, destinatarioTelefono: event.target.value }))} /></label>
+            <label>Dirección de entrega<input required maxLength="240" value={delivery.direccionEntrega} onChange={(event) => setDelivery((current) => ({ ...current, direccionEntrega: event.target.value }))} /></label>
+            <label>Comuna<input required maxLength="100" value={delivery.comunaEntrega} onChange={(event) => setDelivery((current) => ({ ...current, comunaEntrega: event.target.value }))} /></label>
+            <label>Región<input required maxLength="100" value={delivery.regionEntrega} onChange={(event) => setDelivery((current) => ({ ...current, regionEntrega: event.target.value }))} /></label>
+            <label>Instrucciones (opcional)<textarea maxLength="500" rows="2" value={delivery.instruccionesEntrega} onChange={(event) => setDelivery((current) => ({ ...current, instruccionesEntrega: event.target.value }))} /></label>
+          </div>
           <label className="marketplace-check"><input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} /><span>He leído y acepto las condiciones de compra, la información del vendedor y las condiciones de entrega y devolución.</span></label>
           <BloqueLegal titulo="Leer condiciones completas de compra" contenido={BUYER_TERMS_TEXT} />
           {!status.checkoutEnabled && <p className="marketplace-notice notice-warning"><CircleAlert size={16} /> El pago online todavía no está habilitado para esta tienda.</p>}
@@ -590,7 +613,7 @@ export function MarketplaceOrderDetail() {
   }, [id, tokenAcceso]);
   if (error) return <section className="seccion-pagina contenedor marketplace-empty"><h1>No se pudo consultar la orden</h1><p>{error}</p><Link to="/marketplace/ordenes">Volver</Link></section>;
   if (!order) return <section className="seccion-pagina contenedor"><p role="status">Cargando orden…</p></section>;
-  return <section className="seccion-pagina contenedor"><Link to="/marketplace/ordenes" className="enlace-regreso"><ArrowLeft size={16} /> Mis órdenes</Link><div className="marketplace-order-detail"><p className="ceja">Orden {order.id}</p><h1>{order.producto?.titulo || order.producto?.nombre || "Compra THAIGAX"}</h1><Estado value={order.estado} /><h2>Resumen</h2><p>Producto: {pesos(order.precioProductoClp)}</p><p>Despacho: {pesos(order.envioClp)}</p><p>Total: <strong>{pesos(order.totalClp)}</strong></p><h2>Vendedor</h2><p>{order.vendedor?.nombreLegal}</p><p>RUT {order.vendedor?.rut}</p><p>{order.vendedor?.domicilio}</p><p>{order.vendedor?.correo} · {order.vendedor?.telefono}</p><p className="marketplace-smallprint">Guarda este resumen junto con la confirmación del proveedor de pagos. Los derechos legales de garantía, retracto y reclamos siguen vigentes cuando corresponden.</p></div></section>;
+  return <section className="seccion-pagina contenedor"><Link to="/marketplace/ordenes" className="enlace-regreso"><ArrowLeft size={16} /> Mis órdenes</Link><div className="marketplace-order-detail"><p className="ceja">Orden {order.id}</p><h1>{order.producto?.titulo || order.producto?.nombre || "Compra THAIGAX"}</h1><Estado value={order.estado} /><h2>Resumen</h2><p>Producto: {pesos(order.precioProductoClp)}</p><p>Despacho: {pesos(order.envioClp)}</p><h2>Datos de entrega</h2><p>{order.entrega?.destinatario}</p><p>{order.entrega?.direccion}, {order.entrega?.comuna}, {order.entrega?.region}</p><p>{order.entrega?.telefono}</p><p>Total: <strong>{pesos(order.totalClp)}</strong></p><h2>Vendedor</h2><p>{order.vendedor?.nombreLegal}</p><p>RUT {order.vendedor?.rut}</p><p>{order.vendedor?.domicilio}</p><p>{order.vendedor?.correo} · {order.vendedor?.telefono}</p><p className="marketplace-smallprint">Guarda este resumen junto con la confirmación del proveedor de pagos. Los derechos legales de garantía, retracto y reclamos siguen vigentes cuando corresponden.</p></div></section>;
 }
 
 export function MarketplaceResult() {

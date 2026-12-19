@@ -50,6 +50,17 @@ const sellerSchema = z.object({
   }
 });
 
+const checkoutSchema = z.object({
+  aceptarCondiciones: z.literal(true),
+  destinatarioNombre: z.string().trim().min(2).max(120),
+  destinatarioCorreo: z.string().trim().email().max(254),
+  destinatarioTelefono: z.string().trim().min(8).max(40),
+  direccionEntrega: z.string().trim().min(8).max(240),
+  comunaEntrega: z.string().trim().min(2).max(100),
+  regionEntrega: z.string().trim().min(2).max(100),
+  instruccionesEntrega: z.string().trim().max(500).optional().default(""),
+}).strict();
+
 const productSchema = z.object({
   titulo: z.string().trim().min(5).max(140),
   resumen: z.string().trim().min(12).max(280),
@@ -384,7 +395,7 @@ export function marketplaceController(pool, config) {
 
   const createCheckout = async (req, res) => {
     if (!config.marketplacePaymentsEnabled) throw new AppError(503, "CHECKOUT_NO_HABILITADO", "El checkout de THAIGAX todavía no está habilitado. Falta configurar la aplicación de pagos y completar la revisión legal.");
-    z.object({ aceptarCondiciones: z.literal(true) }).strict().parse(req.body);
+    const delivery = checkoutSchema.parse(req.body);
     const productResult = await pool.query(
       "SELECT p.*, s.id AS seller_id, s.user_id AS seller_user_id, s.status AS seller_status, s.public_name AS seller_public_name, s.legal_name AS seller_legal_name, s.rut AS seller_rut, s.legal_address AS seller_address, s.contact_email AS seller_contact_email, s.contact_phone AS seller_phone, c.id AS id, c.id AS connection_id, c.provider_user_id, c.access_token_encrypted, c.refresh_token_encrypted, c.token_expires_at " +
       "FROM marketplace_products p JOIN marketplace_sellers s ON s.id = p.seller_id " +
@@ -417,10 +428,12 @@ export function marketplaceController(pool, config) {
     try {
       await client.query("BEGIN");
       const inserted = await client.query(
-        "INSERT INTO marketplace_orders (product_id, seller_id, buyer_user_id, product_snapshot, product_price_clp, shipping_cost_clp, total_clp, commission_base_clp, commission_vat_clp, marketplace_fee_clp, buyer_terms_version, buyer_terms_hash, buyer_terms_snapshot, buyer_accepted_at) " +
-        "VALUES ($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10,$11,$12,$13,now()) RETURNING id",
+        "INSERT INTO marketplace_orders (product_id, seller_id, buyer_user_id, product_snapshot, product_price_clp, shipping_cost_clp, total_clp, commission_base_clp, commission_vat_clp, marketplace_fee_clp, buyer_terms_version, buyer_terms_hash, buyer_terms_snapshot, buyer_accepted_at, buyer_full_name, buyer_email, buyer_phone, shipping_address, shipping_commune, shipping_region, delivery_instructions) " +
+        "VALUES ($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10,$11,$12,$13,now(),$14,$15,$16,$17,$18,$19,$20) RETURNING id",
         [product.id, product.seller_id, req.auth.id, JSON.stringify(snapshot), productPrice, shippingPrice, total,
-          commissionBase, commissionVat, marketplaceFee, BUYER_TERMS_VERSION, hashLegalText(BUYER_TERMS_TEXT), BUYER_TERMS_TEXT],
+          commissionBase, commissionVat, marketplaceFee, BUYER_TERMS_VERSION, hashLegalText(BUYER_TERMS_TEXT), BUYER_TERMS_TEXT,
+          delivery.destinatarioNombre, delivery.destinatarioCorreo, delivery.destinatarioTelefono,
+          delivery.direccionEntrega, delivery.comunaEntrega, delivery.regionEntrega, delivery.instruccionesEntrega],
       );
       order = inserted.rows[0];
       await client.query(
@@ -504,7 +517,9 @@ export function marketplaceController(pool, config) {
       moneda: order.currency, producto: order.product_snapshot, creadoEn: order.created_at, pagadoEn: order.paid_at,
       vendedor: { nombreLegal: order.seller_legal_name, rut: order.seller_rut, domicilio: order.seller_legal_address,
         correo: order.seller_contact_email, telefono: order.seller_contact_phone },
-      comprador: order.buyer_user_id === req.auth.id ? undefined : { nombre: order.buyer_name, correo: order.buyer_email },
+      comprador: { nombre: order.buyer_full_name || order.buyer_name, correo: order.buyer_email, telefono: order.buyer_phone },
+      entrega: { destinatario: order.buyer_full_name, telefono: order.buyer_phone, direccion: order.shipping_address,
+        comuna: order.shipping_commune, region: order.shipping_region, instrucciones: order.delivery_instructions },
     }, meta: { requestId: res.locals.requestId } });
   };
 

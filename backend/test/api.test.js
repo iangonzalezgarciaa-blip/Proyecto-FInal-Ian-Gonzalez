@@ -115,6 +115,113 @@ test("la conexión Mercado Pago permanece desactivada mientras falten credencial
   assert.equal(response.body.error.code, "OAUTH_MERCADOPAGO_NO_CONFIGURADO");
 });
 
+test("el registro del vendedor guarda aceptación de contrato y mantiene cuenta pendiente hasta revisión", async () => {
+  const adminAccount = await register();
+  const sellerAccount = await register();
+  await pool.query(
+    "INSERT INTO user_profiles (user_id, profile_id) SELECT $1, id FROM access_profiles WHERE code = 'administrador' ON CONFLICT DO NOTHING",
+    [adminAccount.body.data.usuario.id],
+  );
+
+  const sellerCsrf = readCookie(sellerAccount.headers, "thaigax_csrf");
+  const submitted = await api.post("/api/v1/marketplace/seller")
+    .set("Origin", "http://localhost:5173")
+    .set("Cookie", "thaigax_csrf=" + sellerCsrf)
+    .set("X-CSRF-Token", sellerCsrf)
+    .set("Authorization", "Bearer " + sellerAccount.body.data.accessToken)
+    .send({
+      tipoPersona: "persona_natural",
+      razonSocial: "Emprendedor de Prueba",
+      nombrePublico: "Tienda Prueba",
+      rut: "11.111.111-1",
+      domicilioLegal: "Avenida Central 123, Santiago",
+      comuna: "Santiago",
+      correoContacto: "vendedor@example.test",
+      telefonoContacto: "+56912345678",
+      inicioActividades: true,
+      referenciaInicioActividades: "Folio SII 123456",
+      cumplimientoTributario: true,
+      referenciaCumplimientoTributario: "Certificado SII 654321",
+      aceptarContrato: true,
+    });
+  assert.equal(submitted.status, 201);
+  assert.equal(submitted.body.data.estado, "pending");
+  const acceptance = await pool.query(
+    "SELECT accepted, terms_version, terms_hash FROM marketplace_seller_acceptances WHERE seller_id = $1",
+    [submitted.body.data.id],
+  );
+  assert.equal(acceptance.rows[0].accepted, true);
+  assert.equal(acceptance.rows[0].terms_version, "2026-12-19-v1");
+  assert.match(acceptance.rows[0].terms_hash, /^[a-f0-9]{64}$/);
+
+  const blockedProduct = await api.post("/api/v1/marketplace/seller/products")
+    .set("Origin", "http://localhost:5173")
+    .set("Cookie", "thaigax_csrf=" + sellerCsrf)
+    .set("X-CSRF-Token", sellerCsrf)
+    .set("Authorization", "Bearer " + sellerAccount.body.data.accessToken)
+    .send({});
+  assert.equal(blockedProduct.status, 403);
+  assert.equal(blockedProduct.body.error.code, "VENDEDOR_NO_APROBADO");
+
+  const adminCsrf = readCookie(adminAccount.headers, "thaigax_csrf");
+  const approvedSeller = await api.patch("/api/v1/marketplace/admin/sellers/" + submitted.body.data.id + "/review")
+    .set("Origin", "http://localhost:5173")
+    .set("Cookie", "thaigax_csrf=" + adminCsrf)
+    .set("X-CSRF-Token", adminCsrf)
+    .set("Authorization", "Bearer " + adminAccount.body.data.accessToken)
+    .send({ estado: "approved" });
+  assert.equal(approvedSeller.status, 200);
+  assert.equal(approvedSeller.body.data.estado, "approved");
+
+  const product = await api.post("/api/v1/marketplace/seller/products")
+    .set("Origin", "http://localhost:5173")
+    .set("Cookie", "thaigax_csrf=" + sellerCsrf)
+    .set("X-CSRF-Token", sellerCsrf)
+    .set("Authorization", "Bearer " + sellerAccount.body.data.accessToken)
+    .send({
+      titulo: "Cuaderno artesanal A5",
+      resumen: "Cuaderno hecho a mano para uso diario.",
+      descripcion: "Cuaderno artesanal con tapas resistentes, hojas interiores y encuadernación manual.",
+      categoria: "Artesanía",
+      marca: "Tienda Prueba",
+      modelo: "A5",
+      condicion: "nuevo",
+      origen: "Chile",
+      imagenUrl: "",
+      precioClp: 5500,
+      precioIncluyeImpuestos: true,
+      stock: 2,
+      metodoEnvio: "Courier a domicilio",
+      costoEnvioClp: 1500,
+      entregaMinDias: 2,
+      entregaMaxDias: 5,
+      garantia: "Garantía legal según corresponda.",
+      politicaDevoluciones: "Se respetan todas las condiciones de retracto y garantía legal aplicables.",
+      retractoAplica: true,
+      aceptarReglasPublicacion: true,
+    });
+  assert.equal(product.status, 201);
+  assert.equal(product.body.data.estado, "pending_review");
+  const publicBefore = await api.get("/api/v1/marketplace/products");
+  assert.equal(publicBefore.body.data.length, 0);
+
+  const approvedProduct = await api.patch("/api/v1/marketplace/admin/products/" + product.body.data.id + "/review")
+    .set("Origin", "http://localhost:5173")
+    .set("Cookie", "thaigax_csrf=" + adminCsrf)
+    .set("X-CSRF-Token", adminCsrf)
+    .set("Authorization", "Bearer " + adminAccount.body.data.accessToken)
+    .send({ estado: "approved" });
+  assert.equal(approvedProduct.status, 200);
+  assert.equal(approvedProduct.body.data.estado, "published");
+
+  const publicAfter = await api.get("/api/v1/marketplace/products");
+  assert.equal(publicAfter.status, 200);
+  assert.equal(publicAfter.body.data.length, 1);
+  assert.equal(publicAfter.body.data[0].precioIncluyeImpuestos, true);
+  assert.equal(publicAfter.body.data[0].vendedorRut, "11111111-1");
+  assert.equal(publicAfter.body.data[0].costoEnvioClp, 1500);
+});
+
 test("health responde después de comprobar PostgreSQL", async () => {
   const response = await api.get("/api/v1/health");
   assert.equal(response.status, 200);
