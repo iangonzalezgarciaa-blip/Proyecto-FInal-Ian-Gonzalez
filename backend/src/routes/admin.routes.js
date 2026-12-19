@@ -22,14 +22,14 @@ export function createAdminRouter(pool, config) {
 
   router.get("/providers/pending", async (req, res) => {
     const result = await pool.query(
-      \`SELECT p.id, p.alias, p.public_name AS nombrePublico, p.description AS descripcion,
+      `SELECT p.id, p.alias, p.public_name AS nombrePublico, p.description AS descripcion,
               p.status AS estado, p.created_at AS solicitadoEn,
               u.id AS usuarioId, u.display_name AS nombre, u.email_normalized AS correo
        FROM providers p
        JOIN users u ON u.id = p.user_id
        WHERE p.status = 'pending'
        ORDER BY p.created_at ASC
-       LIMIT 100\`,
+       LIMIT 100`,
     );
     res.status(200).json({ data: result.rows, meta: { requestId: res.locals.requestId } });
   });
@@ -53,16 +53,16 @@ export function createAdminRouter(pool, config) {
         throw new AppError(403, "REVISION_INDEPENDIENTE_REQUERIDA", "No puedes revisar tu propio perfil profesional.");
       }
       const result = await client.query(
-        \`UPDATE providers
+        `UPDATE providers
          SET status = $1, reviewed_by = $2, reviewed_at = now(), review_note = $3, updated_at = now()
          WHERE id = $4
-         RETURNING id, alias, public_name AS nombrePublico, status AS estado, reviewed_at AS revisadoEn\`,
+         RETURNING id, alias, public_name AS nombrePublico, status AS estado, reviewed_at AS revisadoEn`,
         [input.estado, req.auth.id, input.comentario || null, req.params.id],
       );
       updated = result.rows[0];
       await client.query(
-        \`INSERT INTO audit_events (actor_user_id, action, entity_type, entity_id, request_id, details)
-         VALUES ($1, 'provider.reviewed', 'provider', $2, $3, $4::jsonb)\`,
+        `INSERT INTO audit_events (actor_user_id, action, entity_type, entity_id, request_id, details)
+         VALUES ($1, 'provider.reviewed', 'provider', $2, $3, $4::jsonb)`,
         [
           req.auth.id,
           provider.id,

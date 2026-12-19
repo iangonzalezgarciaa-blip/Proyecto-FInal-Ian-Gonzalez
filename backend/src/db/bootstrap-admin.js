@@ -25,12 +25,13 @@ if (!input.success) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(74209134)");
     const existingAdmin = await client.query(
-      \`SELECT 1
+      `SELECT 1
        FROM user_profiles up
        JOIN access_profiles ap ON ap.id = up.profile_id
        WHERE ap.code = 'administrador'
-       LIMIT 1\`,
+       LIMIT 1`,
     );
     if (existingAdmin.rowCount) {
       throw new Error("Ya existe una cuenta administradora. El bootstrap inicial está bloqueado.");
