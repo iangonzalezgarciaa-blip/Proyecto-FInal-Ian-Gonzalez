@@ -53,7 +53,7 @@ La implementación cubre los niveles máximos descritos en los seis criterios de
 | Autenticación y autorización JWT | El servidor firma, devuelve y verifica JWT; comprueba sesión activa, perfiles y permisos. | 2/2 |
 | CORS | Middleware `cors` con lista explícita de orígenes permitidos y credenciales. | 1/1 |
 | Middlewares de credenciales y cabeceras | Autenticación Bearer, autorización por perfil y protección CSRF para operaciones con cookies. | 2/2 |
-| Pruebas de API REST | 25 pruebas de integración con Supertest sobre PostgreSQL, verificando rutas y distintos códigos HTTP. | 1/1 |
+| Pruebas de API REST | 28 pruebas de integración con Supertest sobre PostgreSQL, verificando rutas y distintos códigos HTTP. | 1/1 |
 | **Total de la pauta** | **Cobertura técnica dirigida al nivel máximo de cada criterio.** | **10/10** |
 
 La tabla describe la evidencia implementada; la calificación final corresponde a la evaluación académica. El resultado de CI debe revisarse en el enlace de GitHub Actions, no inferirse solo desde este README.
@@ -160,7 +160,7 @@ La implementación no equivale a una certificación ni a una auditoría externa.
 
 ## Funciones todavía no habilitadas
 
-Los pedidos y cotizaciones con flujo transaccional, mensajería, pagos reales, recuperación de contraseña, verificación de correo y MFA siguen pendientes. Google OAuth requiere registrar y configurar un cliente propio en Google Cloud. No se deben publicar datos de demostración como servicios reales ni almacenar datos de tarjetas.
+En el catálogo de servicios aún están pendientes los flujos transaccionales de contratación y cotización, además de mensajería, recuperación de contraseña, verificación de correo y MFA. THAIGAX Shop ya contiene un circuito de órdenes de prueba en el backend, pero no tiene API pública ni pagos reales habilitados. Google OAuth requiere registrar y configurar un cliente propio en Google Cloud. No se deben publicar datos de demostración como servicios reales ni almacenar datos de tarjetas.
 
 ## Documentación
 
@@ -172,6 +172,10 @@ Los pedidos y cotizaciones con flujo transaccional, mensajería, pagos reales, r
 - [Contrato API REST](documentacion/06-contrato-api.md)
 - [Seguridad y privacidad](documentacion/07-seguridad-y-privacidad.md)
 - [Continuidad de hitos](documentacion/08-continuidad-de-hitos.md)
+- [Acuerdo preliminar para vendedores](documentacion/09-acuerdo-vendedores-thaigax-shop.md)
+- [Condiciones preliminares para compradores](documentacion/10-condiciones-compradores-thaigax-shop.md)
+- [Revisión legal y tributaria del marketplace](documentacion/11-cumplimiento-legal-marketplace-chile.md)
+- [Matriz de cierre técnico y habilitación legal](documentacion/12-matriz-cierre-produccion-y-legal.md)
 - [Contrato OpenAPI 3.1](documentacion/contrato-api.yaml)
 - [README del backend](backend/README.md)
 - [README del frontend](frontend/README.md)
@@ -187,19 +191,19 @@ Los pedidos y cotizaciones con flujo transaccional, mensajería, pagos reales, r
 
 La tienda es un canal separado del catálogo de servicios. Ofrece un portal público de compra y una ruta protegida de vendedor con alta comercial y publicación en dos pasos.
 
-- Contrato de vendedor versionado con aceptación expresa, hash SHA-256 y fecha.
+- Borradores de condiciones de vendedor, comprador y publicación versionados; los registros técnicos de aceptación y snapshots pertenecen a la prueba y no convierten esos textos en contratos definitivos.
 - Moderación administrativa de vendedores y publicaciones.
 - Para aprobar a un vendedor, el administrador debe confirmar que verificó los antecedentes originales en la fuente SII; se guarda quién y cuándo hizo la revisión.
 - Ficha pública con identidad legal del vendedor, RUT, domicilio, contacto, estado, stock, precio con impuestos aplicables incluidos, despacho, plazo, garantía y devoluciones.
-- Aceptación expresa de las condiciones de compra y copia descargable.
+- Pantalla de revisión de condiciones preliminares y copia descargable; el retorno del proveedor no se considera prueba de pago.
 - Órdenes con snapshot del producto, datos de destinatario/entrega, comisión e IVA.
 - Comisión: **0,5% del precio del producto por venta efectiva**, más IVA aplicable sobre la comisión; despacho separado y excluido de la base de comisión actual.
 - Integración técnica prevista: Mercado Pago Split 1:1 mediante OAuth, tokens cifrados y webhook HMAC. PayPal no está conectado.
 
 **Límite actual:** la vista previa muestra el frontend, pero aún no existe API pública ni PostgreSQL público. Las credenciales de Mercado Pago no están configuradas y el checkout permanece deshabilitado. La revisión tributaria es manual; no existe conexión automática al SII, emisión de DTE ni reembolso automático.
 
-Documentación: [Acuerdo de vendedores](documentacion/09-acuerdo-vendedores-thaigax-shop.md), [Condiciones de compradores](documentacion/10-condiciones-compradores-thaigax-shop.md), [Revisión legal/tributaria](documentacion/11-cumplimiento-legal-marketplace-chile.md).
+Documentación: [Borrador de vendedores](documentacion/09-acuerdo-vendedores-thaigax-shop.md), [Borrador de compradores](documentacion/10-condiciones-compradores-thaigax-shop.md), [Checklist legal/tributario](documentacion/11-cumplimiento-legal-marketplace-chile.md), [matriz de habilitación](documentacion/12-matriz-cierre-produccion-y-legal.md).
 
 ## Antes de activar ventas reales
 
-Hace falta revisión jurídica y tributaria chilena, análisis del rol del operador bajo el DL 825 art. 3 bis, definición de documentos tributarios para venta y comisión, proceso verificable SII, aprobación de Mercado Pago Marketplace, conciliación y procedimientos de devoluciones/contracargos. Las flags de checkout y revisión legal permanecen apagadas por defecto.
+Hace falta cerrar todos los hitos, desplegar y probar la API con PostgreSQL, completar pruebas de extremo a extremo, obtener revisión jurídica y tributaria chilena, analizar el rol del operador bajo el DL 825 art. 3 bis, definir los documentos tributarios para venta y comisión, establecer un proceso verificable ante el SII, obtener aprobación de Mercado Pago Marketplace y probar conciliación, devoluciones y contracargos. Las flags de checkout y revisión legal permanecen apagadas por defecto. La matriz de cierre documenta la secuencia y las evidencias necesarias.

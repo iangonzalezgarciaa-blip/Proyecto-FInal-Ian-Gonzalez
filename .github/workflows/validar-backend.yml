@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: thaigax-validation
@@ -40,9 +40,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "26"
-      - name: Generate backend lockfile
-        working-directory: backend
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install backend dependencies exactly
         working-directory: backend
         run: npm ci --no-audit --no-fund
@@ -68,9 +65,6 @@ jobs:
           JWT_ACCESS_SECRET: test-only-secret-with-more-than-sixty-four-characters-never-use-in-production
           CORS_ORIGINS: http://localhost:5173
         run: npm test
-      - name: Generate frontend lockfile
-        working-directory: frontend
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install frontend dependencies exactly
         working-directory: frontend
         run: npm ci --no-audit --no-fund
@@ -83,14 +77,3 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: npm run build
-      - name: Version lockfiles on the feature branch
-        if: github.event_name == 'push'
-        run: |
-          git add backend/package-lock.json frontend/package-lock.json
-          if git diff --cached --quiet; then
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "build: versionar lockfiles reproducibles"
-          git push origin HEAD:hito-3-backend

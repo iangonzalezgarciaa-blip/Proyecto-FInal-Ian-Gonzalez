@@ -32,7 +32,7 @@ Abrí la rama `hito-3-backend` desde `main`, sin modificar la rama principal. En
 - CORS de orígenes permitidos, Helmet, validación Zod, límites de solicitudes, consultas parametrizadas y auditoría.
 - Pruebas de integración con Supertest y validación automática en GitHub Actions.
 
-La implementación todavía debe superar el workflow de instalación, migración, auditoría, ESLint y pruebas antes de considerar cerrado el Hito 3.
+La base del backend ya está implementada. En la rama se añadieron pruebas de regresión para checkout, snapshots legales y reembolsos; el Hito 3 solo se marcará cerrado cuando la ejecución completa de CI del commit vigente termine correctamente y se realicen pruebas de integración con la API y PostgreSQL desplegados. Una ejecución exitosa anterior no sustituye la validación del commit actual.
 
 ## Cuarto hito
 
@@ -41,3 +41,12 @@ Desplegaré la interfaz, el servidor y la base de datos; conectaré los componen
 ## Quinto hito
 
 Prepararé la demostración de las funciones de la aplicación y cumpliré las dos modalidades indicadas: presentación sincrónica y grabación individual. La grabación responderá los puntos de la pauta sobre necesidad detectada, solución, conocimientos aplicados, dificultades, aspectos disfrutados y metodología de aprendizaje.
+
+
+## Estado del marketplace y protección del borrador
+
+THAIGAX Shop se mantiene como módulo en prueba. La rama de trabajo contiene alta y revisión de vendedores, moderación de productos, órdenes y una conexión técnica preparada para Mercado Pago. No hay una API pública ni una base de datos de producción, no se ha aprobado la integración real de Mercado Pago y el checkout está desactivado por configuración.
+
+Durante la revisión técnica se corrigieron la colisión del identificador de producto en checkout, el manejo de eventos de reembolso y la confianza indebida en el parámetro de retorno del navegador. Se añadieron pruebas de regresión para impedir que reaparezcan estos errores. Las condiciones de vendedor, comprador y publicación siguen siendo borradores; la interacción con las casillas durante pruebas no constituye aprobación jurídica ni habilita una operación comercial real.
+
+La habilitación legal y comercial se rige por `documentacion/12-matriz-cierre-produccion-y-legal.md`. No se debe activar `MARKETPLACE_LEGAL_REVIEWED` ni `MARKETPLACE_CHECKOUT_ENABLED` mientras falte cualquiera de las aprobaciones o evidencias enumeradas.
