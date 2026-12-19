@@ -639,7 +639,7 @@ export function marketplaceController(pool, config) {
     }
     const result = await pool.query(
       "UPDATE marketplace_sellers SET status = $1, review_note = $2, reviewed_by = $3, reviewed_at = now(), " +
-      "tax_documents_verified = $5, tax_documents_verified_by = CASE WHEN $5 THEN $3 ELSE NULL END, " +
+      "tax_documents_verified = $5, tax_documents_verified_by = CASE WHEN $5 THEN reviewed_by ELSE NULL END, " +
       "tax_documents_verified_at = CASE WHEN $5 THEN now() ELSE NULL END, updated_at = now() WHERE id = $4 RETURNING *",
       [input.estado, input.comentario || null, req.auth.id, seller.id, input.estado === "approved" && input.antecedentesTributariosVerificados === true],
     );
