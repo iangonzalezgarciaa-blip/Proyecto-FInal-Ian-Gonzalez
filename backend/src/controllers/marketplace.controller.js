@@ -399,7 +399,7 @@ export function marketplaceController(pool, config) {
     if (!config.marketplacePaymentsEnabled) throw new AppError(503, "CHECKOUT_NO_HABILITADO", "El checkout de THAIGAX todavía no está habilitado. Falta configurar la aplicación de pagos y completar la revisión legal.");
     const delivery = checkoutSchema.parse(req.body);
     const productResult = await pool.query(
-      "SELECT p.*, s.id AS seller_id, s.user_id AS seller_user_id, s.status AS seller_status, s.public_name AS seller_public_name, s.legal_name AS seller_legal_name, s.rut AS seller_rut, s.legal_address AS seller_address, s.contact_email AS seller_contact_email, s.contact_phone AS seller_phone, c.id AS id, c.id AS connection_id, c.provider_user_id, c.access_token_encrypted, c.refresh_token_encrypted, c.token_expires_at " +
+      "SELECT p.*, s.id AS seller_id, s.user_id AS seller_user_id, s.status AS seller_status, s.public_name AS seller_public_name, s.legal_name AS seller_legal_name, s.rut AS seller_rut, s.legal_address AS seller_address, s.contact_email AS seller_contact_email, s.contact_phone AS seller_phone, c.id AS connection_id, c.provider_user_id, c.access_token_encrypted, c.refresh_token_encrypted, c.token_expires_at " +
       "FROM marketplace_products p JOIN marketplace_sellers s ON s.id = p.seller_id " +
       "LEFT JOIN marketplace_payment_connections c ON c.seller_id = s.id " +
       "WHERE p.id = $1 AND p.status = 'published' AND p.stock > 0 AND s.status = 'approved'",
@@ -570,7 +570,12 @@ export function marketplaceController(pool, config) {
         await client.query("COMMIT");
       } else {
         const locked = await client.query("SELECT id, status FROM marketplace_orders WHERE id = $1 FOR UPDATE", [order.id]);
-        if (locked.rows[0].status === "paid") {
+        if (payment.status === "refunded" || payment.status === "charged_back") {
+          await client.query("UPDATE marketplace_orders SET status = 'refunded', provider_payment_id = $1, updated_at = now() WHERE id = $2", [String(payment.id), order.id]);
+          await client.query("UPDATE marketplace_payment_events SET processing_result = 'refunded' WHERE id = $1", [event.rows[0].id]);
+        } else if (locked.rows[0].status === "refunded") {
+          await client.query("UPDATE marketplace_payment_events SET processing_result = 'already_refunded' WHERE id = $1", [event.rows[0].id]);
+        } else if (locked.rows[0].status === "paid") {
           await client.query("UPDATE marketplace_payment_events SET processing_result = 'already_paid' WHERE id = $1", [event.rows[0].id]);
         } else if (payment.status === "approved") {
           const stock = await client.query(
@@ -593,9 +598,6 @@ export function marketplaceController(pool, config) {
         } else if (["rejected", "cancelled"].includes(payment.status)) {
           await client.query("UPDATE marketplace_orders SET status = 'cancelled', provider_payment_id = $1, updated_at = now() WHERE id = $2", [String(payment.id), order.id]);
           await client.query("UPDATE marketplace_payment_events SET processing_result = 'cancelled' WHERE id = $1", [event.rows[0].id]);
-        } else if (payment.status === "refunded" || payment.status === "charged_back") {
-          await client.query("UPDATE marketplace_orders SET status = 'refunded', provider_payment_id = $1, updated_at = now() WHERE id = $2", [String(payment.id), order.id]);
-          await client.query("UPDATE marketplace_payment_events SET processing_result = 'refunded' WHERE id = $1", [event.rows[0].id]);
         } else {
           await client.query("UPDATE marketplace_payment_events SET processing_result = 'pending' WHERE id = $1", [event.rows[0].id]);
         }
