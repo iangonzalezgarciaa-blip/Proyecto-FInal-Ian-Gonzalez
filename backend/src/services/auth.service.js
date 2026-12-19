@@ -2,7 +2,7 @@ import argon2 from "argon2";
 import { randomUUID, randomBytes } from "node:crypto";
 import { OAuth2Client } from "google-auth-library";
 import { AppError } from "../middleware/error-handler.js";
-import { hashOpaqueToken, createOpaqueToken, createCsrfToken, createAccessToken } from "../utils/tokens.js";
+import { hashOpaqueToken, createOpaqueToken, createAccessToken } from "../utils/tokens.js";
 
 const argonOptions = { type: argon2.argon2id, memoryCost: 19_456, timeCost: 2, parallelism: 1 };
 let dummyHashPromise;
@@ -23,13 +23,12 @@ async function loadUser(pool, userId) {
 }
 async function createSession(pool, user, config, familyId = randomUUID()) {
   const refreshToken = createOpaqueToken();
-  const csrfToken = createCsrfToken();
   const expiresAt = new Date(Date.now() + config.refreshTokenDays * 86400000);
   await pool.query(
     "INSERT INTO refresh_sessions (user_id, family_id, token_hash, expires_at) VALUES ($1, $2, $3, $4)",
     [user.id, familyId, hashOpaqueToken(refreshToken), expiresAt],
   );
-  return { accessToken: createAccessToken(user, config, familyId), refreshToken, csrfToken };
+  return { accessToken: createAccessToken(user, config, familyId), refreshToken };
 }
 export async function registerUser(pool, input, config) {
   const email = input.correo.trim().toLowerCase();
@@ -128,7 +127,6 @@ export async function rotateRefreshSession(pool, token, config) {
     return {
       user,
       refreshToken: nextRefresh,
-      csrfToken: createCsrfToken(),
       accessToken: createAccessToken(user, config, current.family_id),
     };
   } catch (error) {

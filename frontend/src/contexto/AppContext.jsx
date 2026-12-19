@@ -39,6 +39,14 @@ async function renovarSesionConBloqueo(csrfToken) {
   return renovar();
 }
 
+async function obtenerCsrfInicial() {
+  const inicializar = () => solicitar("/auth/csrf");
+  if (typeof navigator !== "undefined" && navigator.locks?.request) {
+    return navigator.locks.request("thaigax-csrf-initialization", inicializar);
+  }
+  return inicializar();
+}
+
 function leerEstadoLocal() {
   const vacio = { carrito: [], favoritos: [], serviciosPublicados: [] };
   try {
@@ -95,7 +103,7 @@ export function AppProvider({ children }) {
     let activa = true;
     (async () => {
       try {
-        const respuestaCsrf = await solicitar("/auth/csrf");
+        const respuestaCsrf = await obtenerCsrfInicial();
         const csrfInicial = respuestaCsrf?.csrfToken;
         if (typeof csrfInicial !== "string" || !csrfInicial) {
           throw new Error("No se pudo inicializar la protección CSRF.");

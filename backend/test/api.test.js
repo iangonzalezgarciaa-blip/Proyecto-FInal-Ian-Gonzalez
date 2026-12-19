@@ -243,6 +243,7 @@ test("renovación rota el refresh token y reutilizar uno antiguo revoca toda la 
   const newRefresh = readCookie(firstRefresh.headers, "thaigax_refresh");
   const newCsrf = readCookie(firstRefresh.headers, "thaigax_csrf");
   assert.notEqual(newRefresh, oldRefresh);
+  assert.equal(newCsrf, oldCsrf);
 
   const replay = await api
     .post("/api/v1/auth/refresh")

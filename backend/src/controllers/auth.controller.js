@@ -21,20 +21,23 @@ export function authController(pool, config) {
   const register = async (req, res) => {
     const input = registroSchema.parse(req.body);
     const { user, session } = await registerUser(pool, input, config);
-    setSessionCookies(res, session.refreshToken, session.csrfToken, config);
-    res.status(201).json({ data: { usuario: publicUser(user), accessToken: session.accessToken, csrfToken: session.csrfToken }, meta: { requestId: res.locals.requestId } });
+    const csrfToken = req.cookies?.[csrfCookieName(config)];
+    setSessionCookies(res, session.refreshToken, csrfToken, config);
+    res.status(201).json({ data: { usuario: publicUser(user), accessToken: session.accessToken, csrfToken }, meta: { requestId: res.locals.requestId } });
   };
   const login = async (req, res) => {
     const input = accesoSchema.parse(req.body);
     const { user, session } = await loginUser(pool, input, config);
-    setSessionCookies(res, session.refreshToken, session.csrfToken, config);
-    res.status(200).json({ data: { usuario: publicUser(user), accessToken: session.accessToken, csrfToken: session.csrfToken }, meta: { requestId: res.locals.requestId } });
+    const csrfToken = req.cookies?.[csrfCookieName(config)];
+    setSessionCookies(res, session.refreshToken, csrfToken, config);
+    res.status(200).json({ data: { usuario: publicUser(user), accessToken: session.accessToken, csrfToken }, meta: { requestId: res.locals.requestId } });
   };
   const google = async (req, res) => {
     const input = googleSchema.parse(req.body);
     const { user, session } = await loginWithGoogle(pool, input.idToken, config);
-    setSessionCookies(res, session.refreshToken, session.csrfToken, config);
-    res.status(200).json({ data: { usuario: publicUser(user), accessToken: session.accessToken, csrfToken: session.csrfToken }, meta: { requestId: res.locals.requestId } });
+    const csrfToken = req.cookies?.[csrfCookieName(config)];
+    setSessionCookies(res, session.refreshToken, csrfToken, config);
+    res.status(200).json({ data: { usuario: publicUser(user), accessToken: session.accessToken, csrfToken }, meta: { requestId: res.locals.requestId } });
   };
   const refresh = async (req, res) => {
     const token = req.cookies?.[refreshCookieName(config)];
@@ -44,8 +47,9 @@ export function authController(pool, config) {
       clearSessionCookies(res, config);
       throw new AppError(401, "SESION_NO_VALIDA", "La sesión ha expirado o fue revocada.");
     }
-    setSessionCookies(res, session.refreshToken, session.csrfToken, config);
-    res.status(200).json({ data: { usuario: publicUser(session.user), accessToken: session.accessToken, csrfToken: session.csrfToken }, meta: { requestId: res.locals.requestId } });
+    const csrfToken = req.cookies?.[csrfCookieName(config)];
+    setSessionCookies(res, session.refreshToken, csrfToken, config);
+    res.status(200).json({ data: { usuario: publicUser(session.user), accessToken: session.accessToken, csrfToken }, meta: { requestId: res.locals.requestId } });
   };
   const logout = async (req, res) => {
     await revokeRefreshSession(pool, req.cookies?.[refreshCookieName(config)]);
