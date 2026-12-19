@@ -334,7 +334,7 @@ export function MarketplaceProduct() {
             <label>Instrucciones (opcional)<textarea maxLength="500" rows="2" value={delivery.instruccionesEntrega} onChange={(event) => setDelivery((current) => ({ ...current, instruccionesEntrega: event.target.value }))} /></label>
           </div>
           <label className="marketplace-check"><input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} /><span>He revisado el borrador de condiciones de compra y entiendo que esta versión de prueba no habilita pagos reales.</span></label>
-          <BloqueLegal titulo="Leer condiciones completas de compra" contenido={BUYER_TERMS_TEXT} />
+          <BloqueLegal titulo="Leer borrador de condiciones de compra" contenido={BUYER_TERMS_TEXT} />
           {!status.checkoutEnabled && <p className="marketplace-notice notice-warning"><CircleAlert size={16} /> El pago online todavía no está habilitado para esta tienda.</p>}
           {error && <p className="marketplace-error" role="alert">{error}</p>}
           <button className="boton boton-principal marketplace-full-button" type="button" disabled={working || !accepted || !status.checkoutEnabled} onClick={comprar}>
@@ -514,7 +514,7 @@ export function MarketplaceSeller() {
             <label>Referencia para acreditar cumplimiento tributario<input required value={form.referenciaCumplimientoTributario} name="referenciaCumplimientoTributario" onChange={updateSeller} /></label>
             <p className="marketplace-smallprint">La revisión inicial es manual por THAIGAX. Ingresar una referencia no equivale a una verificación automática del SII ni garantiza aprobación.</p>
           </div>
-          <BloqueLegal titulo="Leer contrato completo para vendedores" contenido={SELLER_TERMS_TEXT} />
+          <BloqueLegal titulo="Leer borrador de condiciones para vendedores" contenido={SELLER_TERMS_TEXT} />
           <label className="marketplace-check marketplace-legal-accept"><input type="checkbox" checked={acceptContract} onChange={(event) => setAcceptContract(event.target.checked)} /><span>He revisado el borrador operativo de condiciones para esta prueba. No constituye un contrato definitivo ni habilita cobros reales.</span></label>
           <button className="boton boton-principal" type="submit" disabled={saving || !acceptContract || !acceptSii || !acceptTax}>{saving ? "Enviando solicitud…" : "Enviar datos del negocio"} <ArrowRight size={17} /></button>
         </form>
@@ -571,7 +571,7 @@ export function MarketplaceSeller() {
               <small>Se calcula solo sobre el precio del producto, no sobre el despacho. El proveedor de pago puede aplicar sus propias tarifas, separadas de la comisión THAIGAX.</small>
             </div>
             <label className="marketplace-check"><input type="checkbox" name="retractoAplica" checked={productForm.retractoAplica} onChange={updateProduct} /><span>Confirmo que se informa el derecho de retracto cuando corresponda.</span></label>
-            <BloqueLegal titulo="Leer reglas completas de publicación" contenido={LISTING_TERMS_TEXT} />
+            <BloqueLegal titulo="Leer borrador de reglas de publicación" contenido={LISTING_TERMS_TEXT} />
             <label className="marketplace-check marketplace-legal-accept"><input type="checkbox" checked={acceptListing} onChange={(event) => setAcceptListing(event.target.checked)} /><span>Confirmo que los datos del producto son veraces y que he revisado las reglas preliminares de publicación de esta prueba.</span></label>
             <button className="boton boton-principal" type="submit" disabled={saving || !acceptListing}>{saving ? "Enviando publicación…" : "Enviar producto a revisión"} <ArrowRight size={17} /></button>
           </form>
@@ -684,8 +684,8 @@ export function MarketplaceTerms() {
   useTitulo("Condiciones marketplace");
   return <section className="seccion-pagina contenedor marketplace-terms-page">
     <TituloPagina ceja="Transparencia" titulo="Condiciones de THAIGAX Shop" bajada="El vendedor y el comprador tienen deberes distintos. Revisa las condiciones antes de publicar o comprar." />
-    <div className="marketplace-terms-columns"><article><h2>Para vendedores</h2><p>La persona que publica es responsable de sus productos, precio, disponibilidad, despacho, garantías, devoluciones, cumplimiento tributario y documentación de la venta.</p><BloqueLegal titulo="Contrato completo para vendedores" contenido={SELLER_TERMS_TEXT} /><BloqueLegal titulo="Reglas de publicación" contenido={LISTING_TERMS_TEXT} /><Link to="/marketplace/publicar" className="boton boton-principal">Quiero vender</Link></article>
-    <article><h2>Para compradores</h2><p>Antes de pagar, revisa identidad legal del vendedor, información del producto, precio total, despacho, plazo, garantía y retracto.</p><BloqueLegal titulo="Condiciones completas de compra" contenido={BUYER_TERMS_TEXT} /><Link to="/marketplace" className="boton boton-suave">Ir al portal de ventas</Link></article></div>
+    <div className="marketplace-terms-columns"><article><h2>Para vendedores</h2><p>La persona que publica es responsable de sus productos, precio, disponibilidad, despacho, garantías, devoluciones, cumplimiento tributario y documentación de la venta.</p><BloqueLegal titulo="Borrador de condiciones para vendedores" contenido={SELLER_TERMS_TEXT} /><BloqueLegal titulo="Borrador de reglas de publicación" contenido={LISTING_TERMS_TEXT} /><Link to="/marketplace/publicar" className="boton boton-principal">Quiero vender</Link></article>
+    <article><h2>Para compradores</h2><p>Antes de pagar, revisa identidad legal del vendedor, información del producto, precio total, despacho, plazo, garantía y retracto.</p><BloqueLegal titulo="Borrador de condiciones para compradores" contenido={BUYER_TERMS_TEXT} /><Link to="/marketplace" className="boton boton-suave">Ir al portal de ventas</Link></article></div>
     <p className="marketplace-smallprint">Estas condiciones son un borrador operativo para la plataforma. Requieren revisión y aprobación de un abogado chileno antes de habilitar pagos reales. No reemplazan los derechos ni las obligaciones irrenunciables de consumidores y proveedores.</p>
   </section>;
 }
