@@ -333,9 +333,7 @@ paths:
           $ref: "#/components/responses/Error"
         default:
           $ref: "#/components/responses/Error"
-
-  /services/{id}:
-    patch:
+patch:
       tags: [Catálogo]
       summary: Actualizar una publicación propia
       description: Solo propietario o administrador. La API verifica la propiedad en el servidor.
@@ -343,7 +341,7 @@ paths:
         - BearerAccess: []
       parameters:
         - in: path
-          name: id
+          name: slug
           required: true
           schema:
             type: string
@@ -378,7 +376,7 @@ paths:
         - BearerAccess: []
       parameters:
         - in: path
-          name: id
+          name: slug
           required: true
           schema:
             type: string
