@@ -159,7 +159,25 @@ test("el registro del vendedor guarda aceptación de contrato y mantiene cuenta 
     .set("Cookie", "thaigax_csrf=" + sellerCsrf)
     .set("X-CSRF-Token", sellerCsrf)
     .set("Authorization", "Bearer " + sellerAccount.body.data.accessToken)
-    .send({});
+    .send({
+      titulo: "Cuaderno artesanal A5",
+      resumen: "Cuaderno hecho a mano para uso diario.",
+      descripcion: "Cuaderno artesanal con tapas resistentes, hojas interiores y encuadernación manual.",
+      categoria: "Artesanía",
+      condicion: "nuevo",
+      origen: "Chile",
+      imagenUrl: "",
+      precioClp: 5500,
+      precioIncluyeImpuestos: true,
+      stock: 2,
+      metodoEnvio: "Courier a domicilio",
+      costoEnvioClp: 1500,
+      entregaMinDias: 2,
+      entregaMaxDias: 5,
+      politicaDevoluciones: "Se respetan todas las condiciones de retracto y garantía legal aplicables.",
+      retractoAplica: true,
+      aceptarReglasPublicacion: true,
+    });
   assert.equal(blockedProduct.status, 403);
   assert.equal(blockedProduct.body.error.code, "VENDEDOR_NO_APROBADO");
 
