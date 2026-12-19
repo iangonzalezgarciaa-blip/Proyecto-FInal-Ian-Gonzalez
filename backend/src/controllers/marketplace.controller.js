@@ -639,9 +639,9 @@ export function marketplaceController(pool, config) {
     }
     const result = await pool.query(
       "UPDATE marketplace_sellers SET status = $1, review_note = $2, reviewed_by = $3, reviewed_at = now(), " +
-      "tax_documents_verified = $5, tax_documents_verified_by = CASE WHEN $5 THEN reviewed_by ELSE NULL END, " +
+      "tax_documents_verified = $5, tax_documents_verified_by = CASE WHEN $5 THEN $6::uuid ELSE NULL::uuid END, " +
       "tax_documents_verified_at = CASE WHEN $5 THEN now() ELSE NULL END, updated_at = now() WHERE id = $4 RETURNING *",
-      [input.estado, input.comentario || null, req.auth.id, seller.id, input.estado === "approved" && input.antecedentesTributariosVerificados === true],
+      [input.estado, input.comentario || null, req.auth.id, seller.id, input.estado === "approved" && input.antecedentesTributariosVerificados === true, req.auth.id],
     );
     await pool.query(
       "INSERT INTO audit_events (actor_user_id, action, entity_type, entity_id, request_id, details) VALUES ($1,'marketplace.seller_reviewed','marketplace_seller',$2,$3,$4::jsonb)",
