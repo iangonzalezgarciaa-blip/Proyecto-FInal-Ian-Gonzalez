@@ -15,7 +15,7 @@ THAIGAX conecta personas y empresas con profesionales mediante una experiencia c
 
 ## Vista previa
 
-La vista previa pública del frontend permite revisar la identidad visual, la navegación y las pantallas del proyecto. Es un entorno de demostración: todavía no incluye un backend público ni una base de datos de producción. Las funciones que requieren autenticación o persistencia necesitan que se configure y despliegue la API.
+**[Abrir la vista previa pública de THAIGAX](https://thaigax-hito3-preview.vercel.app)**.\n\nLa vista previa permite revisar la identidad visual, la navegación y las pantallas del frontend. Es un entorno de demostración: todavía no incluye un backend público ni una base de datos de producción. Registro, inicio de sesión y datos persistentes requieren que se configure y despliegue la API. La URL muestra el frontend construido desde la rama `hito-3-backend`.
 
 ## Funcionalidades implementadas
 
