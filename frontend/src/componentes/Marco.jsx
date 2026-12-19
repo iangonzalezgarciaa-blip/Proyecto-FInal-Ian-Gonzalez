@@ -13,6 +13,7 @@ const enlaces = [
 
 export default function Marco() {
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [errorSesion, setErrorSesion] = useState("");
   const { t } = useTranslation();
   const { usuario, estaAutenticado, carrito, cerrarSesion } = useApp();
   const ubicacion = useLocation();
@@ -20,12 +21,20 @@ export default function Marco() {
   const puedePublicar = usuario?.perfiles?.some((perfil) => ["proveedor", "administrador"].includes(perfil));
 
   async function salir() {
-    try { await cerrarSesion(); } finally { cerrarMenu(); }
+    try {
+      await cerrarSesion();
+      setErrorSesion("");
+    } catch {
+      setErrorSesion("No se pudo confirmar el cierre de sesión. Comprueba tu conexión e inténtalo otra vez.");
+    } finally {
+      cerrarMenu();
+    }
   }
 
   return (
     <>
       <a className="saltar-contenido" href="#contenido-principal">Saltar al contenido</a>
+      {errorSesion && <p className="aviso-google" role="alert">{errorSesion}</p>}
       <header className="barra-navegacion">
         <div className="contenedor-navegacion">
           <Link to="/" className="marca" onClick={cerrarMenu} aria-label="THAIGAX, ir al inicio">

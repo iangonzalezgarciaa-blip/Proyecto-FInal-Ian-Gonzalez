@@ -29,7 +29,7 @@ async function createSession(pool, user, config, familyId = randomUUID()) {
     "INSERT INTO refresh_sessions (user_id, family_id, token_hash, expires_at) VALUES ($1, $2, $3, $4)",
     [user.id, familyId, hashOpaqueToken(refreshToken), expiresAt],
   );
-  return { accessToken: createAccessToken(user, config), refreshToken, csrfToken };
+  return { accessToken: createAccessToken(user, config, familyId), refreshToken, csrfToken };
 }
 export async function registerUser(pool, input, config) {
   const email = input.correo.trim().toLowerCase();
@@ -129,7 +129,7 @@ export async function rotateRefreshSession(pool, token, config) {
       user,
       refreshToken: nextRefresh,
       csrfToken: createCsrfToken(),
-      accessToken: createAccessToken(user, config),
+      accessToken: createAccessToken(user, config, current.family_id),
     };
   } catch (error) {
     await client.query("ROLLBACK");
@@ -141,7 +141,11 @@ export async function rotateRefreshSession(pool, token, config) {
 export async function revokeRefreshSession(pool, token) {
   if (!token) return;
   await pool.query(
-    "UPDATE refresh_sessions SET revoked_at = COALESCE(revoked_at, now()) WHERE token_hash = $1",
+    `UPDATE refresh_sessions
+     SET revoked_at = COALESCE(revoked_at, now())
+     WHERE family_id = (
+       SELECT family_id FROM refresh_sessions WHERE token_hash = $1
+     )`,
     [hashOpaqueToken(token)],
   );
 }

@@ -39,6 +39,13 @@ function renovarSesionCompartida() {
   return renovacionEnCurso;
 }
 
+async function renovarSesionConBloqueo() {
+  if (typeof navigator !== "undefined" && navigator.locks?.request) {
+    return navigator.locks.request("thaigax-refresh-session", renovarSesionCompartida);
+  }
+  return renovarSesionCompartida();
+}
+
 function leerEstadoLocal() {
   const vacio = { carrito: [], favoritos: [], serviciosPublicados: [] };
   try {
@@ -75,7 +82,7 @@ export function AppProvider({ children }) {
   }, []);
 
   const renovarSesion = useCallback(async () => {
-    const data = await renovarSesionCompartida();
+    const data = await renovarSesionConBloqueo();
     aplicarSesion(data);
     return data;
   }, [aplicarSesion]);
@@ -125,17 +132,9 @@ export function AppProvider({ children }) {
   }, [aplicarSesion]);
 
   const cerrarSesion = useCallback(async () => {
-    try {
-      if (tokenAcceso) {
-        await solicitar("/auth/logout", {
-          method: "POST",
-          headers: { Authorization: "Bearer " + tokenAcceso },
-        });
-      }
-    } finally {
-      aplicarSesion(null);
-    }
-  }, [aplicarSesion, tokenAcceso]);
+    await solicitar("/auth/logout", { method: "POST" });
+    aplicarSesion(null);
+  }, [aplicarSesion]);
 
   const alternarFavorito = useCallback((servicioId) => {
     setLocal((actual) => ({
