@@ -527,14 +527,16 @@ export function MisPedidos() {
 
 export function Favoritos() {
   useTitulo("Mis favoritos");
-  const { favoritos, serviciosPublicados, serviciosApi } = useApp();
+  const { favoritos, serviciosPublicados, serviciosApi, cargandoFavoritos, errorFavoritos } = useApp();
   const servicios = obtenerServicios(serviciosPublicados, serviciosApi).filter((item) => favoritos.includes(item.id));
   return (
     <section className="seccion-pagina contenedor">
       <div className="encabezado-pagina"><p className="ceja">Mi cuenta</p><h1>Mis favoritos</h1><p>Guarda los servicios que quieras revisar más adelante.</p></div>
-      {servicios.length ? (
+      {cargandoFavoritos && <p role="status">Consultando tus favoritos…</p>}
+      {errorFavoritos && <p className="aviso-google" role="alert">{errorFavoritos}</p>}
+      {!cargandoFavoritos && servicios.length ? (
         <div className="rejilla-servicios">{servicios.map((servicio) => <TarjetaServicio key={servicio.id} servicio={servicio} />)}</div>
-      ) : (
+      ) : !cargandoFavoritos && (
         <div className="estado-vacio"><Heart size={24} /><h2>Todavía no guardaste favoritos</h2><p>Explora el catálogo y utiliza el corazón de cada tarjeta.</p><Link to="/servicios" className="boton boton-principal">Explorar servicios</Link></div>
       )}
     </section>

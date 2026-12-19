@@ -2,10 +2,12 @@ export function refreshCookieName(config) {
   return config.nodeEnv === "production" ? "__Secure-thaigax_refresh" : "thaigax_refresh";
 }
 
-export const csrfCookieName = "thaigax_csrf";
+export function csrfCookieName(config) {
+  return config.nodeEnv === "production" ? "__Host-thaigax_csrf" : "thaigax_csrf";
+}
 
 export function setCsrfCookie(response, csrfToken, config) {
-  response.cookie(csrfCookieName, csrfToken, {
+  response.cookie(csrfCookieName(config), csrfToken, {
     secure: config.nodeEnv === "production",
     sameSite: config.cookieSameSite,
     httpOnly: false,

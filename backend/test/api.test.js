@@ -81,6 +81,13 @@ test("el endpoint CSRF inicial devuelve token y cookie para clientes web cross-o
   const csrf = await seedCsrf();
   assert.equal(typeof csrf.token, "string");
   assert.ok(csrf.cookie.startsWith("thaigax_csrf="));
+
+  const secondSeed = await api
+    .get("/api/v1/auth/csrf")
+    .set("Origin", "http://localhost:5173")
+    .set("Cookie", csrf.cookie);
+  assert.equal(secondSeed.status, 200);
+  assert.equal(secondSeed.body.data.csrfToken, csrf.token);
 });
 
 test("registro público rechaza peticiones sin CSRF", async () => {
@@ -343,8 +350,45 @@ test("solo administradores pueden revisar y aprobar perfiles profesionales", asy
       titulo: "Servicio profesional validado",
       resumen: "Solución profesional de prueba con alcance claro.",
       descripcion: "Descripción suficientemente extensa para registrar una publicación de prueba en el catálogo.",
+      estado: "publicado",
     });
   assert.equal(publication.status, 201);
+
+  const saved = await api
+    .post("/api/v1/favorites")
+    .set("Authorization", "Bearer " + adminAccount.body.data.accessToken)
+    .send({ serviceId: publication.body.data.id });
+  assert.equal(saved.status, 201);
+
+  const adminFavorites = await api
+    .get("/api/v1/favorites")
+    .set("Authorization", "Bearer " + adminAccount.body.data.accessToken);
+  assert.ok(adminFavorites.body.data.some((item) => item.id === publication.body.data.id));
+
+  const providerFavorites = await api
+    .get("/api/v1/favorites")
+    .set("Authorization", "Bearer " + providerAccount.body.data.accessToken);
+  assert.equal(providerFavorites.body.data.length, 0);
+
+  const crossAccountDelete = await api
+    .delete("/api/v1/favorites/" + publication.body.data.id)
+    .set("Authorization", "Bearer " + providerAccount.body.data.accessToken);
+  assert.equal(crossAccountDelete.status, 204);
+
+  const stillSaved = await api
+    .get("/api/v1/favorites")
+    .set("Authorization", "Bearer " + adminAccount.body.data.accessToken);
+  assert.ok(stillSaved.body.data.some((item) => item.id === publication.body.data.id));
+
+  const removed = await api
+    .delete("/api/v1/favorites/" + publication.body.data.id)
+    .set("Authorization", "Bearer " + adminAccount.body.data.accessToken);
+  assert.equal(removed.status, 204);
+
+  const emptyAfterRemoval = await api
+    .get("/api/v1/favorites")
+    .set("Authorization", "Bearer " + adminAccount.body.data.accessToken);
+  assert.equal(emptyAfterRemoval.body.data.length, 0);
 });
 
 test("un administrador no puede revisar su propio perfil profesional", async () => {

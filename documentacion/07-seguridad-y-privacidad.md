@@ -14,7 +14,7 @@ Aplico defensa en profundidad y verifico los controles con pruebas. Ninguna apli
 | Validación de sesión | Cada endpoint protegido comprueba en PostgreSQL que la familia continúe activa; el cierre de sesión y los eventos de replay invalidan también los JWT de esa familia. |
 | Refresh token | Token opaco aleatorio de alta entropía; solo se almacena SHA-256; rotación en transacción y revocación de la familia si se reutiliza un token antiguo. |
 | Cookies | Refresh token HttpOnly, cookie Secure en producción, SameSite configurable y ruta limitada al área de autenticación. |
-| CSRF | Cookie CSRF independiente, cabecera obligatoria, comparación en tiempo constante y validación del origen exacto. |
+| CSRF | Cookie CSRF independiente, prefijo `__Host-` en producción, cabecera obligatoria, reutilización del token válido entre pestañas, comparación en tiempo constante y validación del origen exacto. |
 | Google | Verificación del ID token en el servidor, audiencia coincidente y correo verificado. Se bloquea la vinculación automática de una cuenta existente por coincidencia de correo. |
 | Autorización | El servidor consulta perfiles y estado actuales, y verifica propiedad antes de modificar publicaciones o recursos. |
 | Aprobación profesional | El perfil nace pendiente; solo un administrador distinto del titular puede aprobarlo, rechazarlo o suspenderlo. |

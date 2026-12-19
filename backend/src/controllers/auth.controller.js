@@ -1,13 +1,16 @@
 import { AppError } from "../middleware/error-handler.js";
 import { requireCsrf } from "../middleware/csrf.js";
-import { refreshCookieName, setSessionCookies, setCsrfCookie, clearSessionCookies } from "../utils/cookies.js";
+import { refreshCookieName, csrfCookieName, setSessionCookies, setCsrfCookie, clearSessionCookies } from "../utils/cookies.js";
 import { registroSchema, accesoSchema, googleSchema, proveedorSchema } from "../schemas/auth.js";
 import { registerUser, loginUser, loginWithGoogle, rotateRefreshSession, revokeRefreshSession, publicUser } from "../services/auth.service.js";
 import { createCsrfToken } from "../utils/tokens.js";
 
 export function authController(pool, config) {
-  const seedCsrf = (_req, res) => {
-    const csrfToken = createCsrfToken();
+  const seedCsrf = (req, res) => {
+    const existingToken = req.cookies?.[csrfCookieName(config)];
+    const csrfToken = typeof existingToken === "string" && /^[A-Za-z0-9_-]{43}$/.test(existingToken)
+      ? existingToken
+      : createCsrfToken();
     setCsrfCookie(res, csrfToken, config);
     res.status(200).json({
       data: { csrfToken },

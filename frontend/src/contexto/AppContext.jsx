@@ -64,6 +64,10 @@ export function AppProvider({ children }) {
   const [serviciosApi, setServiciosApi] = useState(null);
   const [cargandoCatalogo, setCargandoCatalogo] = useState(true);
   const [errorCatalogo, setErrorCatalogo] = useState("");
+  const [favoritosApi, setFavoritosApi] = useState([]);
+  const [propietarioFavoritos, setPropietarioFavoritos] = useState(null);
+  const [cargandoFavoritos, setCargandoFavoritos] = useState(false);
+  const [errorFavoritos, setErrorFavoritos] = useState("");
 
   useEffect(() => {
     try {
@@ -230,14 +234,43 @@ export function AppProvider({ children }) {
     }, csrfToken);
   }, [tokenAcceso, csrfToken]);
 
-  const alternarFavorito = useCallback((servicioId) => {
+  const alternarFavorito = useCallback(async (servicioId) => {
+    if (tokenAcceso) {
+      if (propietarioFavoritos !== usuario?.id) {
+        setErrorFavoritos("Tus favoritos todavía se están cargando. Inténtalo nuevamente.");
+        return;
+      }
+      const guardado = favoritosApi.includes(servicioId);
+      setErrorFavoritos("");
+      try {
+        if (guardado) {
+          await solicitar("/favorites/" + encodeURIComponent(servicioId), {
+            method: "DELETE",
+            headers: { Authorization: "Bearer " + tokenAcceso },
+          }, csrfToken);
+        } else {
+          await solicitar("/favorites", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + tokenAcceso },
+            body: JSON.stringify({ serviceId: servicioId }),
+          }, csrfToken);
+        }
+        setFavoritosApi((actuales) => guardado
+          ? actuales.filter((id) => id !== servicioId)
+          : [...new Set([...actuales, servicioId])]);
+      } catch (error) {
+        setErrorFavoritos(error.message || "No se pudo actualizar tu lista de favoritos.");
+      }
+      return;
+    }
+
     setLocal((actual) => ({
       ...actual,
       favoritos: actual.favoritos.includes(servicioId)
         ? actual.favoritos.filter((id) => id !== servicioId)
         : [...actual.favoritos, servicioId],
     }));
-  }, []);
+  }, [tokenAcceso, usuario?.id, propietarioFavoritos, favoritosApi, csrfToken]);
 
   const agregarAlCarrito = useCallback((servicio) => {
     setLocal((actual) => {
@@ -271,8 +304,46 @@ export function AppProvider({ children }) {
     return nuevoServicio;
   }, []);
 
+  const favoritosVisibles = tokenAcceso
+    ? (propietarioFavoritos === usuario?.id ? favoritosApi : [])
+    : local.favoritos;
+
+  useEffect(() => {
+    let activa = true;
+    if (!tokenAcceso || !usuario?.id) {
+      setFavoritosApi([]);
+      setPropietarioFavoritos(null);
+      setCargandoFavoritos(false);
+      setErrorFavoritos("");
+      return () => { activa = false; };
+    }
+
+    setPropietarioFavoritos(null);
+    setCargandoFavoritos(true);
+    setErrorFavoritos("");
+    solicitar("/favorites", {
+      headers: { Authorization: "Bearer " + tokenAcceso },
+    }).then((data) => {
+      if (activa) {
+        setFavoritosApi(Array.isArray(data) ? data.map((item) => item.id) : []);
+        setPropietarioFavoritos(usuario.id);
+      }
+    }).catch((error) => {
+      if (activa) {
+        setFavoritosApi([]);
+        setPropietarioFavoritos(usuario.id);
+        setErrorFavoritos(error.message || "No se pudieron cargar los favoritos.");
+      }
+    }).finally(() => {
+      if (activa) setCargandoFavoritos(false);
+    });
+
+    return () => { activa = false; };
+  }, [tokenAcceso, usuario?.id]);
+
   const valor = useMemo(() => ({
-    usuario, tokenAcceso, csrfToken, cargandoSesion, carrito: local.carrito, favoritos: local.favoritos,
+    usuario, tokenAcceso, csrfToken, cargandoSesion, carrito: local.carrito, favoritos: favoritosVisibles,
+    cargandoFavoritos, errorFavoritos,
     serviciosPublicados: local.serviciosPublicados, serviciosApi, cargandoCatalogo, errorCatalogo,
     catalogoConectado: serviciosApi !== null, recargarCatalogo,
     estaAutenticado: Boolean(usuario && tokenAcceso),
@@ -281,6 +352,7 @@ export function AppProvider({ children }) {
     listarProfesionalesPendientes, revisarProfesional,
     alternarFavorito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, publicarServicio,
   }), [usuario, tokenAcceso, csrfToken, cargandoSesion, local, serviciosApi, cargandoCatalogo, errorCatalogo,
+    favoritosVisibles, cargandoFavoritos, errorFavoritos,
     recargarCatalogo, iniciarSesion, registrarCuenta, iniciarSesionGoogle, renovarSesion, cerrarSesion,
     solicitarPerfilProfesional, obtenerPerfilProfesional, crearServicio, listarProfesionalesPendientes,
     revisarProfesional, alternarFavorito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, publicarServicio]);
