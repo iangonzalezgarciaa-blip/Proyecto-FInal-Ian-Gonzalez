@@ -576,3 +576,70 @@ main { min-height: 65vh; }
   .marketplace-product-facts { grid-template-columns:1fr; }
   .marketplace-own-product,.marketplace-order-row { align-items:flex-start; flex-wrap:wrap; }
 }
+
+
+.marketplace-shipping-form {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  padding: 14px;
+  margin: 14px 0;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.marketplace-shipping-form h3 {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--salvia-oscura);
+  font-size: 14px;
+}
+.marketplace-shipping-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #415a73;
+  font-size: 11px;
+  font-weight: 800;
+}
+.marketplace-shipping-form input,.marketplace-shipping-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--texto);
+  font: inherit;
+  font-weight: 500;
+}
+.marketplace-shipping-form label:last-child { grid-column:1/-1; }
+.marketplace-legal-download {
+  display: inline-flex;
+  padding: 8px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  color: var(--salvia);
+  background: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+.marketplace-price-tax-note {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px;
+  border-radius: 10px;
+  color: #526b83;
+  background: #f2f6fa;
+  font-size: 11px;
+}
+@media(max-width:640px) {
+  .marketplace-shipping-form { grid-template-columns: 1fr; }
+  .marketplace-shipping-form h3,.marketplace-shipping-form label:last-child { grid-column:auto; }
+}
