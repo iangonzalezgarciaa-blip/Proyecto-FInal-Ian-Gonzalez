@@ -10,18 +10,18 @@ export function Catalogo() {
   useTitulo("Catálogo de servicios");
   const [parametros] = useSearchParams();
   const { alias } = useParams();
-  const { serviciosPublicados } = useApp();
+  const { serviciosPublicados, serviciosApi, cargandoCatalogo, catalogoConectado, errorCatalogo } = useApp();
   const [busqueda, setBusqueda] = useState(parametros.get("busqueda") ?? "");
   const [categoria, setCategoria] = useState(alias ?? "todas");
 
   const resultados = useMemo(() => {
     const termino = busqueda.trim().toLocaleLowerCase("es");
-    return obtenerServicios(serviciosPublicados).filter((servicio) => {
+    return obtenerServicios(serviciosPublicados, serviciosApi).filter((servicio) => {
       const coincideTexto = !termino || [servicio.nombre, servicio.descripcion, servicio.categoria]
         .some((valor) => valor.toLocaleLowerCase("es").includes(termino));
       return coincideTexto && (categoria === "todas" || servicio.categoria === categoria);
     });
-  }, [busqueda, categoria, serviciosPublicados]);
+  }, [busqueda, categoria, serviciosPublicados, serviciosApi]);
 
   return (
     <section className="seccion-pagina contenedor">
@@ -39,6 +39,8 @@ export function Catalogo() {
           {categorias.map((item) => <option value={item.id} key={item.id}>{item.nombre}</option>)}
         </select>
       </div>
+      {cargandoCatalogo && <p className="nota-demostracion" role="status">Consultando servicios disponibles…</p>}
+      {!catalogoConectado && errorCatalogo && <p className="nota-demostracion" role="status">Mostrando ejemplos de demostración porque el catálogo del servidor no está conectado.</p>}
       <p className="resultado-filtro">{resultados.length} {resultados.length === 1 ? "servicio encontrado" : "servicios encontrados"}</p>
       {resultados.length > 0 ? (
         <div className="rejilla-servicios">
@@ -46,12 +48,14 @@ export function Catalogo() {
         </div>
       ) : (
         <div className="estado-vacio">
-          <h2>No encontré servicios con esos filtros</h2>
-          <p>Prueba otra palabra o selecciona una categoría diferente.</p>
-          <button className="boton boton-suave" type="button" onClick={() => { setBusqueda(""); setCategoria("todas"); }}>Limpiar filtros</button>
+          <h2>{catalogoConectado ? "Todavía no hay servicios publicados" : "No encontré servicios con esos filtros"}</h2>
+          <p>{catalogoConectado
+            ? "Los servicios aparecerán aquí cuando un perfil profesional aprobado publique una oferta."
+            : "Prueba otra palabra o selecciona una categoría diferente."}</p>
+          {!catalogoConectado && <button className="boton boton-suave" type="button" onClick={() => { setBusqueda(""); setCategoria("todas"); }}>Limpiar filtros</button>}
         </div>
       )}
-      <p className="nota-demostracion">Las tarjetas de muestra permiten probar la navegación. No representan contratos, precios ni valoraciones vigentes.</p>
+      {!catalogoConectado && <p className="nota-demostracion">Las tarjetas de muestra permiten probar la navegación. No representan contratos, precios ni valoraciones vigentes.</p>}
     </section>
   );
 }
@@ -59,8 +63,8 @@ export function Catalogo() {
 export function DetalleServicio() {
   const { alias } = useParams();
   const navegar = useNavigate();
-  const { usuario, estaAutenticado, serviciosPublicados, agregarAlCarrito } = useApp();
-  const servicio = obtenerServicios(serviciosPublicados).find((item) => item.alias === alias);
+  const { usuario, estaAutenticado, serviciosPublicados, serviciosApi, agregarAlCarrito } = useApp();
+  const servicio = obtenerServicios(serviciosPublicados, serviciosApi).find((item) => item.alias === alias);
   useTitulo(servicio?.nombre ?? "Servicio");
 
   if (!servicio) {

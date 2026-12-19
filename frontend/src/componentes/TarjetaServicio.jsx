@@ -4,7 +4,7 @@ import { useApp } from "../contexto/AppContext";
 import { obtenerNombreCategoria } from "../datos/catalogo";
 
 export default function TarjetaServicio({ servicio }) {
-  const { favoritos, alternarFavorito } = useApp();
+  const { favoritos, alternarFavorito, cargandoFavoritos } = useApp();
   const guardado = favoritos.includes(servicio.id);
 
   return (
@@ -14,7 +14,8 @@ export default function TarjetaServicio({ servicio }) {
         <button
           className={"boton-favorito" + (guardado ? " activo" : "")}
           type="button"
-          onClick={() => alternarFavorito(servicio.id)}
+          disabled={cargandoFavoritos}
+          onClick={() => { void alternarFavorito(servicio.id); }}
           aria-label={guardado ? "Quitar de favoritos" : "Guardar en favoritos"}
           aria-pressed={guardado}
         >

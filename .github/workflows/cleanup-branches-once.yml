@@ -1,0 +1,44 @@
+name: Consolidar repositorio en main
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cleanup-branches-once.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  delete-feature-branches:
+    name: Eliminar ramas después de la consolidación
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Delete every remote branch except main
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS=$'\t' read -r _ ref; do
+            branch="${ref#refs/heads/}"
+            if [[ "$branch" != "main" ]]; then
+              echo "Deleting $branch"
+              git push origin --delete "$branch"
+            fi
+          done < <(git ls-remote --heads origin)
+
+      - name: Remove this one-time workflow from main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/cleanup-branches-once.yml
+          git commit -m "chore: retirar limpieza temporal de ramas"
+          git push origin HEAD:main

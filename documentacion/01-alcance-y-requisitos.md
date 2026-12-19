@@ -2,48 +2,48 @@
 
 ## Mi objetivo
 
-Estoy diseñando THAIGAX como un espacio digital dirigido a personas de Chile y de Latinoamérica que necesitan contratar servicios, encontrar colaboradores, compartir conocimientos o participar en experiencias. Quiero que la plataforma se distinga por explicar con claridad qué se ofrece, cuánto cuesta, quién responde por el trabajo y qué recibirá el cliente.
+THAIGAX será una plataforma corporativa de servicios profesionales, creativos y digitales para personas y empresas de Chile y Latinoamérica. Busco que sea un punto de contacto confiable entre quienes necesitan resolver un desafío y profesionales capaces de entregar una solución concreta.
 
-Mi propuesta no consiste en competir inicialmente por la cantidad de vendedores. Comenzaré con mis propios servicios y dejaré preparada la estructura para sumar a otros proveedores cuando corresponda.
+La identidad de la marca será ejecutiva y cercana: azul marino como base, amarillo pastel para destacar acciones y mensajes, superficies claras y contenido visual que ayude a comprender rápidamente cada servicio.
 
-## Personas y permisos
+Comenzaré con una oferta acotada y una estructura preparada para incorporar nuevos profesionales. La prioridad es explicar qué incluye cada servicio, quién lo realiza, qué información necesita el cliente y cuáles son los siguientes pasos.
+
+## Personas y perfiles de acceso
 
 | Perfil | Qué podrá hacer |
 |---|---|
-| Visitante | Explorar servicios, perfiles, partidas y conversaciones públicas; crear una cuenta e iniciar sesión. |
-| Cliente | Mantener su perfil, contratar, pedir cotizaciones, reservar partidas, pagar en entorno simulado, guardar favoritos, participar en foros y abrir solicitudes privadas de atención. |
-| Proveedor | Administrar su perfil, publicar servicios y paquetes, responder cotizaciones y gestionar encargos propios. |
-| Director de Juego | Publicar partidas, definir horarios y cupos, gestionar reservas e informar a los jugadores. |
+| Visitante | Explorar servicios, perfiles profesionales y recursos públicos; crear una cuenta e iniciar sesión. |
+| Cliente | Mantener su perfil, solicitar propuestas, contratar servicios, guardar favoritos y consultar sus pedidos. |
+| Profesional | Administrar su perfil, solicitar la habilitación profesional, publicar servicios aprobados y gestionar encargos propios. |
 | Moderador | Revisar denuncias y aplicar medidas de moderación de acuerdo con sus permisos. |
-| Administrador | Aprobar proveedores y Directores de Juego, administrar categorías, moderar la comunidad y atender solicitudes. |
+| Administrador | Aprobar perfiles profesionales, administrar categorías, moderar contenidos y atender solicitudes. |
 
-Una misma cuenta podrá tener más de un perfil autorizado. El servidor comprobará los permisos y la propiedad de cada recurso; no confiaré únicamente en los controles visuales de la interfaz.
+Una misma cuenta podrá tener más de un perfil autorizado. El servidor comprobará la autenticación, el perfil y la propiedad de cada recurso; nunca confiaré únicamente en los controles visuales de la interfaz.
 
 ## Categorías iniciales
 
-1. Redacción, textos comerciales y posicionamiento en buscadores.
-2. Documentos de oficina, informes, planillas y cubicaciones.
-3. Diseño gráfico, logotipos e imágenes de productos.
-4. Edición de vídeo y contenido audiovisual.
-5. Desarrollo de sitios web y corrección de código.
-6. Chatbots y automatizaciones básicas.
+1. Desarrollo web y soluciones digitales.
+2. Diseño gráfico e identidad visual.
+3. Redacción, contenidos y posicionamiento en buscadores.
+4. Documentos, informes y planillas.
+5. Edición de vídeo y contenido audiovisual.
+6. Automatización y asistentes digitales.
 7. Traducción, revisión y corrección de textos.
 8. Apoyo documental, investigación y gestión administrativa.
-9. Servicios jurídicos prestados por profesionales habilitados en la jurisdicción correspondiente.
-10. Partidas y experiencias de rol.
+9. Servicios especializados prestados por profesionales habilitados en la jurisdicción correspondiente.
 
-No publicaré credenciales, opiniones, casos, muestras ni garantías ficticias. En la categoría jurídica distinguiré mi trabajo de apoyo y gestión del ejercicio profesional que corresponda al abogado responsable. Cada oferta jurídica deberá identificar el país, la jurisdicción y al profesional habilitado.
+No publicaré credenciales, opiniones, casos, muestras ni garantías ficticias. En las categorías reguladas distinguiré el apoyo administrativo del ejercicio profesional reservado a personas habilitadas. Cada oferta deberá identificar el país, la jurisdicción y al responsable profesional cuando corresponda.
 
-## Formas de contratación
+## Modalidades de contratación
 
 ### 1. Contratación directa
-Para servicios estandarizados. El cliente selecciona un paquete y revisa precio, alcance, entregables, plazo, revisiones y exclusiones antes de confirmar el pedido.
+Para servicios estandarizados. El cliente revisa el alcance, entregables, precio, plazo, revisiones y exclusiones antes de confirmar el pedido.
 
 ### 2. Solicitud personalizada
-Para encargos que requieren conocer los antecedentes, evaluar la necesidad y preparar una cotización. El trabajo podrá dividirse en etapas con fechas y entregables.
+Para encargos que requieren conocer antecedentes, evaluar necesidades y preparar una propuesta. El trabajo podrá dividirse en etapas con fechas, responsables y entregables definidos.
 
-### 3. Reserva de cupo
-Para actividades programadas, como partidas de rol. La publicación indicará Director de Juego, sistema, sinopsis, fecha, zona horaria, duración, plazas, precio por persona, requisitos y reglas de cancelación.
+### 3. Consulta inicial
+Para clientes que necesitan orientación antes de definir el servicio adecuado. La consulta permitirá precisar objetivos, prioridades, presupuesto y próximos pasos.
 
 ## Requisitos funcionales
 
@@ -59,13 +59,13 @@ Para actividades programadas, como partidas de rol. La publicación indicará Di
 | RF-08 | Simular el pago sin almacenar datos de tarjetas. | Alta |
 | RF-09 | Espacio privado de trabajo con mensajes, entregas, etapas y estado del pedido. | Media |
 | RF-10 | Publicar opiniones únicamente sobre contrataciones elegibles y completadas. | Alta |
-| RF-11 | Foros por categoría o servicio, con temas, respuestas, edición y denuncias. | Alta |
+| RF-11 | Publicar recursos, temas y respuestas; denunciar contenido inadecuado. | Media |
 | RF-12 | Solicitudes privadas de atención con mensajes y estados. | Alta |
-| RF-13 | Publicar partidas, gestionar cupos y reservar plazas. | Alta |
-| RF-14 | Panel administrativo para cuentas, proveedores, servicios, pedidos, comunidad y atención. | Alta |
-| RF-15 | Permitir varios proveedores y Directores de Juego en el futuro. | Alta |
+| RF-13 | Solicitar una consulta inicial y registrar sus acuerdos. | Media |
+| RF-14 | Panel administrativo para cuentas, profesionales, servicios, pedidos, comunidad y atención. | Alta |
+| RF-15 | Permitir incorporar múltiples profesionales y especialidades. | Alta |
 | RF-16 | Mostrar precios base en dólares estadounidenses y, cuando proceda, referencia local. | Media |
-| RF-17 | Preparar la plataforma para español y portugués y distintas zonas horarias. | Media |
+| RF-17 | Preparar la plataforma para español y portugués. | Media |
 | RF-18 | Registrar acciones administrativas y operaciones sensibles. | Alta |
 
 ## Requisitos de calidad
@@ -73,15 +73,15 @@ Para actividades programadas, como partidas de rol. La publicación indicará Di
 - Diseño adaptable a teléfonos, tabletas y computadores.
 - Interfaz inicial en español y estructura preparada para portugués.
 - Precios base en dólares estadounidenses, guardados como centavos enteros.
-- Navegación pública para descubrir contenido y privada para acciones personales.
+- Navegación pública para descubrir servicios y privada para acciones personales.
 - Validación en el navegador para facilitar el uso y validación obligatoria en el servidor.
-- Permisos por perfil y por propiedad de cada recurso.
+- Perfiles de acceso y control de propiedad de cada recurso.
 - Protección de datos personales y confidencialidad de pedidos y solicitudes.
 - Consultas parametrizadas a PostgreSQL mediante `pg`.
 - Copias de seguridad y recuperación verificable antes de producción.
-- Registros técnicos sin contraseñas, claves ni información privada innecesaria.
+- Registros técnicos sin contraseñas, tokens ni información privada innecesaria.
+- Accesibilidad mediante contraste, etiquetas, navegación por teclado y mensajes comprensibles.
 
-## Alcance de este primer hito
+## Alcance de la primera etapa
 
-En esta etapa entrego el diseño de las pantallas, la navegación, el inventario de dependencias, el modelo de datos y el contrato de la API REST. La interfaz es un prototipo estático: todavía no registra cuentas, no guarda pedidos y no ejecuta operaciones CRUD reales.
-
+En el Hito 1 entregué el diseño de las pantallas, la navegación, el inventario de dependencias, el modelo relacional de PostgreSQL y el contrato de la API REST. La aplicación React se incorporó en el Hito 2. El backend y la persistencia real se desarrollan en el Hito 3.

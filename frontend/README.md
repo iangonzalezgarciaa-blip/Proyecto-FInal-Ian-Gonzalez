@@ -1,11 +1,11 @@
 # Interfaz de THAIGAX
 
-Esta carpeta contiene la aplicación frontend de THAIGAX, creada con React y Vite. Conserva el prototipo estático del Hito 1 en la carpeta `../prototipo`; esta aplicación es su evolución para el Hito 2.
+Aplicación corporativa de THAIGAX desarrollada con React y Vite para conectar clientes con profesionales de servicios creativos y digitales.
 
 ## Requisitos
 
-- Node.js 22.13.0 o superior.
-- npm incluido con Node.js.
+- Node.js 22.13 o superior.
+- npm.
 
 ## Instalación y ejecución
 
@@ -17,9 +17,9 @@ npm ci --legacy-peer-deps
 npm run dev
 ```
 
-El archivo `package-lock.json` está versionado. En Node.js 22.13.0 con npm 10.9.2 ejecuto `npm ci --legacy-peer-deps` para resolver un peer opcional de AJV compartido por `@hookform/resolvers` y ESLint. Esta combinación está comprobada en GitHub Actions. Cuando agregue o actualice paquetes, utilizaré `npm install` y guardaré los cambios de `package.json` y `package-lock.json`.
+Vite inicia la interfaz en `http://localhost:5173` y reenvía las solicitudes `/api` a `http://localhost:4000`. Cambia el destino con `VITE_API_PROXY_TARGET`. En un despliegue independiente, configura `VITE_API_URL` con el origen de la API y el prefijo `/api/v1`.
 
-Para revisar el código y crear la compilación de producción:
+## Comprobaciones
 
 ```bash
 npm run lint
@@ -27,23 +27,53 @@ npm run build
 npm run preview
 ```
 
-El workflow de GitHub Actions ejecuta `npm ci --legacy-peer-deps`, auditoría de dependencias, ESLint y compilación en cada cambio relevante del frontend.
-
 ## Estructura
 
-- `src/componentes`: marco general, tarjetas y protección de rutas.
-- `src/contexto`: estado global mediante Context API.
-- `src/datos`: categorías y publicaciones de ejemplo.
+- `src/componentes`: marco, tarjetas y protección de rutas.
+- `src/contexto`: Context API, autenticación y comunicación con la API.
+- `src/datos`: categorías y datos de demostración usados cuando corresponde.
 - `src/hooks`: hooks reutilizables.
-- `src/paginas`: pantallas agrupadas por área funcional.
+- `src/paginas`: páginas públicas, cuenta, administración y ayuda.
 - `src/idiomas.js`: configuración inicial de i18next.
-- `src/estilos.css`: identidad visual y adaptación responsive.
-- `public/identidad`: logotipo de THAIGAX.
+- `src/estilos.css`: identidad visual y estilos responsive.
+- `public/identidad`: logotipo.
 
-## Alcance de esta etapa
+## Autenticación y CSRF
 
-La aplicación demuestra navegación pública y privada, componentes reutilizables, propiedades, Hooks y Context API. La sesión de demostración se mantiene en memoria; el carrito, los favoritos y las publicaciones de ejemplo se conservan en `localStorage`. Los datos personales escritos en los formularios no se persisten.
+Registro e inicio de sesión utilizan `POST /api/v1/auth/register` y `POST /api/v1/auth/login`. El token de acceso se mantiene en memoria; el refresh token se gestiona mediante una cookie HttpOnly y no se guarda en localStorage.
 
-La interfaz utiliza una identidad ejecutiva en azul marino y amarillo pastel. El diseño se probó en escritorio y móvil, incluidos los estados de navegación y los formularios.
+Al iniciar, la aplicación llama a `GET /api/v1/auth/csrf`. Mantiene el token CSRF en memoria y lo envía en `X-CSRF-Token` junto con las cookies en las operaciones que corresponden. Esto permite separar el origen del frontend y el backend sin intentar leer desde JavaScript una cookie del dominio de la API.
 
-**Importante:** el acceso, los roles y las operaciones de esta versión son demostrativos. La validación realizada en React no protege recursos reales. El botón «Continuar con Google» está incorporado visualmente en el inicio de sesión y el registro, pero el flujo OAuth todavía no está activado. Para habilitarlo será necesario configurar un cliente OAuth de Google y validar la identidad desde el servidor en el Hito 3. El servidor deberá autenticar cada solicitud y verificar los roles y la propiedad de cada recurso. No se almacenan contraseñas ni tokens reales en el navegador, y no se efectúan pagos.
+Google Identity Services requiere `VITE_GOOGLE_CLIENT_ID` en el frontend y el mismo cliente configurado como `GOOGLE_CLIENT_ID` en el backend. Sin esa configuración no se simula un acceso exitoso.
+
+## Integración actual
+
+- La interfaz consulta el catálogo público mediante `GET /api/v1/services`. Si la API no está disponible, el contenido alternativo se identifica como demostración; no se presenta como una publicación real.
+- Registro, acceso, renovación, cierre de sesión y consulta de identidad se conectan a la API.
+- Los perfiles profesionales se solicitan y consultan en el backend.
+- La creación y administración de servicios requieren una cuenta profesional aprobada.
+- Los favoritos se guardan en PostgreSQL para cuentas autenticadas; la demostración anónima puede conservar estado local.
+- El carrito permanece local y no constituye una orden persistida.
+
+## Alcance pendiente
+
+Todavía no están habilitados los flujos transaccionales de cotizaciones y pedidos, mensajería, pagos reales, recuperación de contraseña, verificación de correo ni MFA. El frontend preview puede mostrarse por separado, pero autenticación y persistencia requieren una API pública conectada a PostgreSQL.
+
+No introduzcas credenciales ni secretos en el código. Usa variables de entorno protegidas en el alojamiento.
+
+
+## THAIGAX Shop
+
+La tienda se separa del catálogo de servicios:
+- `/marketplace`: portal público de ventas.
+- `/marketplace/productos/:slug`: ficha y datos legales del vendedor.
+- `/marketplace/publicar`: alta y publicación en dos pasos; requiere sesión.
+- `/marketplace/ordenes`: órdenes propias.
+- `/marketplace/condiciones`: contratos y términos.
+- `/administracion/marketplace`: revisión de vendedores y productos.
+
+El vendedor acepta un contrato versionado y las publicaciones quedan pendientes hasta moderación. La aprobación exige que el administrador confirme que verificó los antecedentes originales tributarios. Antes de comprar se muestran vendedor legal, precio con impuestos aplicables, despacho separado, plazo, garantía y devoluciones. El comprador acepta condiciones y proporciona datos de entrega.
+
+La comisión es 0,5% del precio del producto más IVA aplicable sobre la comisión, solo por venta efectiva. Mercado Pago Split 1:1 está preparado pero no habilitado; PayPal no está conectado. La vista previa Vercel solo muestra frontend: todavía no hay API ni PostgreSQL públicos.
+
+Los bloques legales permiten descargar copia de los términos. Los documentos son borradores sujetos a revisión profesional chilena antes de activar pagos.

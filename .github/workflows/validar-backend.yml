@@ -1,0 +1,79 @@
+name: Validar aplicación THAIGAX
+
+on:
+  push:
+    branches: [hito-3-backend]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thaigax-validation
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Install, audit, lint, migrate, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: thaigax
+          POSTGRES_PASSWORD: thaigax_test_only
+          POSTGRES_DB: thaigax_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U thaigax -d thaigax_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: Install backend dependencies exactly
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+      - name: Audit backend dependencies
+        working-directory: backend
+        run: npm audit --audit-level=high
+      - name: Lint backend
+        working-directory: backend
+        run: npm run lint
+      - name: Apply PostgreSQL migrations
+        working-directory: backend
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://thaigax:thaigax_test_only@localhost:5432/thaigax_test
+          JWT_ACCESS_SECRET: test-only-secret-with-more-than-sixty-four-characters-never-use-in-production
+          CORS_ORIGINS: http://localhost:5173
+        run: npm run db:migrate
+      - name: Run API integration tests
+        working-directory: backend
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://thaigax:thaigax_test_only@localhost:5432/thaigax_test
+          JWT_ACCESS_SECRET: test-only-secret-with-more-than-sixty-four-characters-never-use-in-production
+          CORS_ORIGINS: http://localhost:5173
+        run: npm test
+      - name: Install frontend dependencies exactly
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Audit frontend dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: Lint frontend
+        working-directory: frontend
+        run: npm run lint
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build

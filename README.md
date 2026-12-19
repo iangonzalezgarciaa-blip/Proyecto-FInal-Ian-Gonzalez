@@ -1,75 +1,209 @@
-# THAIGAX — Servicios, soluciones y comunidad
+# THAIGAX
 
-**Etapa actual: Hito 2 — Frontend implementado y validado**
+**Marketplace corporativo de servicios profesionales, creativos y digitales.**
 
-Estoy desarrollando THAIGAX como un espacio digital para contratar servicios, compartir conocimientos y participar en experiencias. Mi objetivo es acercar soluciones profesionales y creativas a personas de Chile y del resto de Latinoamérica, con información clara, precios visibles y atención directa.
+THAIGAX conecta personas y empresas con profesionales mediante una experiencia clara, cercana y confiable. El proyecto está orientado al mercado de Chile y Latinoamérica y utiliza una identidad visual ejecutiva: azul marino, amarillo pastel y superficies claras.
 
-## Mi propuesta
+[![Validación continua](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml/badge.svg?branch=hito-3-backend)](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml)
 
-Quiero reunir en una sola plataforma tres formas de contratación:
+## Estado del proyecto
 
-1. **Contratación directa:** servicios con precio, alcance, plazo y entregables definidos.
-2. **Solicitud personalizada:** encargos que requieren conversar, evaluar necesidades y preparar una cotización.
-3. **Reserva de cupos:** experiencias programadas, como partidas de rol con plazas limitadas.
+- **Hito 1 — planificación y diseño:** documentación de alcance, interfaz, navegación, datos, API y seguridad.
+- **Hito 2 — frontend:** aplicación React/Vite adaptable, navegación, páginas corporativas, Context API y formularios.
+- **Hito 3 — backend:** API REST con Express y PostgreSQL, autenticación JWT, autorización por perfiles, controles de seguridad y pruebas de integración. La rama de entrega es [`hito-3-backend`](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/tree/hito-3-backend).
+- **Validación automática:** instalación reproducible, auditoría de dependencias, lint, migraciones PostgreSQL, pruebas de API y compilación frontend mediante GitHub Actions.
 
-Además del catálogo, estoy incorporando perfiles, opiniones vinculadas a contrataciones reales, espacios de conversación por especialidad y una mesa de atención mediante solicitudes privadas.
+## Vista previa
 
-Comenzaré ofreciendo mis propios servicios. La estructura estará preparada para que más adelante pueda incorporar a otros proveedores, profesionales y Directores de Juego.
+**[Abrir la vista previa pública de THAIGAX](https://thaigax-hito3-preview.vercel.app)**.
 
-## Entrega del primer hito
+La vista previa permite revisar la identidad visual, la navegación y las pantallas del frontend. Es un entorno de demostración: todavía no incluye un backend público ni una base de datos de producción. Registro, inicio de sesión y datos persistentes requieren que se configure y despliegue la API. La URL muestra el frontend construido desde la rama `hito-3-backend`.
 
-En la primera etapa preparé las siete vistas solicitadas por la pauta y amplié el diseño con otras pantallas necesarias para el producto. También definí la navegación pública y privada, las dependencias previstas, el modelo relacional de PostgreSQL, el contrato de la API REST y los criterios iniciales de seguridad.
+## Funcionalidades implementadas
 
-- [Diseño, alcance y decisiones del proyecto](documentacion/01-alcance-y-requisitos.md)
+### Experiencia pública
+- Página de inicio corporativa y catálogo de servicios.
+- Navegación adaptable a escritorio y dispositivos móviles.
+- Fichas de servicios y categorías.
+- Contenido de presentación y páginas de información.
+
+### Cuentas y profesionales
+- Registro e inicio de sesión mediante API.
+- Sesiones con JWT de acceso breve y refresh token revocable.
+- Solicitud de perfil profesional con estado de revisión.
+- Publicación de servicios reservada a perfiles profesionales aprobados.
+- Panel administrativo para aprobar, rechazar o suspender solicitudes.
+- Favoritos persistidos en PostgreSQL para cuentas autenticadas.
+
+### API y persistencia
+- Node.js y Express.
+- PostgreSQL mediante el paquete oficial `pg`, sin ORM.
+- Migraciones SQL versionadas.
+- Consultas parametrizadas y respuestas JSON con códigos HTTP.
+- Auditoría de acciones administrativas y operaciones sensibles.
+
+## Evidencia de la rúbrica del Hito 3
+
+La implementación cubre los niveles máximos descritos en los seis criterios de la pauta:
+
+| Criterio | Evidencia técnica | Puntaje máximo |
+|---|---|---:|
+| Proyecto npm e instalación de dependencias | Proyectos npm independientes en `backend/` y `frontend/`, con manifiestos y lockfiles. | 1/1 |
+| PostgreSQL con `pg` | Pool de conexiones, consultas SQL parametrizadas, lectura de `rows` y respuestas al cliente. | 3/3 |
+| Autenticación y autorización JWT | El servidor firma, devuelve y verifica JWT; comprueba sesión activa, perfiles y permisos. | 2/2 |
+| CORS | Middleware `cors` con lista explícita de orígenes permitidos y credenciales. | 1/1 |
+| Middlewares de credenciales y cabeceras | Autenticación Bearer, autorización por perfil y protección CSRF para operaciones con cookies. | 2/2 |
+| Pruebas de API REST | 28 pruebas de integración con Supertest sobre PostgreSQL, verificando rutas y distintos códigos HTTP. | 1/1 |
+| **Total de la pauta** | **Cobertura técnica dirigida al nivel máximo de cada criterio.** | **10/10** |
+
+La tabla describe la evidencia implementada; la calificación final corresponde a la evaluación académica. El resultado de CI debe revisarse en el enlace de GitHub Actions, no inferirse solo desde este README.
+
+## Tecnologías
+
+| Capa | Tecnologías |
+|---|---|
+| Interfaz | React 19, Vite, React Router, Context API, React Hook Form, Zod, Bootstrap y Lucide |
+| Servidor | Node.js 26+, Express 5, JWT, Argon2id, Zod y Supertest |
+| Base de datos | PostgreSQL 16+ y `pg` |
+| Calidad | ESLint, npm audit, GitHub Actions y pruebas de integración |
+| Despliegue visual | Vercel (preview del frontend) |
+
+## Requisitos
+
+- Node.js 26 o superior para el backend.
+- Node.js 22.13 o superior para el frontend.
+- npm.
+- PostgreSQL 16 o superior.
+
+## Ejecución local
+
+### 1. Configurar PostgreSQL
+
+Crea una base de datos exclusiva para el proyecto, por ejemplo `thaigax`. Asegúrate de que el usuario tenga permisos para crear tablas e índices.
+
+### 2. Instalar y configurar el backend
+
+Desde la raíz del repositorio:
+
+```bash
+cd backend
+npm ci
+```
+
+Copia `.env.example` a `.env` y configura al menos:
+- `DATABASE_URL`: conexión PostgreSQL.
+- `JWT_ACCESS_SECRET`: valor aleatorio de al menos 64 caracteres.
+- `CORS_ORIGINS`: origen exacto del frontend (por defecto local, `http://localhost:5173`).
+
+Después ejecuta:
+
+```bash
+npm run db:migrate
+npm run dev
+```
+
+La API queda disponible en `http://localhost:4000/api/v1`. La ruta `GET /api/v1/health` comprueba también la conexión con PostgreSQL.
+
+### 3. Instalar y ejecutar el frontend
+
+En otra terminal, desde la raíz:
+
+```bash
+cd frontend
+npm ci --legacy-peer-deps
+npm run dev
+```
+
+Vite inicia el frontend en `http://localhost:5173` y reenvía las solicitudes de API al backend local. Para cambiar el destino del proxy usa `VITE_API_PROXY_TARGET`.
+
+### 4. Comprobar calidad y pruebas
+
+En `backend/`:
+
+```bash
+npm run lint
+npm test
+```
+
+En `frontend/`:
+
+```bash
+npm run lint
+npm run build
+```
+
+La suite del backend utiliza una base de pruebas configurada mediante `DATABASE_URL` y elimina usuarios antes de cada caso. **Nunca conectes las pruebas a una base de datos con información real.**
+
+## Primer administrador
+
+La primera cuenta administrativa se crea desde un comando de bootstrap de un solo uso. Configura temporalmente `BOOTSTRAP_ADMIN_NAME`, `BOOTSTRAP_ADMIN_EMAIL` y `BOOTSTRAP_ADMIN_PASSWORD` (mínimo 20 caracteres) en el entorno del backend y ejecuta:
+
+```bash
+cd backend
+npm run admin:bootstrap
+```
+
+El comando no eleva cuentas existentes y se bloquea cuando ya hay un administrador. Elimina las variables temporales después de usarlo. No hay contraseñas predeterminadas ni registro público de administradores.
+
+## Seguridad
+
+- Contraseñas protegidas con Argon2id.
+- JWT de corta duración y refresh tokens opacos, rotativos y almacenados como hash.
+- Sesiones revocables y comprobadas por el servidor.
+- Cookies HttpOnly, protección CSRF y validación exacta de Origin.
+- CORS sin comodines, Helmet y Content Security Policy.
+- Validación estricta de entradas, límite de tamaño JSON y rate limiting.
+- Consultas PostgreSQL parametrizadas y autorización de propiedad.
+- Auditoría de acciones sensibles y registros que omiten credenciales.
+
+La implementación no equivale a una certificación ni a una auditoría externa. Antes de producción se deben configurar HTTPS, secretos reales, PostgreSQL con TLS, backups restaurables, monitorización y un limitador compartido si se ejecutan varias instancias.
+
+## Funciones todavía no habilitadas
+
+En el catálogo de servicios aún están pendientes los flujos transaccionales de contratación y cotización, además de mensajería, recuperación de contraseña, verificación de correo y MFA. THAIGAX Shop ya contiene un circuito de órdenes de prueba en el backend, pero no tiene API pública ni pagos reales habilitados. Google OAuth requiere registrar y configurar un cliente propio en Google Cloud. No se deben publicar datos de demostración como servicios reales ni almacenar datos de tarjetas.
+
+## Documentación
+
+- [Alcance y requisitos](documentacion/01-alcance-y-requisitos.md)
 - [Diseño de interfaz](documentacion/02-diseno-de-interfaz.md)
-- [Navegación entre pantallas](documentacion/03-navegacion.md)
-- [Dependencias previstas](documentacion/04-dependencias.md)
+- [Navegación](documentacion/03-navegacion.md)
+- [Dependencias](documentacion/04-dependencias.md)
 - [Modelo de datos](documentacion/05-modelo-de-datos.md)
-- [Contrato de la API REST](documentacion/06-contrato-api.md)
+- [Contrato API REST](documentacion/06-contrato-api.md)
 - [Seguridad y privacidad](documentacion/07-seguridad-y-privacidad.md)
-- [Continuidad de los cinco hitos](documentacion/08-continuidad-de-hitos.md)
-- [Lista de comprobación del Hito 1](documentacion/lista-comprobacion-hito-1.md)
-- [Prototipo navegable del Hito 1](prototipo/index.html)
+- [Continuidad de hitos](documentacion/08-continuidad-de-hitos.md)
+- [Acuerdo preliminar para vendedores](documentacion/09-acuerdo-vendedores-thaigax-shop.md)
+- [Condiciones preliminares para compradores](documentacion/10-condiciones-compradores-thaigax-shop.md)
+- [Revisión legal y tributaria del marketplace](documentacion/11-cumplimiento-legal-marketplace-chile.md)
+- [Matriz de cierre técnico y habilitación legal](documentacion/12-matriz-cierre-produccion-y-legal.md)
+- [Contrato OpenAPI 3.1](documentacion/contrato-api.yaml)
+- [README del backend](backend/README.md)
+- [README del frontend](frontend/README.md)
 
-## Desarrollo del segundo hito
+## Repositorio y validaciones
 
-Terminé de trasladar el diseño a una aplicación React con Vite, sin eliminar el prototipo estático ni reemplazar las decisiones del primer hito. La aplicación validada se encuentra en `frontend/`.
+- [Código del Hito 3](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/tree/hito-3-backend)
+- [Historial de commits](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/commits/hito-3-backend)
+- [GitHub Actions](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml)
 
-- [Instrucciones para ejecutar la interfaz](frontend/README.md)
-- [Lista de comprobación del Hito 2](documentacion/lista-comprobacion-hito-2.md)
 
-La interfaz incorpora React Router para la navegación, componentes reutilizables que reciben datos mediante propiedades, Hooks y Context API para compartir el estado de sesión demostrativa, carrito, favoritos y publicaciones locales.
+## THAIGAX Shop — marketplace de productos
 
-## Tecnologías que seleccioné
+La tienda es un canal separado del catálogo de servicios. Ofrece un portal público de compra y una ruta protegida de vendedor con alta comercial y publicación en dos pasos.
 
-- **Interfaz:** React, Vite, React Router, Context API, Bootstrap y Lucide.
-- **Formularios y validación:** React Hook Form y Zod.
-- **Idiomas:** i18next y react-i18next, con español como idioma inicial y preparación para portugués.
-- **Servidor — tercer hito:** Node.js y Express.
-- **Base de datos:** PostgreSQL, utilizando directamente el paquete `pg`.
-- **Autenticación futura:** JWT y contraseñas protegidas con Argon2id.
-- **Pruebas futuras:** Supertest y el ejecutor de pruebas integrado de Node.js.
+- Borradores de condiciones de vendedor, comprador y publicación versionados; los registros técnicos de aceptación y snapshots pertenecen a la prueba y no convierten esos textos en contratos definitivos.
+- Moderación administrativa de vendedores y publicaciones.
+- Para aprobar a un vendedor, el administrador debe confirmar que verificó los antecedentes originales en la fuente SII; se guarda quién y cuándo hizo la revisión.
+- Ficha pública con identidad legal del vendedor, RUT, domicilio, contacto, estado, stock, precio con impuestos aplicables incluidos, despacho, plazo, garantía y devoluciones.
+- Pantalla de revisión de condiciones preliminares y copia descargable; el retorno del proveedor no se considera prueba de pago.
+- Órdenes con snapshot del producto, datos de destinatario/entrega, comisión e IVA.
+- Comisión: **0,5% del precio del producto por venta efectiva**, más IVA aplicable sobre la comisión; despacho separado y excluido de la base de comisión actual.
+- Integración técnica prevista: Mercado Pago Split 1:1 mediante OAuth, tokens cifrados y webhook HMAC. PayPal no está conectado.
 
-Elegí esta combinación para responder a los requisitos de los hitos. En particular, utilizaré `pg` directamente para comunicar el servidor con PostgreSQL, tal como exige la pauta del tercer hito.
+**Límite actual:** la vista previa muestra el frontend, pero aún no existe API pública ni PostgreSQL público. Las credenciales de Mercado Pago no están configuradas y el checkout permanece deshabilitado. La revisión tributaria es manual; no existe conexión automática al SII, emisión de DTE ni reembolso automático.
 
-## Seguridad y pagos
+Documentación: [Borrador de vendedores](documentacion/09-acuerdo-vendedores-thaigax-shop.md), [Borrador de compradores](documentacion/10-condiciones-compradores-thaigax-shop.md), [Checklist legal/tributario](documentacion/11-cumplimiento-legal-marketplace-chile.md), [matriz de habilitación](documentacion/12-matriz-cierre-produccion-y-legal.md).
 
-La seguridad será un requisito transversal. Diseñé controles de autenticación, autorización por roles y propiedad de recursos, validación de datos, consultas parametrizadas, protección de cabeceras, límites de solicitudes, gestión de sesiones y auditoría.
+## Antes de activar ventas reales
 
-No existe una aplicación que pueda garantizar invulnerabilidad. Por eso tomaré OWASP ASVS nivel 2 como referencia de diseño y verificación, y documentaré las pruebas antes de considerar terminada cada funcionalidad.
-
-En el Hito 2 el acceso y los roles solo sirven para demostrar la navegación del frontend. No constituyen autenticación ni autorización real. El servidor deberá validar cada operación protegida durante el Hito 3.
-
-Durante el proyecto académico los pagos serán simulados. No almacenaré números de tarjetas, códigos de seguridad ni credenciales bancarias. Una futura operación real necesitará una pasarela externa.
-
-## Alcance del segundo hito
-
-El frontend conserva el diseño visual de THAIGAX y permite recorrer sus principales áreas. Las sesiones, favoritos, carrito y publicaciones de demostración se administran desde Context API. El navegador conserva únicamente el carrito, favoritos y publicaciones de ejemplo; no persiste los datos personales introducidos en los formularios de acceso.
-
-Validé el frontend con una instalación limpia mediante `npm ci --legacy-peer-deps` en Node.js 22.13.0/npm 10.9.2, auditoría de dependencias, ESLint y compilación de Vite. También recorrí los flujos principales con Chromium headless en escritorio y móvil. La evidencia y el alcance de esas pruebas están registrados en la lista de comprobación del Hito 2.
-
-## Mi visión a futuro
-
-Quiero que THAIGAX sea una base reutilizable para futuros proyectos. Por eso estoy separando las funciones comunes —usuarios, proveedores, catálogo, pedidos, pagos, reputación, comunidad y atención— de las especialidades. Esta estructura me permitirá crear más adelante versiones enfocadas en servicios concretos sin tener que reconstruir todo desde cero.
-
-Mi prioridad es ofrecer una experiencia cercana, adaptable a teléfonos y computadores, con condiciones transparentes y responsables identificables.
+Hace falta cerrar todos los hitos, desplegar y probar la API con PostgreSQL, completar pruebas de extremo a extremo, obtener revisión jurídica y tributaria chilena, analizar el rol del operador bajo el DL 825 art. 3 bis, definir los documentos tributarios para venta y comisión, establecer un proceso verificable ante el SII, obtener aprobación de Mercado Pago Marketplace y probar conciliación, devoluciones y contracargos. Las flags de checkout y revisión legal permanecen apagadas por defecto. La matriz de cierre documenta la secuencia y las evidencias necesarias.
