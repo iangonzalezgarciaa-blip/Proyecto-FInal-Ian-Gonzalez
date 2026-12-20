@@ -1,13 +1,14 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowRight, LifeBuoy, MessageCircle, FileText } from "lucide-react";
 import { useTitulo } from "../hooks/useTitulo";
+import { imagenes } from "../datos/imagenes";
 
 export function Comunidad() {
   useTitulo("Comunidad");
   const temas = [
-    { id: "alcance", categoria: "Gestión de proyectos", titulo: "Cómo definir el alcance de un encargo", resumen: "Ideas para describir necesidades, entregables y plazos antes de solicitar una propuesta.", imagenClase: "documentos" },
-    { id: "proyecto-web", categoria: "Desarrollo", titulo: "Preparar un proyecto web desde cero", resumen: "Un espacio para compartir dudas y recursos de planificación.", imagenClase: "desarrollo" },
-    { id: "presencia-digital", categoria: "Marketing y comunicación", titulo: "Mejorar la presencia digital de un negocio", resumen: "Buenas prácticas para comunicar servicios y conectar con nuevos clientes.", imagenClase: "diseno" },
+    { id: "alcance", categoria: "Gestión de proyectos", titulo: "Cómo definir el alcance de un encargo", resumen: "Ideas para describir necesidades, entregables y plazos antes de solicitar una propuesta.", imagen: imagenes.documentos },
+    { id: "proyecto-web", categoria: "Desarrollo", titulo: "Preparar un proyecto web desde cero", resumen: "Un espacio para compartir dudas y recursos de planificación.", imagen: imagenes.desarrollo },
+    { id: "presencia-digital", categoria: "Marketing y comunicación", titulo: "Mejorar la presencia digital de un negocio", resumen: "Buenas prácticas para comunicar servicios y conectar con nuevos clientes.", imagen: imagenes.diseno },
   ];
   return (
     <section className="seccion-pagina contenedor">
@@ -18,13 +19,13 @@ export function Comunidad() {
           <p>No tienes que resolver cada desafío en solitario. Comparte ideas, aprende de otras experiencias y encuentra nuevas formas de avanzar.</p>
         </div>
         <div className="encabezado-imagen-wrap">
-          <img src="/ilustraciones/comunidad-conversacion.svg" alt="Dos personas conversan y comparten ideas." width="640" height="460" loading="lazy" decoding="async" />
+          <img src={imagenes.comunidad} alt="Un equipo comparte ideas y trabaja frente a un computador." width="1400" height="915" loading="lazy" decoding="async" />
         </div>
       </div>
       <div className="lista-temas">
         {temas.map((tema) => (
           <article className="tema-foro" key={tema.id}>
-            <div className={"tema-foro-imagen imagen-area imagen-area-" + tema.imagenClase} role="img" aria-label={"Ilustración del tema " + tema.titulo} />
+            <img className="tema-foro-imagen" src={tema.imagen} alt="" width="1200" height="800" loading="lazy" decoding="async" />
             <div className="tema-foro-icono"><MessageCircle size={20} /></div>
             <div className="tema-foro-cuerpo">
               <span className="etiqueta-categoria">{tema.categoria}</span>
@@ -65,7 +66,7 @@ export function Ayuda() {
           <p>Estamos para orientarte. Cuéntanos qué necesitas y te ayudaremos a encontrar el siguiente paso, sin complicaciones.</p>
         </div>
         <div className="encabezado-imagen-wrap">
-          <img src="/ilustraciones/biblioteca-visual.svg" className="ilustracion-sprite ilustracion-apoyo" alt="Una persona del equipo de atención escucha y orienta a otra." width="640" height="460" loading="lazy" decoding="async" />
+          <img src={imagenes.soporte} alt="Profesionales trabajan juntos en un espacio de oficina." width="1200" height="800" loading="lazy" decoding="async" />
         </div>
       </div>
       <div className="rejilla-informacion">

@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, ShieldCheck, UsersRound, Zap, Target, Briefca
 import { useTitulo } from "../hooks/useTitulo";
 import { useApp } from "../contexto/AppContext";
 import { categorias, obtenerServicios } from "../datos/catalogo";
+import { imagenes } from "../datos/imagenes";
 import TarjetaServicio from "../componentes/TarjetaServicio";
 
 export default function Inicio() {
@@ -44,18 +45,10 @@ export default function Inicio() {
               <span><Zap size={16} /> Soluciones prácticas</span>
             </div>
           </div>
-          <div className="portada-visual portada-visual-ilustrada">
-            <img
-              className="portada-ilustracion"
-              src="/ilustraciones/colaboracion-profesional.svg"
-              alt="Dos personas colaboran frente a un computador para desarrollar una idea."
-              width="840"
-              height="620"
-              fetchPriority="high"
-              decoding="async"
-            />
-            <div className="nota-visual nota-visual-superior">Ideas que encuentran apoyo</div>
-            <div className="nota-visual nota-visual-inferior">Chile y Latinoamérica</div>
+          <div className="portada-visual portada-visual-foto">
+            <img className="portada-ilustracion" src={imagenes.portada}
+              alt="Profesionales colaboran alrededor de un computador en un espacio de trabajo moderno."
+              width="1800" height="1013" fetchPriority="high" decoding="async" />
           </div>
         </div>
       </section>
@@ -68,7 +61,7 @@ export default function Inicio() {
         <div className="rejilla-categorias">
           {categorias.map((categoria) => (
             <Link className="tarjeta-categoria" to={"/categorias/" + categoria.id} key={categoria.id}>
-              <span className={"imagen-area imagen-area-" + categoria.imagenClase} role="img" aria-label={"Ilustración de " + categoria.nombre} />
+              <img className="imagen-categoria" src={categoria.imagen} alt="" width="1200" height="800" loading="lazy" decoding="async" />
               <span className="simbolo-categoria" aria-hidden="true">{categoria.simbolo}</span>
               <strong>{categoria.nombre}</strong><small>{categoria.descripcion}</small>
             </Link>
@@ -99,7 +92,7 @@ export default function Inicio() {
             <h2>¿Tienes un producto? Podemos ayudarte a venderlo.</h2>
             <p>Inicia sesión y publícalo en 2 simples pasos: registra tu negocio, presenta tu producto y deja que THAIGAX gestione la vitrina y el acceso al checkout cuando esté habilitado.</p>
           </div>
-          <img className="marketplace-home-art" src="/ilustraciones/emprendimiento-shop.svg" alt="Una persona emprendedora prepara un pedido para su tienda." width="360" height="285" loading="lazy" decoding="async" />
+          <img className="marketplace-home-art" src={imagenes.tienda} alt="Preparación de un pedido para una venta en línea." width="1600" height="1067" loading="lazy" decoding="async" />
           <div className="marketplace-home-actions">
             <Link className="boton boton-principal" to="/marketplace/publicar">Publicar mi producto <ArrowRight size={16} /></Link>
             <Link className="marketplace-text-link" to="/marketplace">Quiero comprar <ShoppingBag size={15} /></Link>
@@ -121,7 +114,7 @@ export default function Inicio() {
 
       <section className="seccion contenedor bloque-comunidad">
         <div><p className="ceja">Trabajo colaborativo</p><h2>Personas y soluciones conectadas con tus objetivos.</h2><p>Explora recursos, comparte conocimientos y encuentra respuestas para tus proyectos.</p><Link className="boton boton-principal mt-3" to="/comunidad">Explorar comunidad <ArrowRight size={17} /></Link></div>
-        <img className="bloque-comunidad-imagen" src="/ilustraciones/comunidad-conversacion.svg" alt="Personas comparten ideas y experiencias." width="420" height="300" loading="lazy" decoding="async" />
+        <img className="bloque-comunidad-imagen" src={imagenes.comunidad} alt="Equipo de profesionales colaborando alrededor de un computador." width="1400" height="915" loading="lazy" decoding="async" />
       </section>
 
       <section className="seccion contenedor">

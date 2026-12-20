@@ -87,7 +87,7 @@ export function DetalleServicio() {
       <Link to="/servicios" className="enlace-regreso"><ArrowLeft size={16} /> Volver a servicios</Link>
       <div className="detalle-servicio">
         <article className="detalle-principal">
-          <div className={"detalle-servicio-imagen imagen-area imagen-area-" + (categorias.find((item) => item.id === servicio.categoria)?.imagenClase || "desarrollo")} role="img" aria-label={"Ilustración de " + obtenerNombreCategoria(servicio.categoria)} />
+          <img className="detalle-servicio-imagen" src={categorias.find((item) => item.id === servicio.categoria)?.imagen ?? categorias[0].imagen} alt={"Fotografía relacionada con " + obtenerNombreCategoria(servicio.categoria)} width="1200" height="800" loading="lazy" decoding="async" />
           <span className="etiqueta-categoria">{obtenerNombreCategoria(servicio.categoria)}</span>
           <p className="texto-proveedor mt-3">{servicio.proveedor}</p>
           <h1>{servicio.nombre}</h1>

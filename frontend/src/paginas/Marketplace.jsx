@@ -5,6 +5,7 @@ import {
   CreditCard, FileText, Package, RefreshCw, Search, ShieldCheck, ShoppingBag, Store, Truck, Wallet
 } from "lucide-react";
 import { useTitulo } from "../hooks/useTitulo";
+import { imagenes } from "../datos/imagenes";
 import { useApp } from "../contexto/AppContext";
 import {
   BUYER_TERMS_TEXT, LISTING_TERMS_TEXT, SELLER_TERMS_TEXT
@@ -177,17 +178,13 @@ export function PortalMarketplace() {
           </div>
           <div className="marketplace-hero-art">
             <img
-              src="/ilustraciones/emprendimiento-shop.svg"
-              alt="Una persona emprendedora prepara un pedido para su tienda."
-              width="760"
-              height="600"
+              src={imagenes.tienda}
+              alt="Un pedido preparado para su despacho en una tienda independiente."
+              width="1600"
+              height="1067"
               fetchPriority="high"
               decoding="async"
             />
-            <div className="marketplace-hero-art-note">
-              <span>Tu emprendimiento importa</span>
-              <strong>Un lugar para mostrar lo que haces.</strong>
-            </div>
           </div>
         </div>
       </section>
@@ -207,7 +204,7 @@ export function PortalMarketplace() {
         {!cargando && !error && productos.length === 0 && (
           <div className="marketplace-empty">
             <div className="marketplace-empty-art">
-              <img src="/ilustraciones/biblioteca-visual.svg" className="ilustracion-sprite ilustracion-tienda" alt="Una vitrina digital preparada para recibir las primeras publicaciones." width="380" height="285" loading="lazy" decoding="async" />
+              <img src={imagenes.tienda} alt="Paquete listo para una venta en línea." width="1600" height="1067" loading="lazy" decoding="async" />
             </div>
             <h2>La tienda está preparando sus primeras publicaciones</h2>
             <p>Los productos aparecerán cuando un vendedor complete su registro y THAIGAX apruebe su publicación. No mostraremos ofertas inventadas.</p>

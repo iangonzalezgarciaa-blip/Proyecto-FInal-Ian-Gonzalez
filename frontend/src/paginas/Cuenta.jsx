@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Heart, Plus, Trash2, UserRound, ShieldCheck } from "lucide-react";
 import { useTitulo } from "../hooks/useTitulo";
+import { imagenes } from "../datos/imagenes";
 import { useApp } from "../contexto/AppContext";
 import { obtenerServicios, categorias } from "../datos/catalogo";
 import TarjetaServicio from "../componentes/TarjetaServicio";
@@ -147,7 +148,7 @@ export function Acceso() {
     <section className="seccion-pagina contenedor">
       <div className="cuenta-layout">
         <aside className="cuenta-bienvenida">
-          <img src="/ilustraciones/bienvenida-cuenta.svg" alt="Una persona organiza sus ideas y trabaja en un proyecto desde su computador." width="700" height="520" decoding="async" />
+          <img src={imagenes.portada} alt="Profesionales colaboran en un entorno de trabajo moderno." width="1800" height="1013" loading="lazy" decoding="async" />
           <div>
             <p className="ceja">Qué bueno tenerte de vuelta</p>
             <h2>Tus proyectos siguen aquí.</h2>
@@ -209,7 +210,7 @@ export function Registro() {
     <section className="seccion-pagina contenedor">
       <div className="cuenta-layout">
         <aside className="cuenta-bienvenida">
-          <img src="/ilustraciones/bienvenida-cuenta.svg" alt="Una persona organiza sus ideas y trabaja en un proyecto desde su computador." width="700" height="520" decoding="async" />
+          <img src={imagenes.portada} alt="Profesionales colaboran en un entorno de trabajo moderno." width="1800" height="1013" loading="lazy" decoding="async" />
           <div>
             <p className="ceja">Un comienzo a tu ritmo</p>
             <h2>Toda idea merece una oportunidad.</h2>
@@ -256,7 +257,7 @@ export function RecuperarAcceso() {
   return (
     <section className="seccion-pagina contenedor">
       <div className="tarjeta-formulario tarjeta-recuperacion">
-        <img src="/ilustraciones/biblioteca-visual.svg" className="ilustracion-sprite ilustracion-progreso" alt="Un tablero visual ayuda a ordenar los siguientes pasos." width="360" height="260" loading="lazy" decoding="async" />
+        
         <p className="ceja">Recuperación</p><h1>Recuperar acceso</h1>
         <p>La recuperación por correo se habilitará después de implementar la verificación de direcciones y el servicio de correo.</p>
         <form onSubmit={(evento) => { evento.preventDefault(); setEnviado(true); }}>
@@ -541,8 +542,8 @@ export function MisPedidos() {
   return (
     <section className="seccion-pagina contenedor">
       <div className="encabezado-pagina"><p className="ceja">Mi cuenta</p><h1>Mis pedidos</h1><p>Tu historial aparecerá aquí cuando exista una conexión con el servidor.</p></div>
-      <div className="estado-vacio estado-vacio-ilustrado">
-        <img src="/ilustraciones/biblioteca-visual.svg" className="ilustracion-sprite ilustracion-progreso" alt="Un tablero organiza tareas y avances de un proyecto." width="360" height="260" loading="lazy" decoding="async" />
+      <div className="estado-vacio">
+        
         <h2>Aún no hay pedidos</h2><p>Cuando comiences a cotizar, aquí podrás seguir tus solicitudes y sus avances.</p><Link to="/servicios" className="boton boton-principal">Explorar servicios</Link>
       </div>
     </section>
@@ -561,8 +562,8 @@ export function Favoritos() {
       {!cargandoFavoritos && servicios.length ? (
         <div className="rejilla-servicios">{servicios.map((servicio) => <TarjetaServicio key={servicio.id} servicio={servicio} />)}</div>
       ) : !cargandoFavoritos && (
-        <div className="estado-vacio estado-vacio-ilustrado">
-          <img src="/ilustraciones/biblioteca-visual.svg" className="ilustracion-sprite ilustracion-diseno" alt="Una composición creativa representa los servicios que puedes guardar." width="360" height="260" loading="lazy" decoding="async" />
+        <div className="estado-vacio">
+          
           <h2>Todavía no guardaste favoritos</h2><p>Encuentra servicios que te gusten y guárdalos para revisarlos cuando quieras.</p><Link to="/servicios" className="boton boton-principal">Explorar servicios</Link>
         </div>
       )}
@@ -594,8 +595,8 @@ export function Carrito() {
           </aside>
         </div>
       ) : (
-        <div className="estado-vacio estado-vacio-ilustrado">
-          <img src="/ilustraciones/biblioteca-visual.svg" className="ilustracion-sprite ilustracion-tienda" alt="Una vitrina preparada para añadir nuevas solicitudes." width="360" height="260" loading="lazy" decoding="async" />
+        <div className="estado-vacio">
+          
           <h2>Tu lista está vacía</h2><p>Agrega los servicios que quieras revisar o cotizar más adelante.</p><Link to="/servicios" className="boton boton-principal">Ir al catálogo</Link>
         </div>
       )}

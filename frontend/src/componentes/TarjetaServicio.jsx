@@ -6,10 +6,11 @@ import { categorias, obtenerNombreCategoria } from "../datos/catalogo";
 export default function TarjetaServicio({ servicio }) {
   const { favoritos, alternarFavorito, cargandoFavoritos } = useApp();
   const guardado = favoritos.includes(servicio.id);
+  const categoria = categorias.find((item) => item.id === servicio.categoria);
 
   return (
     <article className="tarjeta-servicio h-100">
-      <div className={"tarjeta-servicio-imagen imagen-area imagen-area-" + (categorias.find((item) => item.id === servicio.categoria)?.imagenClase || "desarrollo")} role="img" aria-label={"Ilustración relacionada con " + obtenerNombreCategoria(servicio.categoria)} />
+      <img className="tarjeta-servicio-imagen" src={categoria?.imagen ?? categorias[0].imagen} alt="" width="1200" height="800" loading="lazy" decoding="async" />
       <div className="tarjeta-servicio-cabecera">
         <span className="etiqueta-categoria">{obtenerNombreCategoria(servicio.categoria)}</span>
         <button
