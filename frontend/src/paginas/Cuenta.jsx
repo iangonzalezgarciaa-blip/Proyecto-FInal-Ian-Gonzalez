@@ -255,7 +255,8 @@ export function RecuperarAcceso() {
   const [enviado, setEnviado] = useState(false);
   return (
     <section className="seccion-pagina contenedor">
-      <div className="tarjeta-formulario">
+      <div className="tarjeta-formulario tarjeta-recuperacion">
+        <img src="/ilustraciones/biblioteca-visual.svg" className="ilustracion-sprite ilustracion-progreso" alt="Un tablero visual ayuda a ordenar los siguientes pasos." width="360" height="260" loading="lazy" decoding="async" />
         <p className="ceja">Recuperación</p><h1>Recuperar acceso</h1>
         <p>La recuperación por correo se habilitará después de implementar la verificación de direcciones y el servicio de correo.</p>
         <form onSubmit={(evento) => { evento.preventDefault(); setEnviado(true); }}>
@@ -540,7 +541,10 @@ export function MisPedidos() {
   return (
     <section className="seccion-pagina contenedor">
       <div className="encabezado-pagina"><p className="ceja">Mi cuenta</p><h1>Mis pedidos</h1><p>Tu historial aparecerá aquí cuando exista una conexión con el servidor.</p></div>
-      <div className="estado-vacio"><h2>Aún no hay pedidos</h2><p>Las contrataciones y sus estados se incorporarán en las siguientes etapas.</p><Link to="/servicios" className="boton boton-principal">Explorar servicios</Link></div>
+      <div className="estado-vacio estado-vacio-ilustrado">
+        <img src="/ilustraciones/biblioteca-visual.svg" className="ilustracion-sprite ilustracion-progreso" alt="Un tablero organiza tareas y avances de un proyecto." width="360" height="260" loading="lazy" decoding="async" />
+        <h2>Aún no hay pedidos</h2><p>Cuando comiences a cotizar, aquí podrás seguir tus solicitudes y sus avances.</p><Link to="/servicios" className="boton boton-principal">Explorar servicios</Link>
+      </div>
     </section>
   );
 }
@@ -557,7 +561,10 @@ export function Favoritos() {
       {!cargandoFavoritos && servicios.length ? (
         <div className="rejilla-servicios">{servicios.map((servicio) => <TarjetaServicio key={servicio.id} servicio={servicio} />)}</div>
       ) : !cargandoFavoritos && (
-        <div className="estado-vacio"><Heart size={24} /><h2>Todavía no guardaste favoritos</h2><p>Explora el catálogo y utiliza el corazón de cada tarjeta.</p><Link to="/servicios" className="boton boton-principal">Explorar servicios</Link></div>
+        <div className="estado-vacio estado-vacio-ilustrado">
+          <img src="/ilustraciones/biblioteca-visual.svg" className="ilustracion-sprite ilustracion-diseno" alt="Una composición creativa representa los servicios que puedes guardar." width="360" height="260" loading="lazy" decoding="async" />
+          <h2>Todavía no guardaste favoritos</h2><p>Encuentra servicios que te gusten y guárdalos para revisarlos cuando quieras.</p><Link to="/servicios" className="boton boton-principal">Explorar servicios</Link>
+        </div>
       )}
     </section>
   );
@@ -587,7 +594,10 @@ export function Carrito() {
           </aside>
         </div>
       ) : (
-        <div className="estado-vacio"><h2>Tu lista está vacía</h2><p>Agrega servicios que quieras cotizar.</p><Link to="/servicios" className="boton boton-principal">Ir al catálogo</Link></div>
+        <div className="estado-vacio estado-vacio-ilustrado">
+          <img src="/ilustraciones/biblioteca-visual.svg" className="ilustracion-sprite ilustracion-tienda" alt="Una vitrina preparada para añadir nuevas solicitudes." width="360" height="260" loading="lazy" decoding="async" />
+          <h2>Tu lista está vacía</h2><p>Agrega los servicios que quieras revisar o cotizar más adelante.</p><Link to="/servicios" className="boton boton-principal">Ir al catálogo</Link>
+        </div>
       )}
     </section>
   );

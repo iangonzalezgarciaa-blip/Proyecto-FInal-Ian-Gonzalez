@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="t d">
+<title id="t">Colección de ilustraciones THAIGAX</title><desc id="d">Nueve escenas originales: desarrollo web, diseño, redacción, documentos, video, automatización, apoyo, tienda y progreso de proyectos.</desc>
+<defs>
+ <linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9f1f7"/><stop offset="1" stop-color="#fff2d5"/></linearGradient>
+ <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#214766"/><stop offset="1" stop-color="#122c49"/></linearGradient>
+ <linearGradient id="y" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5df9f"/><stop offset="1" stop-color="#e5c46e"/></linearGradient>
+ <filter id="s" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#173756" flood-opacity=".14"/></filter>
+</defs>
+<!-- 1. Desarrollo web -->
+<g transform="translate(0 0)">
+ <rect width="400" height="300" fill="url(#a)"/><circle cx="337" cy="53" r="34" fill="#f2d88f"/>
+ <path d="M0 246Q90 190 172 229T400 217V300H0Z" fill="#dce8ed"/>
+ <g filter="url(#s)"><rect x="82" y="48" width="240" height="166" rx="18" fill="#fff"/><rect x="96" y="63" width="212" height="132" rx="10" fill="url(#b)"/>
+ <rect x="111" y="80" width="72" height="7" rx="3" fill="#f0d98f"/><rect x="111" y="98" width="111" height="6" rx="3" fill="#c7d9e5"/>
+ <rect x="111" y="115" width="92" height="6" rx="3" fill="#c7d9e5" opacity=".8"/><rect x="111" y="132" width="131" height="6" rx="3" fill="#79a5bd"/>
+ <path d="m264 105 18 16-18 16m-13-32-18 16 18 16" fill="none" stroke="#f2d88f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M177 214h52l18 22H159Z" fill="#a7bac8"/></g>
+ <path d="M45 212h40l-7 36H52Z" fill="#d8b27b"/><path d="M64 212c-22-18-20-34-7-47 15 14 17 29 7 47Zm9-4c0-19 12-32 27-34 3 16-7 28-27 34Z" fill="#65927e"/>
+ <circle cx="340" cy="225" r="18" fill="#e8d18c"/><path d="M331 225h18m-9-9v18" stroke="#795f2f" stroke-width="3" stroke-linecap="round"/>
+</g>
+<!-- 2. Diseño gráfico -->
+<g transform="translate(400 0)">
+ <rect width="400" height="300" fill="#f3edf7"/><circle cx="64" cy="54" r="29" fill="#e9d9f1"/><path d="M0 246Q108 206 200 235T400 214V300H0Z" fill="#e6dfef"/>
+ <g filter="url(#s)"><rect x="62" y="45" width="185" height="194" rx="18" fill="#fff"/>
+ <rect x="80" y="64" width="149" height="85" rx="11" fill="#f0d98f"/>
+ <circle cx="126" cy="106" r="27" fill="#244c6b"/><circle cx="169" cy="106" r="27" fill="#d98572"/><circle cx="204" cy="106" r="17" fill="#7da494"/>
+ <rect x="80" y="165" width="66" height="9" rx="4" fill="#355b7b"/><rect x="80" y="183" width="119" height="6" rx="3" fill="#d5dfe7"/>
+ <rect x="80" y="197" width="98" height="6" rx="3" fill="#d5dfe7"/></g>
+ <path d="m279 55 57 57-87 89-32-30Z" fill="#e4b969"/><path d="m217 171 32 30-25 12Z" fill="#a56f53"/>
+ <path d="M280 57 303 34l57 57-24 24Z" fill="#244c6b"/><path d="m345 77 15 14-24 24-15-14Z" fill="#e4c16e"/>
+ <circle cx="305" cy="224" r="34" fill="#fff" stroke="#d7c7df" stroke-width="4"/><circle cx="305" cy="224" r="11" fill="#d98572"/>
+</g>
+<!-- 3. Redacción y contenido -->
+<g transform="translate(800 0)">
+ <rect width="400" height="300" fill="#f8f1e5"/><circle cx="340" cy="58" r="33" fill="#f0d98f"/>
+ <path d="M0 247Q100 201 191 232T400 213V300H0Z" fill="#e8e1d2"/>
+ <g filter="url(#s)"><rect x="75" y="35" width="203" height="222" rx="16" fill="#fff"/>
+ <rect x="96" y="60" width="117" height="10" rx="5" fill="#244c6b"/>
+ <rect x="96" y="88" width="158" height="7" rx="3" fill="#c7d4dd"/><rect x="96" y="105" width="148" height="7" rx="3" fill="#c7d4dd"/>
+ <rect x="96" y="122" width="160" height="7" rx="3" fill="#c7d4dd"/><rect x="96" y="150" width="136" height="7" rx="3" fill="#c7d4dd"/>
+ <rect x="96" y="167" width="157" height="7" rx="3" fill="#c7d4dd"/><rect x="96" y="184" width="122" height="7" rx="3" fill="#c7d4dd"/>
+ <path d="M96 216h116" stroke="#e6cb7f" stroke-width="7" stroke-linecap="round"/></g>
+ <path d="m301 87 24-24 60 60-24 24Z" fill="#d37f6f"/><path d="m361 123 24 24-21 10-24-24Z" fill="#a66d55"/>
+ <rect x="294" y="189" width="73" height="44" rx="11" fill="#244c6b"/><path d="M308 189v-8c0-24 42-24 42 0v8" fill="none" stroke="#244c6b" stroke-width="8"/>
+ <path d="M310 205h42" stroke="#f2d88f" stroke-width="5" stroke-linecap="round"/>
+</g>
+<!-- 4. Documentos y planillas -->
+<g transform="translate(0 300)">
+ <rect width="400" height="300" fill="#eaf2ed"/><circle cx="337" cy="61" r="34" fill="#f3dda0"/>
+ <path d="M0 245Q111 212 207 230T400 215V300H0Z" fill="#dce9e2"/>
+ <g filter="url(#s)"><rect x="66" y="44" width="211" height="205" rx="17" fill="#fff"/>
+ <rect x="85" y="64" width="173" height="29" rx="8" fill="#244c6b"/>
+ <rect x="97" y="74" width="78" height="7" rx="3" fill="#f3d98e"/>
+ <g stroke="#d4e0e6" stroke-width="3"><path d="M85 110h173M85 143h173M85 176h173M85 209h173M128 94v130M171 94v130M214 94v130"/></g>
+ <rect x="131" y="113" width="37" height="26" rx="4" fill="#d6e9df"/><rect x="174" y="146" width="37" height="26" rx="4" fill="#f6e8bd"/>
+ <path d="m139 158 9 8 16-18" fill="none" stroke="#5b927d" stroke-width="4" stroke-linecap="round"/></g>
+ <path d="M298 130h58v91h-58Z" fill="#fff" filter="url(#s)"/><path d="M310 201v-22l12-10 12 6 10-23" fill="none" stroke="#6f9a87" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M315 144h23" stroke="#244c6b" stroke-width="6" stroke-linecap="round"/>
+</g>
+<!-- 5. Edición audiovisual -->
+<g transform="translate(400 300)">
+ <rect width="400" height="300" fill="#eaf0f8"/><circle cx="62" cy="52" r="29" fill="#f3dda0"/>
+ <path d="M0 243Q98 202 198 231T400 216V300H0Z" fill="#dce5f1"/>
+ <g filter="url(#s)"><rect x="55" y="54" width="291" height="190" rx="17" fill="#fff"/>
+ <rect x="72" y="70" width="257" height="115" rx="11" fill="url(#b)"/>
+ <circle cx="200" cy="127" r="35" fill="#fff" opacity=".95"/><path d="m190 107 31 20-31 20Z" fill="#e4c36c"/>
+ <rect x="72" y="199" width="257" height="12" rx="6" fill="#dfe8ef"/>
+ <rect x="72" y="199" width="103" height="12" rx="6" fill="#d9a58c"/>
+ <rect x="179" y="199" width="81" height="12" rx="6" fill="#e9d28d"/>
+ <rect x="264" y="199" width="65" height="12" rx="6" fill="#7fa796"/>
+ <rect x="72" y="220" width="160" height="6" rx="3" fill="#cbd8e2"/></g>
+ <path d="m93 42 27 16-17 29-27-16Z" fill="#d78b74"/><circle cx="91" cy="62" r="5" fill="#fff"/>
+ <path d="M314 38h39v23h-39Z" fill="#244c6b"/><path d="m322 38 8 23m9-23 8 23" stroke="#f2d88f" stroke-width="4"/>
+</g>
+<!-- 6. Automatización -->
+<g transform="translate(800 300)">
+ <rect width="400" height="300" fill="#eef0fa"/><circle cx="333" cy="54" r="35" fill="#f1d98d"/>
+ <path d="M0 245Q105 200 205 231T400 218V300H0Z" fill="#e2e4f2"/>
+ <g stroke="#7694ad" stroke-width="6" stroke-linecap="round" fill="none"><path d="M111 87h83v57h80v-58h52"/><path d="M194 144v83h-78"/></g>
+ <g filter="url(#s)"><rect x="58" y="45" width="105" height="84" rx="17" fill="#fff"/><rect x="222" y="45" width="105" height="84" rx="17" fill="#fff"/><rect x="58" y="184" width="105" height="84" rx="17" fill="#fff"/>
+ <rect x="91" y="68" width="39" height="36" rx="10" fill="#e4c97c"/><path d="M101 86h19m-9-10v20" stroke="#244c6b" stroke-width="4" stroke-linecap="round"/>
+ <rect x="250" y="67" width="48" height="39" rx="10" fill="#d8e9e0"/><circle cx="264" cy="83" r="4" fill="#244c6b"/><circle cx="283" cy="83" r="4" fill="#244c6b"/><path d="M261 95h25" stroke="#5b927d" stroke-width="4" stroke-linecap="round"/>
+ <path d="M91 222h39m-19-19v39" stroke="#244c6b" stroke-width="5" stroke-linecap="round"/></g>
+ <circle cx="194" cy="144" r="22" fill="#244c6b"/><path d="m184 144 7 7 14-16" fill="none" stroke="#f2d88f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<!-- 7. Apoyo y comunidad -->
+<g transform="translate(0 600)">
+ <rect width="400" height="300" fill="#edf3f7"/><circle cx="335" cy="53" r="35" fill="#f1d98d"/>
+ <path d="M0 246Q116 200 203 232T400 213V300H0Z" fill="#dce9eb"/>
+ <g filter="url(#s)"><path d="M49 62c0-13 11-24 24-24h120c13 0 24 11 24 24v54c0 13-11 24-24 24h-59l-24 20 5-20H73c-13 0-24-11-24-24Z" fill="#fff"/>
+ <rect x="72" y="68" width="105" height="7" rx="3" fill="#244c6b"/><rect x="72" y="86" width="120" height="6" rx="3" fill="#cbd8e2"/><rect x="72" y="102" width="82" height="6" rx="3" fill="#cbd8e2"/></g>
+ <path d="M84 225c-15-30-7-63 23-75 28-11 56 7 58 39l-4 52H91Z" fill="#355d7d"/>
+ <circle cx="130" cy="161" r="37" fill="#b77a5f"/><path d="M94 157c-3-33 16-54 43-54 30 0 45 25 35 53-11-13-21-18-36-17-17 2-25 11-42 18Z" fill="#26384c"/>
+ <path d="M235 231c-8-35 0-70 34-81 31-10 58 10 59 43v57h-91Z" fill="#f0d58d"/>
+ <circle cx="281" cy="162" r="37" fill="#8f5d4a"/><path d="M244 159c-3-38 19-59 49-56 29 3 42 29 32 56-15-14-27-17-43-10-14 6-24 9-38 10Z" fill="#29384b"/>
+ <path d="M146 174c22-18 43-13 58 10m0 0c16-21 39-24 59-7" fill="none" stroke="#d4a27b" stroke-width="7" stroke-linecap="round"/>
+ <path d="M181 222h44" stroke="#d2b78e" stroke-width="15" stroke-linecap="round"/>
+</g>
+<!-- 8. Tienda / vitrina -->
+<g transform="translate(400 600)">
+ <rect width="400" height="300" fill="#f8f0e3"/><circle cx="62" cy="52" r="33" fill="#f2d88f"/>
+ <path d="M0 247Q105 199 210 232T400 214V300H0Z" fill="#e9e1d2"/>
+ <g filter="url(#s)"><path d="M72 113h256v132H72Z" fill="#fff"/><path d="M56 112h288l-20-56H78Z" fill="#244c6b"/><path d="M56 112h288v20H56Z" fill="#e6ca7e"/>
+ <path d="M95 133v112m92-112v112m92-112v112" stroke="#dbe4eb" stroke-width="6"/>
+ <rect x="111" y="153" width="54" height="52" rx="9" fill="#f3d88c"/><rect x="204" y="153" width="54" height="52" rx="9" fill="#d8e8e3"/>
+ <path d="M124 183h28m-14-14v28" stroke="#8f7844" stroke-width="4" stroke-linecap="round"/><path d="M216 181h30" stroke="#66917f" stroke-width="5" stroke-linecap="round"/>
+ <rect x="279" y="157" width="33" height="48" rx="7" fill="#d98d78"/></g>
+ <path d="M93 245h217" stroke="#a57d5a" stroke-width="8" stroke-linecap="round"/>
+ <path d="M132 245v29m140-29v29" stroke="#a57d5a" stroke-width="8"/>
+ <path d="m322 194 22 12-17 25-22-12Z" fill="#e2bd7b"/><path d="m313 220 14 9-17 7Z" fill="#ad7e53"/>
+</g>
+<!-- 9. Progreso de proyectos -->
+<g transform="translate(800 600)">
+ <rect width="400" height="300" fill="#edf2f8"/><circle cx="336" cy="53" r="33" fill="#f3dda0"/>
+ <path d="M0 246Q104 202 209 232T400 214V300H0Z" fill="#dce7f0"/>
+ <g filter="url(#s)"><rect x="75" y="42" width="245" height="211" rx="17" fill="#fff"/>
+ <rect x="95" y="62" width="205" height="32" rx="8" fill="#244c6b"/>
+ <rect x="111" y="74" width="81" height="8" rx="4" fill="#f2d88f"/>
+ <g fill="#e7f1eb"><rect x="100" y="110" width="36" height="35" rx="8"/><rect x="100" y="158" width="36" height="35" rx="8"/><rect x="100" y="206" width="36" height="28" rx="8"/></g>
+ <g fill="none" stroke="#5b927d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m109 127 6 6 12-14m-18 52 6 6 12-14m-18 48 6 6 12-14"/></g>
+ <rect x="149" y="119" width="127" height="7" rx="3" fill="#cbd8e2"/><rect x="149" y="135" width="88" height="6" rx="3" fill="#e1e8ee"/>
+ <rect x="149" y="168" width="111" height="7" rx="3" fill="#cbd8e2"/><rect x="149" y="184" width="94" height="6" rx="3" fill="#e1e8ee"/>
+ <rect x="149" y="214" width="135" height="7" rx="3" fill="#cbd8e2"/></g>
+ <path d="M44 224h38l-5 34H50Z" fill="#d9b980"/><path d="M64 224c-20-20-19-39-5-53 16 14 17 34 5 53Zm9-4c0-21 13-35 29-36 2 18-9 30-29 36Z" fill="#67917e"/>
+ <path d="m333 135 11 22 24 4-18 16 4 24-21-12-21 12 4-24-18-16 24-4Z" fill="#e7c979"/>
+</g>
+</svg>

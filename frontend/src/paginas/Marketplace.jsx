@@ -206,7 +206,9 @@ export function PortalMarketplace() {
         {cargando && <p className="marketplace-loading" role="status">Cargando publicaciones aprobadas…</p>}
         {!cargando && !error && productos.length === 0 && (
           <div className="marketplace-empty">
-            <div><Box size={34} /></div>
+            <div className="marketplace-empty-art">
+              <img src="/ilustraciones/biblioteca-visual.svg" className="ilustracion-sprite ilustracion-tienda" alt="Una vitrina digital preparada para recibir las primeras publicaciones." width="380" height="285" loading="lazy" decoding="async" />
+            </div>
             <h2>La tienda está preparando sus primeras publicaciones</h2>
             <p>Los productos aparecerán cuando un vendedor complete su registro y THAIGAX apruebe su publicación. No mostraremos ofertas inventadas.</p>
             <Link className="boton boton-principal" to="/marketplace/publicar">Publicar mi producto <ArrowRight size={16} /></Link>

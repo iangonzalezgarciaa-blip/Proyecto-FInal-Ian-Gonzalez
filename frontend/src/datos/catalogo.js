@@ -1,10 +1,10 @@
 export const categorias = [
-  { id: "desarrollo", nombre: "Desarrollo web", descripcion: "Sitios, ajustes y soluciones digitales.", simbolo: "</>" },
-  { id: "diseno", nombre: "Diseño gráfico", descripcion: "Identidad visual y piezas para comunicar.", simbolo: "✳" },
-  { id: "redaccion", nombre: "Redacción y contenido", descripcion: "Textos claros para proyectos y negocios.", simbolo: "Aa" },
-  { id: "documentos", nombre: "Documentos y planillas", descripcion: "Informes, Office y organización de datos.", simbolo: "▤" },
-  { id: "video", nombre: "Edición audiovisual", descripcion: "Edición y preparación de videos.", simbolo: "▶" },
-  { id: "automatizacion", nombre: "Automatización", descripcion: "Chatbots y flujos de trabajo básicos.", simbolo: "⌘" },
+  { id: "desarrollo", nombre: "Desarrollo web", descripcion: "Sitios, ajustes y soluciones digitales.", simbolo: "</>", imagenClase: "desarrollo" },
+  { id: "diseno", nombre: "Diseño gráfico", descripcion: "Identidad visual y piezas para comunicar.", simbolo: "✳", imagenClase: "diseno" },
+  { id: "redaccion", nombre: "Redacción y contenido", descripcion: "Textos claros para proyectos y negocios.", simbolo: "Aa", imagenClase: "redaccion" },
+  { id: "documentos", nombre: "Documentos y planillas", descripcion: "Informes, Office y organización de datos.", simbolo: "▤", imagenClase: "documentos" },
+  { id: "video", nombre: "Edición audiovisual", descripcion: "Edición y preparación de videos.", simbolo: "▶", imagenClase: "video" },
+  { id: "automatizacion", nombre: "Automatización", descripcion: "Chatbots y flujos de trabajo básicos.", simbolo: "⌘", imagenClase: "automatizacion" },
 ];
 
 export const serviciosIniciales = [

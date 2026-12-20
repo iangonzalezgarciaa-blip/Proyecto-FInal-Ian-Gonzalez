@@ -1,7 +1,7 @@
 import { ArrowUpRight, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useApp } from "../contexto/AppContext";
-import { obtenerNombreCategoria } from "../datos/catalogo";
+import { categorias, obtenerNombreCategoria } from "../datos/catalogo";
 
 export default function TarjetaServicio({ servicio }) {
   const { favoritos, alternarFavorito, cargandoFavoritos } = useApp();
@@ -9,6 +9,7 @@ export default function TarjetaServicio({ servicio }) {
 
   return (
     <article className="tarjeta-servicio h-100">
+      <div className={"tarjeta-servicio-imagen imagen-area imagen-area-" + (categorias.find((item) => item.id === servicio.categoria)?.imagenClase || "desarrollo")} role="img" aria-label={"Ilustración relacionada con " + obtenerNombreCategoria(servicio.categoria)} />
       <div className="tarjeta-servicio-cabecera">
         <span className="etiqueta-categoria">{obtenerNombreCategoria(servicio.categoria)}</span>
         <button

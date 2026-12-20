@@ -5,9 +5,9 @@ import { useTitulo } from "../hooks/useTitulo";
 export function Comunidad() {
   useTitulo("Comunidad");
   const temas = [
-    { id: "alcance", categoria: "Gestión de proyectos", titulo: "Cómo definir el alcance de un encargo", resumen: "Ideas para describir necesidades, entregables y plazos antes de solicitar una propuesta." },
-    { id: "proyecto-web", categoria: "Desarrollo", titulo: "Preparar un proyecto web desde cero", resumen: "Un espacio para compartir dudas y recursos de planificación." },
-    { id: "presencia-digital", categoria: "Marketing y comunicación", titulo: "Mejorar la presencia digital de un negocio", resumen: "Buenas prácticas para comunicar servicios y conectar con nuevos clientes." },
+    { id: "alcance", categoria: "Gestión de proyectos", titulo: "Cómo definir el alcance de un encargo", resumen: "Ideas para describir necesidades, entregables y plazos antes de solicitar una propuesta.", imagenClase: "documentos" },
+    { id: "proyecto-web", categoria: "Desarrollo", titulo: "Preparar un proyecto web desde cero", resumen: "Un espacio para compartir dudas y recursos de planificación.", imagenClase: "desarrollo" },
+    { id: "presencia-digital", categoria: "Marketing y comunicación", titulo: "Mejorar la presencia digital de un negocio", resumen: "Buenas prácticas para comunicar servicios y conectar con nuevos clientes.", imagenClase: "diseno" },
   ];
   return (
     <section className="seccion-pagina contenedor">
@@ -24,6 +24,7 @@ export function Comunidad() {
       <div className="lista-temas">
         {temas.map((tema) => (
           <article className="tema-foro" key={tema.id}>
+            <div className={"tema-foro-imagen imagen-area imagen-area-" + tema.imagenClase} role="img" aria-label={"Ilustración del tema " + tema.titulo} />
             <div className="tema-foro-icono"><MessageCircle size={20} /></div>
             <div className="tema-foro-cuerpo">
               <span className="etiqueta-categoria">{tema.categoria}</span>
@@ -64,7 +65,7 @@ export function Ayuda() {
           <p>Estamos para orientarte. Cuéntanos qué necesitas y te ayudaremos a encontrar el siguiente paso, sin complicaciones.</p>
         </div>
         <div className="encabezado-imagen-wrap">
-          <img src="/ilustraciones/comunidad-conversacion.svg" alt="Dos personas conversan en un espacio de atención y apoyo." width="640" height="460" loading="lazy" decoding="async" />
+          <img src="/ilustraciones/biblioteca-visual.svg" className="ilustracion-sprite ilustracion-apoyo" alt="Una persona del equipo de atención escucha y orienta a otra." width="640" height="460" loading="lazy" decoding="async" />
         </div>
       </div>
       <div className="rejilla-informacion">
