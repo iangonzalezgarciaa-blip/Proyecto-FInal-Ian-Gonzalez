@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 600" role="img" aria-labelledby="title desc">
+<title id="title">Emprendimiento y tienda</title>
+<desc id="desc">Una persona emprendedora prepara un paquete junto a su vitrina y sus herramientas de venta.</desc>
+<defs>
+ <linearGradient id="halo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4dc99"/><stop offset="1" stop-color="#d4e4e9"/></linearGradient>
+ <linearGradient id="apron" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3bc9f"/><stop offset="1" stop-color="#d97d6b"/></linearGradient>
+ <linearGradient id="box" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8c48c"/><stop offset="1" stop-color="#c9965d"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="15" stdDeviation="13" flood-color="#071f37" flood-opacity=".2"/></filter>
+</defs>
+<ellipse cx="389" cy="315" rx="333" ry="238" fill="url(#halo)" opacity=".92"/>
+<path d="M92 380c28-93 99-143 187-147 81-4 103 35 192 24 77-10 128-64 175-36 58 34 54 126 14 191-52 84-174 133-314 127-144-7-266-70-254-159Z" fill="#e5edf0"/>
+<circle cx="654" cy="118" r="47" fill="#f4dc99" opacity=".8"/>
+<g opacity=".65" fill="#f7eac4"><circle cx="113" cy="166" r="5"/><circle cx="139" cy="166" r="5"/><circle cx="165" cy="166" r="5"/></g>
+<!-- product shelf -->
+<path d="M78 253h188v13H78z" fill="#d6e0e7"/>
+<path d="M90 266h12v125H90zm153 0h12v125h-12z" fill="#9db0bf"/>
+<rect x="107" y="201" width="58" height="49" rx="9" fill="#f4d98f"/>
+<rect x="176" y="216" width="58" height="34" rx="8" fill="#d8e8e5"/>
+<path d="M116 228h40m-20-12v24" stroke="#8e7641" stroke-width="4" stroke-linecap="round"/>
+<path d="M185 228h40" stroke="#618b83" stroke-width="5" stroke-linecap="round"/>
+<!-- person body -->
+<path d="M307 332c-28 13-50 39-55 81l-17 106h250l-20-119c-6-43-42-70-158-68Z" fill="#254d70"/>
+<path d="M338 354c-10 44-8 104 13 166h114l-11-147c-29-28-73-34-116-19Z" fill="url(#apron)"/>
+<path d="M332 253c-2-59 30-103 84-105 50-1 84 40 82 100-2 58-34 94-86 93-50-1-78-35-80-88Z" fill="#9b634e"/>
+<path d="M328 258c-12-54 4-107 48-127 54-25 114 3 128 51 8 27-1 61-13 79-8-33-29-50-51-55-28-6-51 9-70-8-5 25-20 44-42 60Z" fill="#25364b"/>
+<path d="M352 173c14-36 46-55 82-49 19 3 37 13 51 29-35-9-68-1-85 23-14 19-24 34-48 37-9-14-10-25 0-40Z" fill="#25364b"/>
+<ellipse cx="376" cy="259" rx="5" ry="7" fill="#26384a"/><ellipse cx="429" cy="259" rx="5" ry="7" fill="#26384a"/>
+<path d="M389 288c12 9 26 9 38-1" fill="none" stroke="#794b3e" stroke-width="4" stroke-linecap="round"/>
+<path d="M369 321c-9 19-18 34-23 47 42 32 91 32 131-4l-25-45Z" fill="#f5e7d2"/>
+<path d="M353 363c-24 14-35 38-26 65 29 31 104 43 147 4 2-31-12-55-42-69-25 19-52 19-79 0Z" fill="url(#apron)"/>
+<!-- arm reaching package -->
+<path d="M339 391c-43 12-66 40-88 73l-22 15 14 25 42-19c42-28 65-52 54-94Z" fill="#9b634e"/>
+<path d="M452 385c36 4 69 25 91 54l25 3 2 28-42 6c-45-17-75-43-76-91Z" fill="#9b634e"/>
+<!-- counter -->
+<path d="M104 468h558l-31 38H136Z" fill="#d5b78b"/>
+<path d="M134 501h18v87h-18zm474 0h18v87h-18z" fill="#a77d59"/>
+<!-- parcel -->
+<g filter="url(#shadow)">
+ <path d="m410 410 118-13 91 46-120 21Z" fill="#f1d6a0"/>
+ <path d="m410 410 89 54v104l-91-58Z" fill="url(#box)"/>
+ <path d="m499 464 120-21v91l-120 34Z" fill="#d5a76d"/>
+ <path d="m462 415 91-10 24 12-92 14Z" fill="#f7e8c5"/>
+ <path d="M495 466v107" stroke="#a97847" stroke-width="7" opacity=".45"/>
+ <path d="M521 492h58" stroke="#f8e5ba" stroke-width="6" stroke-linecap="round"/>
+</g>
+<!-- floating listing card -->
+<g filter="url(#shadow)">
+ <rect x="508" y="124" width="170" height="112" rx="18" fill="#fff"/>
+ <rect x="528" y="143" width="46" height="46" rx="12" fill="#e5f0ed"/>
+ <path d="M539 158h24v18h-24z" fill="#6a9988"/><path d="m539 158 12 9 12-9" fill="none" stroke="#fff" stroke-width="2"/>
+ <rect x="585" y="145" width="70" height="8" rx="4" fill="#345775"/>
+ <rect x="585" y="162" width="52" height="6" rx="3" fill="#c9d6e0"/>
+ <rect x="528" y="204" width="130" height="7" rx="3.5" fill="#dce5eb"/>
+ <rect x="528" y="204" width="88" height="7" rx="3.5" fill="#e8cd82"/>
+</g>
+<!-- plant -->
+<path d="M674 442h36l-5 42h-25Z" fill="#e9c187"/>
+<path d="M691 442c-27-28-22-52-5-70 22 18 25 43 5 70Zm10-4c0-28 16-47 37-48 3 23-11 41-37 48Z" fill="#65917c"/>
+<!-- tiny stars -->
+<path d="m275 127 7 15 16 7-16 7-7 16-7-16-16-7 16-7Zm388 247 5 11 12 5-12 5-5 12-5-12-12-5 12-5Z" fill="#f4d98f"/>
+</svg>

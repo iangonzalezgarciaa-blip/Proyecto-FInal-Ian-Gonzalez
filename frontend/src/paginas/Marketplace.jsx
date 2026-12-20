@@ -175,12 +175,19 @@ export function PortalMarketplace() {
               <span><Truck size={16} /> Despacho informado</span>
             </div>
           </div>
-          <div className="marketplace-hero-card">
-            <div className="marketplace-hero-icon"><ShoppingBag size={32} /></div>
-            <p>Tu vitrina digital</p>
-            <strong>Publica en dos pasos</strong>
-            <span>1. Verifica tu cuenta comercial. 2. Publica tu producto y revisa las condiciones de venta.</span>
-            <Link to="/marketplace/publicar" className="marketplace-hero-link">Comenzar a vender <ArrowRight size={16} /></Link>
+          <div className="marketplace-hero-art">
+            <img
+              src="/ilustraciones/emprendimiento-shop.svg"
+              alt="Una persona emprendedora prepara un pedido para su tienda."
+              width="760"
+              height="600"
+              fetchPriority="high"
+              decoding="async"
+            />
+            <div className="marketplace-hero-art-note">
+              <span>Tu emprendimiento importa</span>
+              <strong>Un lugar para mostrar lo que haces.</strong>
+            </div>
           </div>
         </div>
       </section>

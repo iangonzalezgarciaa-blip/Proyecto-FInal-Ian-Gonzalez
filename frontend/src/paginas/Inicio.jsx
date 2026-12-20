@@ -44,15 +44,17 @@ export default function Inicio() {
               <span><Zap size={16} /> Soluciones prácticas</span>
             </div>
           </div>
-          <div className="portada-visual" aria-label="Soluciones para proyectos profesionales">
-            <div className="orbita orbita-una" /><div className="orbita orbita-dos" />
-            <div className="panel-visual panel-visual-vivo">
-              <span className="sello-visual">THAIGAX · SOLUCIONES</span>
-              <strong>De la necesidad al resultado.</strong>
-              <span>Servicios digitales · Creatividad · Gestión</span>
-              <div className="visual-barras"><i /><i /><i /></div>
-            </div>
-            <div className="nota-visual nota-visual-superior">Planificación y claridad</div>
+          <div className="portada-visual portada-visual-ilustrada">
+            <img
+              className="portada-ilustracion"
+              src="/ilustraciones/colaboracion-profesional.svg"
+              alt="Dos personas colaboran frente a un computador para desarrollar una idea."
+              width="840"
+              height="620"
+              fetchPriority="high"
+              decoding="async"
+            />
+            <div className="nota-visual nota-visual-superior">Ideas que encuentran apoyo</div>
             <div className="nota-visual nota-visual-inferior">Chile y Latinoamérica</div>
           </div>
         </div>

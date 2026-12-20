@@ -145,9 +145,18 @@ export function Acceso() {
 
   return (
     <section className="seccion-pagina contenedor">
-      <div className="tarjeta-formulario">
+      <div className="cuenta-layout">
+        <aside className="cuenta-bienvenida">
+          <img src="/ilustraciones/bienvenida-cuenta.svg" alt="Una persona organiza sus ideas y trabaja en un proyecto desde su computador." width="700" height="520" decoding="async" />
+          <div>
+            <p className="ceja">Qué bueno tenerte de vuelta</p>
+            <h2>Tus proyectos siguen aquí.</h2>
+            <p>Entra a tu espacio, revisa tus solicitudes y continúa avanzando con tranquilidad.</p>
+          </div>
+        </aside>
+        <div className="tarjeta-formulario">
         <p className="ceja">Acceso seguro</p><h1>Iniciar sesión</h1>
-        <p>Ingresa a tu cuenta THAIGAX.</p>
+        <p>Nos alegra tenerte de vuelta. Ingresa y retoma tus proyectos.</p>
         <form onSubmit={handleSubmit(enviar)} noValidate>
           <FormularioCampo etiqueta="Correo electrónico" error={errors.correo}>
             <input type="email" autoComplete="email" {...register("correo")} />
@@ -165,6 +174,7 @@ export function Acceso() {
         <p className="aviso-demostracion"><ShieldCheck size={16} /> La sesión se valida en el servidor; el token de renovación se guarda en una cookie HttpOnly.</p>
         <p className="texto-final-formulario">¿Aún no tienes cuenta? <Link to="/registro">Crear cuenta</Link></p>
         {mensaje && <p className="aviso-google" role="alert">{mensaje}</p>}
+        </div>
       </div>
     </section>
   );
@@ -197,9 +207,18 @@ export function Registro() {
 
   return (
     <section className="seccion-pagina contenedor">
-      <div className="tarjeta-formulario">
+      <div className="cuenta-layout">
+        <aside className="cuenta-bienvenida">
+          <img src="/ilustraciones/bienvenida-cuenta.svg" alt="Una persona organiza sus ideas y trabaja en un proyecto desde su computador." width="700" height="520" decoding="async" />
+          <div>
+            <p className="ceja">Un comienzo a tu ritmo</p>
+            <h2>Toda idea merece una oportunidad.</h2>
+            <p>Crea tu cuenta para explorar servicios, organizar tus necesidades y hacer crecer tus proyectos.</p>
+          </div>
+        </aside>
+        <div className="tarjeta-formulario">
         <p className="ceja">Comienza aquí</p><h1>Crear cuenta</h1>
-        <p>Crea una cuenta para gestionar tus solicitudes y servicios.</p>
+        <p>Este es el primer paso para ordenar tus ideas, conectar con profesionales y avanzar a tu ritmo.</p>
         <form onSubmit={handleSubmit(enviar)} noValidate>
           <FormularioCampo etiqueta="Nombre" error={errors.nombre}>
             <input autoComplete="name" {...register("nombre")} />
@@ -224,6 +243,7 @@ export function Registro() {
         <p className="aviso-demostracion">Utiliza una contraseña de al menos 12 caracteres. El servidor protege su almacenamiento con Argon2id.</p>
         <p className="texto-final-formulario">¿Ya tienes cuenta? <Link to="/inicio-sesion">Iniciar sesión</Link></p>
         {mensaje && <p className="aviso-google" role="alert">{mensaje}</p>}
+        </div>
       </div>
     </section>
   );

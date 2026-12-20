@@ -11,7 +11,16 @@ export function Comunidad() {
   ];
   return (
     <section className="seccion-pagina contenedor">
-      <div className="encabezado-pagina"><p className="ceja">Intercambio de conocimientos</p><h1>Comunidad THAIGAX</h1><p>Ideas, recursos y conversaciones para impulsar proyectos y negocios.</p></div>
+      <div className="cabecera-con-imagen">
+        <div className="encabezado-pagina">
+          <p className="ceja">Intercambio de conocimientos</p>
+          <h1>Comunidad THAIGAX</h1>
+          <p>No tienes que resolver cada desafío en solitario. Comparte ideas, aprende de otras experiencias y encuentra nuevas formas de avanzar.</p>
+        </div>
+        <div className="encabezado-imagen-wrap">
+          <img src="/ilustraciones/comunidad-conversacion.svg" alt="Dos personas conversan y comparten ideas." width="640" height="460" loading="lazy" decoding="async" />
+        </div>
+      </div>
       <div className="lista-temas">
         {temas.map((tema) => (
           <article className="tema-foro" key={tema.id}>
@@ -48,7 +57,16 @@ export function Ayuda() {
   useTitulo("Centro de ayuda");
   return (
     <section className="seccion-pagina contenedor">
-      <div className="encabezado-pagina"><p className="ceja">Atención cercana</p><h1>¿En qué podemos ayudarte?</h1><p>Revisa cómo trabajamos, solicita orientación y encuentra el canal adecuado para tu consulta.</p></div>
+      <div className="cabecera-con-imagen">
+        <div className="encabezado-pagina">
+          <p className="ceja">Atención cercana</p>
+          <h1>¿En qué podemos ayudarte?</h1>
+          <p>Estamos para orientarte. Cuéntanos qué necesitas y te ayudaremos a encontrar el siguiente paso, sin complicaciones.</p>
+        </div>
+        <div className="encabezado-imagen-wrap">
+          <img src="/ilustraciones/comunidad-conversacion.svg" alt="Dos personas conversan en un espacio de atención y apoyo." width="640" height="460" loading="lazy" decoding="async" />
+        </div>
+      </div>
       <div className="rejilla-informacion">
         <article className="panel-simple"><LifeBuoy size={25} /><h2>Atención personalizada</h2><p>Podrás enviar una consulta privada y revisar las respuestas y el estado de tu solicitud.</p><Link className="enlace-flecha" to="/inicio-sesion">Acceder a mi cuenta <ArrowRight size={16} /></Link></article>
         <article className="panel-simple"><FileText size={25} /><h2>Cotizaciones y servicios</h2><p>Explora las áreas de trabajo y conoce el alcance de cada solución antes de solicitar una propuesta.</p><Link className="enlace-flecha" to="/servicios">Ver servicios <ArrowRight size={16} /></Link></article>
