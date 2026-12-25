@@ -180,6 +180,10 @@ En el catálogo de servicios aún están pendientes los flujos transaccionales d
 - [README del backend](backend/README.md)
 - [README del frontend](frontend/README.md)
 
+## Hito 4 — integración y despliegue
+
+La preparación reproducible de contenedor y CI del backend está en backend/Dockerfile y .github/workflows/validar-backend.yml. La publicación pública de API y PostgreSQL sigue pendiente de elegir/provisionar proveedor, configurar secretos, dominio y conexión segura. Consulta la lista de comprobación del Hito 4 en documentacion/lista-comprobacion-hito-4.md; no se debe presentar la vista previa frontend como un despliegue integral.
+
 ## Repositorio y validaciones
 
 - [Código del Hito 3](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/tree/hito-3-backend)

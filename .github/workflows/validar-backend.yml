@@ -2,9 +2,15 @@ name: Validar aplicación THAIGAX
 
 on:
   push:
-    branches: [hito-3-backend]
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/validar-backend.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/validar-backend.yml"
   workflow_dispatch:
 
 permissions:
@@ -77,3 +83,6 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: npm run build
+
+      - name: Build production API container
+        run: docker build --pull --file backend/Dockerfile --tag thaigax-api:${{ github.sha }} backend

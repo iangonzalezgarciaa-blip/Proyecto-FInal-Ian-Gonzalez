@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules
+npm-debug.log*
+coverage
+.nyc_output
+.git
+.gitignore
+Dockerfile*
+README.md
+*.log

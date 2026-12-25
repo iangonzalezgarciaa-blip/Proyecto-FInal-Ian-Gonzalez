@@ -153,3 +153,16 @@ La verificación tributaria es manual; no hay integración automática al SII, c
 ### Pruebas del marketplace
 
 La suite incluye escenarios para verificar el estado público del Shop, rechazo de solicitudes sin CSRF, conexión de pagos deshabilitada sin credenciales, aceptación versionada del contrato, bloqueo a vendedores no aprobados, aprobación administrativa con confirmación de verificación tributaria, moderación de producto y aparición en el catálogo solo después de aprobar.
+
+
+## Contenedor de despliegue
+
+El backend incluye un Dockerfile basado en Node.js 26, ejecutado como usuario no privilegiado y con una comprobación de salud que consulta PostgreSQL mediante GET /api/v1/health.
+
+Para construir localmente:
+
+```bash
+docker build --pull -t thaigax-api:local ./backend
+```
+
+La imagen no incluye archivos .env ni secretos. Inyecta las variables desde el gestor de secretos del proveedor. En producción se exige PostgreSQL con TLS (DATABASE_SSL=true), una cadena CORS_ORIGINS formada por orígenes HTTPS exactos y JWT_ACCESS_SECRET aleatorio de al menos 64 caracteres. La guía de cierre del Hito 4 está en ../documentacion/lista-comprobacion-hito-4.md.
