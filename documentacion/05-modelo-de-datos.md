@@ -4,8 +4,8 @@
 
 Este documento distingue las tablas que ya existen en las migraciones del Hito 3 de las entidades planificadas para ampliar THAIGAX. No presentaré una tabla futura como si estuviera implementada.
 
-- **Implementado:** definido en `backend/src/db/migrations` y utilizable por la API actual.
-- **Planificado:** forma parte del diseño funcional y se agregará con migraciones posteriores.
+- **Implementado:** definido en `backend/src/db/migrations` y utilizable por la API actual. La base productiva tiene 8 migraciones y 20 tablas públicas.
+- **Planificado:** forma parte del diseño futuro y aún no está disponible en la API productiva.
 
 ## Criterios generales
 
@@ -39,6 +39,15 @@ Este documento distingue las tablas que ya existen en las migraciones del Hito 3
 | `favorites` | `user_id UUID FK → users.id`; `service_id UUID FK → services.id`; `created_at TIMESTAMPTZ`; PK compuesta `(user_id, service_id)`. |
 | `audit_events` | `id UUID PK`; `actor_user_id UUID FK → users.id NULL`; `action VARCHAR(80)`; `entity_type VARCHAR(60)`; `entity_id UUID NULL`; `request_id UUID NULL`; `details JSONB DEFAULT '{}'`; `created_at TIMESTAMPTZ`. |
 
+### 3. Solicitudes de cotización de servicios profesionales (migración 008)
+
+| Tabla | Atributos y restricciones |
+|---|---|
+| `quote_requests` | `id UUID PK DEFAULT gen_random_uuid()`; `customer_user_id UUID FK → users.id NOT NULL`; `status VARCHAR(24) NOT NULL DEFAULT 'submitted'` con valores `submitted`, `in_review`, `quoted`, `accepted`, `rejected`, `cancelled`; `message TEXT NOT NULL DEFAULT ''` con máximo de 4000 caracteres; `created_at TIMESTAMPTZ`; `updated_at TIMESTAMPTZ`. |
+| `quote_request_items` | `id UUID PK DEFAULT gen_random_uuid()`; `quote_request_id UUID FK → quote_requests.id ON DELETE CASCADE`; `service_id UUID FK → services.id ON DELETE SET NULL`; `service_title_snapshot VARCHAR(120) NOT NULL`; `category_snapshot VARCHAR(80) NULL`; `summary_snapshot VARCHAR(240) NULL`; `created_at TIMESTAMPTZ`. |
+
+Las solicitudes pertenecen a la cuenta que las creó. Una cotización puede ser libre y no tener ítems; en ese caso el mensaje debe describir la necesidad con al menos 10 caracteres. Cuando el carrito incluye servicios, cada ítem conserva snapshots del título, categoría y resumen para que cambios posteriores del catálogo no reescriban el historial. El servidor valida que los UUID de servicio correspondan a ofertas publicadas y categorías activas.
+
 ## Relaciones implementadas
 
 | Relación | Cardinalidad | Restricción |
@@ -51,6 +60,9 @@ Este documento distingue las tablas que ya existen en las migraciones del Hito 3
 | Categoría — Servicios | 1:N | `services.category_id`. |
 | Usuario — Favoritos | 1:N | `favorites.user_id`. |
 | Servicio — Favoritos | 1:N | `favorites.service_id`; la combinación usuario-servicio es única. |
+| Usuario — Solicitudes de cotización | 1:N | `quote_requests.customer_user_id`; cada cuenta consulta exclusivamente sus solicitudes. |
+| Solicitud — Ítems de cotización | 1:N | `quote_request_items.quote_request_id`; borrar una solicitud elimina sus ítems. |
+| Servicio — Ítems de cotización | 1:N | `quote_request_items.service_id`; si el servicio se elimina, el snapshot histórico permanece. |
 | Usuario — Auditoría | 1:N | `audit_events.actor_user_id`; el actor puede quedar nulo al retirar una cuenta. |
 
 ## Reglas de integridad y autorización
@@ -74,6 +86,10 @@ Este documento distingue las tablas que ya existen en las migraciones del Hito 3
 - `services(provider_id, status)`.
 - `favorites(service_id)`.
 - `audit_events(created_at DESC)`.
+- `quote_requests(customer_user_id, created_at DESC)`.
+- `quote_requests(status, created_at DESC)`.
+- `quote_request_items(quote_request_id, created_at)`.
+- `quote_request_items(service_id)`.
 - `providers(status, created_at)` (migración 002).
 
 Las claves únicas también generan índices en PostgreSQL.
@@ -84,7 +100,7 @@ Las siguientes entidades pertenecen al modelo objetivo, pero aún no deben consi
 
 - Verificaciones y alcances profesionales por país o jurisdicción.
 - Paquetes y entregables de servicios.
-- Solicitudes de cotización, pedidos, elementos contratados y etapas.
+- Contratación transaccional del servicio, aceptación de una cotización, pedidos, etapas y entregables.
 - Intentos de pago y referencias externas de proveedores de pago.
 - Reseñas vinculadas exclusivamente a pedidos completados.
 - Espacios, temas, respuestas y denuncias de la comunidad.
