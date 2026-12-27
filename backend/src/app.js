@@ -4,6 +4,8 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import pino from "pino";
 import { rateLimit } from "express-rate-limit";
+import { loadConfig } from "./config.js";
+import { createPool } from "./db/pool.js";
 import { requestId } from "./middleware/request-id.js";
 import { errorHandler, notFound } from "./middleware/error-handler.js";
 import { createAuthRouter } from "./routes/auth.routes.js";
@@ -103,4 +105,16 @@ export function createApp({ pool, config, logger = null }) {
   app.use(notFound);
   app.use(errorHandler);
   return app;
+}
+
+// Vercel Express adapter: the default export is the serverless HTTP handler.
+// The pool and app are cached per warm function instance.
+let vercelApp;
+export default function vercelHandler(request, response) {
+  if (!vercelApp) {
+    const config = loadConfig();
+    const pool = createPool(config);
+    vercelApp = createApp({ pool, config });
+  }
+  return vercelApp(request, response);
 }
