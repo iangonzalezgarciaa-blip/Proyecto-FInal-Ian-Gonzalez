@@ -387,7 +387,7 @@ export function AppProvider({ children }) {
     favoritosVisibles, cargandoFavoritos, errorFavoritos,
     recargarCatalogo, iniciarSesion, registrarCuenta, iniciarSesionGoogle, renovarSesion, cerrarSesion,
     solicitarPerfilProfesional, obtenerPerfilProfesional, crearServicio, listarProfesionalesPendientes,
-    revisarProfesional, alternarFavorito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, publicarServicio]);
+    revisarProfesional, crearCotizacion, listarCotizaciones, alternarFavorito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, publicarServicio]);
 
   useEffect(() => {
     recargarCatalogo();
