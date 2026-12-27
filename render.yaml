@@ -1,0 +1,45 @@
+# Render Blueprint — backend THAIGAX
+#
+# La base de datos se aloja por separado en Neon (PostgreSQL).
+# No usar Render Postgres Free para este proyecto: ese plan elimina la base
+# a los 30 días y no ofrece backups.
+#
+# Durante la creación inicial del Blueprint, Render solicitará:
+# - DATABASE_URL: cadena PostgreSQL pooled/de producción de Neon.
+# - CORS_ORIGINS: origen HTTPS exacto de la aplicación cliente Vercel.
+#
+# No introducir secretos aquí ni en Git.
+
+services:
+  - type: web
+    name: thaigax-api
+    runtime: docker
+    plan: free
+    region: ohio
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: TRUST_PROXY
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: "lax"
+      - key: MARKETPLACE_CHECKOUT_ENABLED
+        value: "false"
+      - key: MARKETPLACE_LEGAL_REVIEWED
+        value: "false"
+      - key: LOG_LEVEL
+        value: info
