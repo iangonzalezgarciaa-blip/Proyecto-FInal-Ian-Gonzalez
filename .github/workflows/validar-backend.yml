@@ -98,6 +98,6 @@ jobs:
 
       - name: Validate Render Blueprint and OpenAPI YAML
         run: |
-          ruby -e 'require "yaml"; YAML.parse_file("render.yaml"); file = "documentacion/contrato-api.yaml"; keys = File.readlines(file).filter_map { |line| match = /\A  "?([^":]+)"?:\s*\z/.match(line); match && match[1].start_with?("/") ? match[1] : nil }; duplicates = keys.tally.select { |_key, count| count > 1 }.keys; abort "Duplicate OpenAPI paths: #{duplicates.join(", ")}" unless duplicates.empty?; contract = YAML.load_file(file); abort "OpenAPI must declare /quotes and /quotes/{id}" unless contract.fetch("paths").key?("/quotes") && contract.fetch("paths").key?("/quotes/{id}")'
+          ruby -e 'require "yaml"; YAML.parse_file("render.yaml"); file = "documentacion/contrato-api.yaml"; keys = File.readlines(file).filter_map { |line| match = /\A  "?([^":]+)"?:\s*\z/.match(line); match && match[1].start_with?("/") ? match[1] : nil }; duplicates = keys.tally.select { |_key, count| count > 1 }.keys; abort "Duplicate OpenAPI paths: #{duplicates.join(", ")}" unless duplicates.empty?; begin; contract = YAML.load_file(file); rescue Psych::SyntaxError => error; abort "Invalid OpenAPI YAML line=#{error.line} column=#{error.column} problem=#{error.problem.inspect}"; end; abort "OpenAPI must declare /quotes and /quotes/{id}" unless contract.fetch("paths").key?("/quotes") && contract.fetch("paths").key?("/quotes/{id}")'
       - name: Build production API container
         run: docker build --pull --file backend/Dockerfile --tag thaigax-api:${{ github.sha }} backend
