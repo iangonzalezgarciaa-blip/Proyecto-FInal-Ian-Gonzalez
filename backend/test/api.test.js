@@ -655,7 +655,7 @@ test("la cotización guarda en PostgreSQL los ítems, el mensaje y respeta la pr
   assert.equal(forbiddenDetail.status, 404);
 });
 
-test("una solicitud de cotización libre requiere una descripción útil", async () => {
+test("una solicitud de cotización libre requiere al menos 10 caracteres", async () => {
   const account = await register();
   const csrf = readCookie(account.headers, "thaigax_csrf");
   const invalid = await api.post("/api/v1/quotes")
@@ -671,9 +671,10 @@ test("una solicitud de cotización libre requiere una descripción útil", async
     .set("Cookie", "thaigax_csrf=" + csrf)
     .set("X-CSRF-Token", csrf)
     .set("Authorization", "Bearer " + account.body.data.accessToken)
-    .send({ items: [], message: "Necesito una cotización para automatizar procesos internos." });
+    .send({ items: [], message: "Quiero una web" });
   assert.equal(valid.status, 201);
   assert.equal(valid.body.data.items.length, 0);
+  assert.equal(valid.body.data.message, "Quiero una web");
 });
 
 test("favoritos requiere autenticación", async () => {
