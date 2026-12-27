@@ -13,7 +13,7 @@ THAIGAX conecta personas y empresas con profesionales mediante una experiencia c
 - **Hito 3 — backend:** API REST con Express y PostgreSQL, autenticación JWT, autorización por perfiles, controles de seguridad y pruebas de integración.
 - **Hito 4 — integración y despliegue:** cliente, API y PostgreSQL conectados en producción; una cotización real enviada desde la interfaz fue persistida y consultada desde la cuenta.
 - **Rama activa:** `main`. El repositorio mantiene una única rama de trabajo.
-- **Validación automática:** instalación reproducible, auditoría de dependencias, lint, migraciones PostgreSQL, 31 pruebas de API y compilación frontend mediante GitHub Actions.
+- **Validación automática:** instalación reproducible, auditoría de dependencias, lint, migraciones PostgreSQL, 35 pruebas de API y compilación frontend mediante GitHub Actions.
 
 ## Despliegue de producción
 
@@ -60,7 +60,7 @@ La implementación cubre los niveles máximos descritos en los seis criterios de
 | Autenticación y autorización JWT | El servidor firma, devuelve y verifica JWT; comprueba sesión activa, perfiles y permisos. | 2/2 |
 | CORS | Middleware `cors` con lista explícita de orígenes permitidos y credenciales. | 1/1 |
 | Middlewares de credenciales y cabeceras | Autenticación Bearer, autorización por perfil y protección CSRF para operaciones con cookies. | 2/2 |
-| Pruebas de API REST | 31 pruebas de integración con Supertest sobre PostgreSQL, verificando rutas y distintos códigos HTTP. | 1/1 |
+| Pruebas de API REST | 35 pruebas de integración con Supertest sobre PostgreSQL, verificando rutas y distintos códigos HTTP. | 1/1 |
 | **Total de la pauta** | **Cobertura técnica dirigida al nivel máximo de cada criterio.** | **10/10** |
 
 La tabla describe la evidencia implementada; la calificación final corresponde a la evaluación académica. El resultado de CI debe revisarse en el enlace de GitHub Actions, no inferirse solo desde este README.
