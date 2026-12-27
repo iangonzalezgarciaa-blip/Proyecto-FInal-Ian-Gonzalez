@@ -227,6 +227,30 @@ export function AppProvider({ children }) {
     return data;
   }, [tokenAcceso, csrfToken, recargarCatalogo]);
 
+  const crearCotizacion = useCallback(async (mensaje = "") => {
+    if (!tokenAcceso) throw new Error("Debes iniciar sesión para enviar una solicitud.");
+    if (!local.carrito.length && mensaje.trim().length < 20) {
+      throw new Error("Describe tu necesidad en al menos 20 caracteres.");
+    }
+    const items = local.carrito.map((item) => ({
+      serviceId: String(item.id),
+      title: String(item.nombre),
+    }));
+    return solicitar("/quotes", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + tokenAcceso },
+      body: JSON.stringify({ items, message: mensaje }),
+    }, csrfToken);
+  }, [local.carrito, tokenAcceso, csrfToken]);
+
+  const listarCotizaciones = useCallback(async () => {
+    if (!tokenAcceso) throw new Error("Debes iniciar sesión para consultar tus solicitudes.");
+    const data = await solicitar("/quotes", {
+      headers: { Authorization: "Bearer " + tokenAcceso },
+    });
+    return Array.isArray(data) ? data : [];
+  }, [tokenAcceso]);
+
   const listarProfesionalesPendientes = useCallback(async () => {
     const data = await solicitar("/admin/providers/pending", {
       headers: { Authorization: "Bearer " + tokenAcceso },
@@ -357,7 +381,7 @@ export function AppProvider({ children }) {
     estaAutenticado: Boolean(usuario && tokenAcceso),
     iniciarSesion, registrarCuenta, iniciarSesionGoogle, renovarSesion, cerrarSesion,
     solicitarPerfilProfesional, obtenerPerfilProfesional, crearServicio,
-    listarProfesionalesPendientes, revisarProfesional,
+    listarProfesionalesPendientes, revisarProfesional, crearCotizacion, listarCotizaciones,
     alternarFavorito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, publicarServicio,
   }), [usuario, tokenAcceso, csrfToken, cargandoSesion, local, serviciosApi, cargandoCatalogo, errorCatalogo,
     favoritosVisibles, cargandoFavoritos, errorFavoritos,

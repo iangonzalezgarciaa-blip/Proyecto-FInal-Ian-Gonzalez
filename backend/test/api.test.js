@@ -594,6 +594,87 @@ test("un origen no incluido en CORS es rechazado", async () => {
   assert.equal(response.body.error.code, "ORIGEN_NO_PERMITIDO");
 });
 
+test("las solicitudes de cotización requieren autenticación y protección CSRF", async () => {
+  const unauthenticated = await api.post("/api/v1/quotes").send({
+    items: [{ serviceId: "servicio-local", title: "Diseño gráfico" }],
+  });
+  assert.equal(unauthenticated.status, 401);
+
+  const account = await register();
+  const missingCsrf = await api.post("/api/v1/quotes")
+    .set("Authorization", "Bearer " + account.body.data.accessToken)
+    .send({ items: [{ serviceId: "servicio-local", title: "Diseño gráfico" }] });
+  assert.equal(missingCsrf.status, 403);
+  assert.equal(missingCsrf.body.error.code, "CSRF_INVALIDO");
+});
+
+test("la cotización guarda en PostgreSQL los ítems, el mensaje y respeta la propiedad de la cuenta", async () => {
+  const account = await register();
+  const csrf = readCookie(account.headers, "thaigax_csrf");
+  const submitted = await api.post("/api/v1/quotes")
+    .set("Origin", "http://localhost:5173")
+    .set("Cookie", "thaigax_csrf=" + csrf)
+    .set("X-CSRF-Token", csrf)
+    .set("Authorization", "Bearer " + account.body.data.accessToken)
+    .send({
+      items: [{ serviceId: "servicio-local-legacy", title: "Desarrollo y mejoras web" }],
+      message: "Necesito renovar el sitio web y revisar su versión móvil.",
+    });
+
+  assert.equal(submitted.status, 201);
+  assert.equal(submitted.body.data.status, "submitted");
+  assert.equal(submitted.body.data.items.length, 1);
+  assert.equal(submitted.body.data.items[0].titulo, "Desarrollo y mejoras web");
+
+  const stored = await pool.query(
+    "SELECT q.status, q.message, qi.service_id, qi.service_title_snapshot " +
+    "FROM quote_requests q JOIN quote_request_items qi ON qi.quote_request_id = q.id WHERE q.id = $1",
+    [submitted.body.data.id],
+  );
+  assert.equal(stored.rowCount, 1);
+  assert.equal(stored.rows[0].status, "submitted");
+  assert.equal(stored.rows[0].message, "Necesito renovar el sitio web y revisar su versión móvil.");
+  assert.equal(stored.rows[0].service_id, null);
+  assert.equal(stored.rows[0].service_title_snapshot, "Desarrollo y mejoras web");
+
+  const listed = await api.get("/api/v1/quotes")
+    .set("Authorization", "Bearer " + account.body.data.accessToken);
+  assert.equal(listed.status, 200);
+  assert.equal(listed.body.data.length, 1);
+  assert.equal(listed.body.data[0].id, submitted.body.data.id);
+
+  const otherAccount = await register();
+  const isolated = await api.get("/api/v1/quotes")
+    .set("Authorization", "Bearer " + otherAccount.body.data.accessToken);
+  assert.equal(isolated.status, 200);
+  assert.equal(isolated.body.data.length, 0);
+
+  const forbiddenDetail = await api.get("/api/v1/quotes/" + submitted.body.data.id)
+    .set("Authorization", "Bearer " + otherAccount.body.data.accessToken);
+  assert.equal(forbiddenDetail.status, 404);
+});
+
+test("una solicitud de cotización libre requiere una descripción útil", async () => {
+  const account = await register();
+  const csrf = readCookie(account.headers, "thaigax_csrf");
+  const invalid = await api.post("/api/v1/quotes")
+    .set("Origin", "http://localhost:5173")
+    .set("Cookie", "thaigax_csrf=" + csrf)
+    .set("X-CSRF-Token", csrf)
+    .set("Authorization", "Bearer " + account.body.data.accessToken)
+    .send({ items: [], message: "Hola" });
+  assert.equal(invalid.status, 400);
+
+  const valid = await api.post("/api/v1/quotes")
+    .set("Origin", "http://localhost:5173")
+    .set("Cookie", "thaigax_csrf=" + csrf)
+    .set("X-CSRF-Token", csrf)
+    .set("Authorization", "Bearer " + account.body.data.accessToken)
+    .send({ items: [], message: "Necesito una cotización para automatizar procesos internos." });
+  assert.equal(valid.status, 201);
+  assert.equal(valid.body.data.items.length, 0);
+});
+
 test("favoritos requiere autenticación", async () => {
   const response = await api.get("/api/v1/favorites");
   assert.equal(response.status, 401);

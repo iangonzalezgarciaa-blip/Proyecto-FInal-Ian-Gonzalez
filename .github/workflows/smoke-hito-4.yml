@@ -55,6 +55,45 @@ jobs:
           check_health "https://thaigax-api.vercel.app/api/v1/health" "API directa"
           check_health "https://thaigax-hito3-preview.vercel.app/api/v1/health" "API a través del frontend"
 
+      - name: Verificar cookies y protección CSRF por el proxy del frontend
+        shell: bash
+        run: |
+          set -euo pipefail
+          origin="https://thaigax-hito3-preview.vercel.app"
+          cookie_jar="$(mktemp)"
+          headers="$(mktemp)"
+          body="$(mktemp)"
+          trap 'rm -f "$cookie_jar" "$headers" "$body"' EXIT
+
+          status="$(curl --silent --show-error --location --max-time 20 \
+            --dump-header "$headers" --cookie-jar "$cookie_jar" --output "$body" \
+            --write-out '%{http_code}' --header "Origin: $origin" \
+            "$origin/api/v1/auth/csrf")"
+          test "$status" = "200"
+          grep -Fqi "access-control-allow-origin: $origin" "$headers"
+          csrf="$(node -e "const d=require('fs').readFileSync(process.argv[1],'utf8'); process.stdout.write(JSON.parse(d).data.csrfToken)" "$body")"
+          test "$(printf %s "$csrf" | wc -c)" -ge 40
+
+          status="$(curl --silent --show-error --location --max-time 20 \
+            --request POST --dump-header "$headers" --cookie "$cookie_jar" \
+            --output "$body" --write-out '%{http_code}' \
+            --header "Origin: $origin" --header "X-CSRF-Token: $csrf" \
+            "$origin/api/v1/auth/logout")"
+          test "$status" = "204"
+          grep -Fqi "access-control-allow-origin: $origin" "$headers"
+          echo "Proxy, CORS, cookie CSRF y cierre de sesión sin sesión: OK"
+
+      - name: Verificar que el endpoint de cotizaciones está protegido
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://thaigax-hito3-preview.vercel.app/api/v1/quotes"
+          status="$(curl --silent --show-error --location --max-time 20 \
+            --output /tmp/thaigax-quotes.json --write-out '%{http_code}' "$url" || true)"
+          test "$status" = "401"
+          grep -Eq '"NO_AUTENTICADO"' /tmp/thaigax-quotes.json
+          echo "Ruta de cotizaciones autenticada: OK (HTTP 401 sin sesión)"
+
       - name: Verificar catálogo público conectado a PostgreSQL
         shell: bash
         run: |

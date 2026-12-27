@@ -13,6 +13,7 @@ import { createServicesRouter } from "./routes/services.routes.js";
 import { createFavoritesRouter } from "./routes/favorites.routes.js";
 import { createAdminRouter } from "./routes/admin.routes.js";
 import { createMarketplaceRouter } from "./routes/marketplace.routes.js";
+import { createQuotesRouter } from "./routes/quotes.routes.js";
 
 export function createApp({ pool, config, logger = null }) {
   const app = express();
@@ -100,6 +101,7 @@ export function createApp({ pool, config, logger = null }) {
   app.use("/api/v1/auth", createAuthRouter(pool, config));
   app.use("/api/v1/services", createServicesRouter(pool, config));
   app.use("/api/v1/favorites", createFavoritesRouter(pool, config));
+  app.use("/api/v1/quotes", createQuotesRouter(pool, config));
   app.use("/api/v1/admin", createAdminRouter(pool, config));
   app.use("/api/v1/marketplace", createMarketplaceRouter(pool, config));
   app.use(notFound);

@@ -342,7 +342,7 @@ export function Perfil() {
       <div className="rejilla-resumen-cuenta">
         <Link to="/carrito" className="tarjeta-resumen"><strong>{carrito.length}</strong><span>Servicios por cotizar</span></Link>
         <Link to="/favoritos" className="tarjeta-resumen"><strong>{favoritos.length}</strong><span>Favoritos guardados</span></Link>
-        <Link to="/mis-pedidos" className="tarjeta-resumen"><strong>0</strong><span>Pedidos registrados</span></Link>
+        <Link to="/mis-pedidos" className="tarjeta-resumen"><strong>Ver</strong><span>Solicitudes enviadas</span></Link>
       </div>
 
       <section className="panel-simple mt-4">
@@ -381,7 +381,7 @@ export function Perfil() {
         {errorProfesional && <p className="aviso-google" role="alert">{errorProfesional}</p>}
       </section>
 
-      <p className="nota-demostracion">Los pedidos y favoritos persistentes todavía no están conectados a la API. El carrito y los favoritos actuales se conservan localmente en este navegador.</p>
+      <p className="nota-demostracion">El carrito se conserva en este navegador hasta que envíes la solicitud. Después queda guardada en tu cuenta. Los favoritos de usuarios autenticados se sincronizan con el servidor.</p>
     </section>
   );
 }
@@ -539,13 +539,65 @@ export function PanelProveedor() {
 
 export function MisPedidos() {
   useTitulo("Mis pedidos");
+  const { listarCotizaciones } = useApp();
+  const [solicitudes, setSolicitudes] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let activa = true;
+    listarCotizaciones()
+      .then((data) => { if (activa) setSolicitudes(data); })
+      .catch((problema) => { if (activa) setError(problema.message || "No se pudieron cargar las solicitudes."); })
+      .finally(() => { if (activa) setCargando(false); });
+    return () => { activa = false; };
+  }, [listarCotizaciones]);
+
+  const estados = {
+    submitted: "Recibida",
+    in_review: "En revisión",
+    quoted: "Cotización preparada",
+    accepted: "Aceptada",
+    rejected: "No aceptada",
+    cancelled: "Cancelada",
+  };
+
   return (
     <section className="seccion-pagina contenedor">
-      <div className="encabezado-pagina"><p className="ceja">Mi cuenta</p><h1>Mis pedidos</h1><p>Tu historial aparecerá aquí cuando exista una conexión con el servidor.</p></div>
-      <div className="estado-vacio">
-        
-        <h2>Aún no hay pedidos</h2><p>Cuando comiences a cotizar, aquí podrás seguir tus solicitudes y sus avances.</p><Link to="/servicios" className="boton boton-principal">Explorar servicios</Link>
+      <div className="encabezado-pagina">
+        <p className="ceja">Mi cuenta</p><h1>Mis pedidos y cotizaciones</h1>
+        <p>Consulta las solicitudes que enviaste a THAIGAX.</p>
       </div>
+      {cargando && <p role="status">Consultando tus solicitudes…</p>}
+      {error && <p className="aviso-google" role="alert">{error}</p>}
+      {!cargando && !error && solicitudes.length > 0 && (
+        <div className="lista-solicitudes">
+          {solicitudes.map((solicitud) => (
+            <article className="panel-simple" key={solicitud.id}>
+              <div className="encabezado-seccion">
+                <div>
+                  <p className="ceja">Solicitud {solicitud.id.slice(0, 8)}</p>
+                  <h2>{estados[solicitud.status] || solicitud.status}</h2>
+                </div>
+                <span className="texto-secundario">{new Date(solicitud.createdAt).toLocaleString("es-CL")}</span>
+              </div>
+              {solicitud.items?.length > 0 && (
+                <ul className="lista-entregables">
+                  {solicitud.items.map((item) => <li key={item.id}>{item.titulo}</li>)}
+                </ul>
+              )}
+              {solicitud.message && <p>{solicitud.message}</p>}
+            </article>
+          ))}
+        </div>
+      )}
+      {!cargando && !error && solicitudes.length === 0 && (
+        <div className="estado-vacio">
+          <h2>Aún no has enviado solicitudes</h2>
+          <p>Las solicitudes que envíes desde el carrito aparecerán aquí y quedarán asociadas a tu cuenta.</p>
+          <Link to="/carrito" className="boton boton-principal">Preparar una cotización</Link>
+        </div>
+      )}
     </section>
   );
 }
@@ -573,11 +625,42 @@ export function Favoritos() {
 
 export function Carrito() {
   useTitulo("Carrito");
-  const { carrito, quitarDelCarrito, vaciarCarrito } = useApp();
+  const { carrito, quitarDelCarrito, vaciarCarrito, crearCotizacion } = useApp();
+  const [mensaje, setMensaje] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState("");
+  const [solicitud, setSolicitud] = useState(null);
+
+  async function enviarSolicitud(evento) {
+    evento.preventDefault();
+    setError("");
+    setEnviando(true);
+    try {
+      const creada = await crearCotizacion(mensaje);
+      vaciarCarrito();
+      setSolicitud(creada);
+      setMensaje("");
+    } catch (problema) {
+      setError(problema.message || "No se pudo registrar la solicitud.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
   return (
     <section className="seccion-pagina contenedor">
-      <div className="encabezado-pagina"><p className="ceja">Solicitudes</p><h1>Mi carrito</h1><p>Revisa los servicios que quieres cotizar.</p></div>
-      {carrito.length ? (
+      <div className="encabezado-pagina">
+        <p className="ceja">Solicitudes</p><h1>Mi carrito</h1>
+        <p>Prepara tu solicitud. No se realiza ningún cobro al enviarla.</p>
+      </div>
+      {solicitud && (
+        <div className="aviso-demostracion" role="status">
+          <strong>Solicitud registrada correctamente.</strong>
+          <p>Tu número de solicitud es {solicitud.id}. Ya quedó guardada en tu cuenta.</p>
+          <Link className="boton boton-secundario" to="/mis-pedidos">Ver mis solicitudes</Link>
+        </div>
+      )}
+      {carrito.length > 0 ? (
         <div className="carrito-contenido">
           <div className="lista-carrito">
             {carrito.map((item) => (
@@ -588,18 +671,31 @@ export function Carrito() {
             ))}
           </div>
           <aside className="panel-resumen">
-            <h2>Resumen</h2><p>{carrito.length} {carrito.length === 1 ? "servicio seleccionado" : "servicios seleccionados"}</p>
+            <h2>Resumen</h2>
+            <p>{carrito.length} {carrito.length === 1 ? "servicio seleccionado" : "servicios seleccionados"}</p>
             <strong className="precio-por-cotizar">A cotizar</strong>
-            <p className="texto-secundario">El importe definitivo dependerá de una propuesta aceptada. No se realiza ningún cobro en este hito.</p>
-            <button className="boton boton-principal w-100" type="button" onClick={vaciarCarrito}>Vaciar lista</button>
+            <p className="texto-secundario">El equipo revisará el alcance y responderá por esta solicitud.</p>
           </aside>
         </div>
       ) : (
         <div className="estado-vacio">
-          
-          <h2>Tu lista está vacía</h2><p>Agrega los servicios que quieras revisar o cotizar más adelante.</p><Link to="/servicios" className="boton boton-principal">Ir al catálogo</Link>
+          <h2>Solicitud personalizada</h2>
+          <p>Cuéntanos qué necesitas, incluso cuando todavía no haya un servicio publicado en el catálogo.</p>
         </div>
       )}
+      <form className="panel-simple mt-4" onSubmit={enviarSolicitud}>
+        <label className="campo-formulario">
+          <span>Cuéntanos qué necesitas (opcional si seleccionaste servicios)</span>
+          <textarea rows="5" maxLength="4000" value={mensaje}
+            onChange={(evento) => setMensaje(evento.target.value)}
+            placeholder="Describe el objetivo, el alcance aproximado y cualquier detalle importante." />
+        </label>
+        {error && <p className="aviso-google" role="alert">{error}</p>}
+        <button className="boton boton-principal" type="submit" disabled={enviando || (!carrito.length && mensaje.trim().length < 20)}>
+          {enviando ? "Enviando solicitud…" : "Enviar solicitud de cotización"}
+        </button>
+        <p className="texto-secundario texto-pequeno mt-2">Al enviar, la solicitud y sus servicios seleccionados quedarán guardados en el servidor y asociados a tu cuenta.</p>
+      </form>
     </section>
   );
 }
