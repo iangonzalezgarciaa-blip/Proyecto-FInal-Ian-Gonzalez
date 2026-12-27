@@ -8,16 +8,23 @@ THAIGAX conecta personas y empresas con profesionales mediante una experiencia c
 
 ## Estado del proyecto
 
-- **Hito 1 — planificación y diseño:** documentación de alcance, interfaz, navegación, datos, API y seguridad.
+- **Hito 1 — planificación y diseño:** documentación de alcance, interfaz, navegación, modelo de datos, API y seguridad.
 - **Hito 2 — frontend:** aplicación React/Vite adaptable, navegación, páginas corporativas, Context API y formularios.
-- **Hito 3 — backend:** API REST con Express y PostgreSQL, autenticación JWT, autorización por perfiles, controles de seguridad y pruebas de integración. El código consolidado se mantiene en `main`.
-- **Validación automática:** instalación reproducible, auditoría de dependencias, lint, migraciones PostgreSQL, pruebas de API y compilación frontend mediante GitHub Actions.
+- **Hito 3 — backend:** API REST con Express y PostgreSQL, autenticación JWT, autorización por perfiles, controles de seguridad y pruebas de integración.
+- **Hito 4 — integración y despliegue:** cliente, API y PostgreSQL conectados en producción; una cotización real enviada desde la interfaz fue persistida y consultada desde la cuenta.
+- **Rama activa:** `main`. El repositorio mantiene una única rama de trabajo.
+- **Validación automática:** instalación reproducible, auditoría de dependencias, lint, migraciones PostgreSQL, 31 pruebas de API y compilación frontend mediante GitHub Actions.
 
-## Vista previa
+## Despliegue de producción
 
-**[Abrir la vista previa pública de THAIGAX](https://thaigax-hito3-preview.vercel.app)**.
+- **Aplicación cliente:** [https://thaigax-hito3-preview.vercel.app](https://thaigax-hito3-preview.vercel.app)
+- **API:** [https://thaigax-api.vercel.app](https://thaigax-api.vercel.app)
+- **Health de la API:** [https://thaigax-api.vercel.app/api/v1/health](https://thaigax-api.vercel.app/api/v1/health)
+- **Base de datos:** Neon PostgreSQL 16, región AWS São Paulo; 8 migraciones aplicadas y 20 tablas públicas.
+- El frontend reescribe `/api/v1/*` hacia la API HTTPS. Las cookies, el origen permitido y CSRF se validan en el mismo flujo de producción.
+- Los dos proyectos Vercel se despliegan desde `main` y su destino configurado es `production`. El nombre histórico del proyecto de frontend incluye “preview”, pero su deployment target actual es `production`.
 
-La vista previa permite revisar la identidad visual, la navegación y las pantallas del frontend. Es un entorno de demostración: todavía no incluye un backend público ni una base de datos de producción. Registro, inicio de sesión y datos persistentes requieren que se configure y despliegue la API. La URL muestra el frontend construido desde la rama `hito-3-backend`.
+
 
 ## Funcionalidades implementadas
 
@@ -53,7 +60,7 @@ La implementación cubre los niveles máximos descritos en los seis criterios de
 | Autenticación y autorización JWT | El servidor firma, devuelve y verifica JWT; comprueba sesión activa, perfiles y permisos. | 2/2 |
 | CORS | Middleware `cors` con lista explícita de orígenes permitidos y credenciales. | 1/1 |
 | Middlewares de credenciales y cabeceras | Autenticación Bearer, autorización por perfil y protección CSRF para operaciones con cookies. | 2/2 |
-| Pruebas de API REST | 28 pruebas de integración con Supertest sobre PostgreSQL, verificando rutas y distintos códigos HTTP. | 1/1 |
+| Pruebas de API REST | 31 pruebas de integración con Supertest sobre PostgreSQL, verificando rutas y distintos códigos HTTP. | 1/1 |
 | **Total de la pauta** | **Cobertura técnica dirigida al nivel máximo de cada criterio.** | **10/10** |
 
 La tabla describe la evidencia implementada; la calificación final corresponde a la evaluación académica. El resultado de CI debe revisarse en el enlace de GitHub Actions, no inferirse solo desde este README.
@@ -66,7 +73,7 @@ La tabla describe la evidencia implementada; la calificación final corresponde 
 | Servidor | Node.js 26+, Express 5, JWT, Argon2id, Zod y Supertest |
 | Base de datos | PostgreSQL 16+ y `pg` |
 | Calidad | ESLint, npm audit, GitHub Actions y pruebas de integración |
-| Despliegue visual | Vercel (preview del frontend) |
+| Despliegue | Vercel (cliente y API en producción) y Neon PostgreSQL 16 |
 
 ## Requisitos
 
@@ -160,7 +167,11 @@ La implementación no equivale a una certificación ni a una auditoría externa.
 
 ## Funciones todavía no habilitadas
 
-En el catálogo de servicios aún están pendientes los flujos transaccionales de contratación y cotización, además de mensajería, recuperación de contraseña, verificación de correo y MFA. THAIGAX Shop ya contiene un circuito de órdenes de prueba en el backend, pero no tiene API pública ni pagos reales habilitados. Google OAuth requiere registrar y configurar un cliente propio en Google Cloud. No se deben publicar datos de demostración como servicios reales ni almacenar datos de tarjetas.
+La creación y consulta de solicitudes de cotización ya está habilitada y persiste en PostgreSQL para la cuenta autenticada. El carrito funciona como borrador local hasta que el usuario envía la solicitud; después, la solicitud queda asociada a su cuenta y aparece en «Mis pedidos y cotizaciones».
+
+Siguen pendientes los pagos reales, contratación transaccional, mensajería, recuperación de contraseña, verificación de correo y MFA. Google OAuth requiere configurar un cliente propio en Google Cloud. THAIGAX Shop permanece separado: sus rutas de marketplace existen, pero el checkout y Mercado Pago continúan deshabilitados hasta completar las revisiones legales, tributarias y técnicas. No se deben publicar datos demostrativos como ofertas reales ni almacenar datos de tarjetas.
+
+
 
 ## Documentación
 
@@ -184,13 +195,39 @@ En el catálogo de servicios aún están pendientes los flujos transaccionales d
 
 ## Hito 4 — integración y despliegue
 
-La API está preparada para Docker en backend/Dockerfile y para el despliegue en Render mediante render.yaml. El workflow .github/workflows/validar-backend.yml valida instalación, auditorías, lint, migraciones PostgreSQL, pruebas de integración, build frontend, sintaxis del Blueprint y construcción Docker. La publicación pública del backend y PostgreSQL aún requiere conectar las cuentas de Render y Neon, configurar DATABASE_URL y CORS_ORIGINS, ejecutar las migraciones en la base online y verificar persistencia desde el cliente. El frontend actual está publicado como vista previa Vercel; aún falta incorporar el proxy /api/v1 con la URL real del backend y desplegar la versión integrada. Consulta la [rúbrica oficial](documentacion/rubrica-oficial-hito-4.md) y el [checklist del Hito 4](documentacion/lista-comprobacion-hito-4.md). No se debe presentar el preview frontend como un despliegue integral.
+El Hito 4 está implementado y verificado en producción:
+
+| Criterio de las instrucciones | Evidencia |
+|---|---|
+| Deploy de la aplicación cliente | Frontend público HTTPS en Vercel; deployment `READY`, target `production`. |
+| Deploy de la aplicación backend | API pública HTTPS en Vercel; deployment `READY`, target `production`; health check conectado a PostgreSQL. |
+| Deploy de la base de datos | Neon PostgreSQL 16 en línea, 8 migraciones aplicadas y 20 tablas públicas. |
+| Integración cliente-backend | Proxy productivo `/api/v1`, autenticación, CSRF y rutas protegidas; una cotización real llegó desde la interfaz y quedó persistida. |
+
+### Prueba real de persistencia
+
+El 27 de diciembre de 2026 se envió una solicitud personalizada desde el carrito de THAIGAX. La pantalla «Mis pedidos y cotizaciones» mostró la solicitud y su estado «Recibida». La consulta independiente a Neon confirmó el registro `D968B22D`, el mensaje «quiero una web», estado interno `submitted`, cero ítems de servicio (solicitud libre) y un evento de auditoría `quote.submitted`. No se creó una fila ficticia para la demostración.
+
+### Pruebas automatizadas y despliegue
+
+El workflow de backend ejecuta instalación limpia, auditoría, lint, migraciones sobre PostgreSQL, pruebas de integración, build del frontend, validación de YAML y construcción Docker. El smoke test de producción comprueba la API directa, el proxy del frontend, cookies/CSRF, cierre de sesión, protección de la ruta de cotizaciones y catálogo público. Los estados y enlaces están en [GitHub Actions](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions).
+
+### Entrega
+
+- [Abrir aplicación cliente](https://thaigax-hito3-preview.vercel.app)
+- [Abrir API y health check](https://thaigax-api.vercel.app/api/v1/health)
+- [Consultar checklist y evidencia del Hito 4](documentacion/lista-comprobacion-hito-4.md)
+- [Consultar transcripción de la rúbrica](documentacion/rubrica-oficial-hito-4.md)
+
+**Nota sobre el puntaje:** las instrucciones suman 10 puntos (2 + 2 + 2 + 4), pero la tabla de evaluación muestra un máximo de 3 puntos para integración y, por tanto, suma 9. Se implementó el nivel máximo que la tabla describe en todos sus criterios. La institución debe aclarar el punto de diferencia; no sería honesto prometer una nota numérica que la propia pauta no distribuye de manera consistente.
 
 ## Repositorio y validaciones
 
-- [Código del Hito 3](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/tree/hito-3-backend)
-- [Historial de commits](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/commits/hito-3-backend)
-- [GitHub Actions](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml)
+- [Repositorio THAIGAX — rama main](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/tree/main)
+- [Commits de main](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/commits/main)
+- [Workflow de backend](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml)
+- [Workflow de frontend](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-frontend.yml)
+
 
 
 ## THAIGAX Shop — marketplace de productos
@@ -206,7 +243,7 @@ La tienda es un canal separado del catálogo de servicios. Ofrece un portal púb
 - Comisión: **0,5% del precio del producto por venta efectiva**, más IVA aplicable sobre la comisión; despacho separado y excluido de la base de comisión actual.
 - Integración técnica prevista: Mercado Pago Split 1:1 mediante OAuth, tokens cifrados y webhook HMAC. PayPal no está conectado.
 
-**Límite actual:** la vista previa muestra el frontend, pero aún no existe API pública ni PostgreSQL público. Las credenciales de Mercado Pago no están configuradas y el checkout permanece deshabilitado. La revisión tributaria es manual; no existe conexión automática al SII, emisión de DTE ni reembolso automático.
+**Límite actual:** la API y PostgreSQL de THAIGAX sí están desplegados en producción. El módulo Shop usa esa infraestructura, pero las credenciales de Mercado Pago no están configuradas y el checkout permanece deshabilitado. La revisión tributaria es manual; no existe conexión automática al SII, emisión de DTE ni reembolso automático.
 
 Documentación: [Borrador de vendedores](documentacion/09-acuerdo-vendedores-thaigax-shop.md), [Borrador de compradores](documentacion/10-condiciones-compradores-thaigax-shop.md), [Checklist legal/tributario](documentacion/11-cumplimiento-legal-marketplace-chile.md), [matriz de habilitación](documentacion/12-matriz-cierre-produccion-y-legal.md).
 
