@@ -92,7 +92,7 @@ npm run lint
 npm test
 ```
 
-La suite contiene 31 pruebas con Node.js Test Runner y Supertest. Comprueba, entre otros escenarios, health check, inicialización CSRF, registro, login, JWT, CORS, autorización, renovación/reutilización de refresh tokens, cierre de sesión, revisión profesional y favoritos entre cuentas.
+La suite contiene 35 pruebas con Node.js Test Runner y Supertest. Comprueba, entre otros escenarios, health check, inicialización CSRF, registro, login, JWT, CORS, autorización, renovación/reutilización de refresh tokens, cierre de sesión, revisión profesional y favoritos entre cuentas.
 
 Las pruebas requieren una base PostgreSQL exclusiva. La suite elimina los usuarios antes de cada prueba; no uses una base con información real.
 
