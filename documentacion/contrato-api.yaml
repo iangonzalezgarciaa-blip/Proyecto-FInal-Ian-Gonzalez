@@ -389,7 +389,7 @@ paths:
           $ref: "#/components/responses/Error"
         default:
           $ref: "#/components/responses/Error"
-patch:
+    patch:
       tags: [Catálogo]
       summary: Actualizar una publicación propia
       description: Solo propietario o administrador. La API verifica la propiedad en el servidor.
