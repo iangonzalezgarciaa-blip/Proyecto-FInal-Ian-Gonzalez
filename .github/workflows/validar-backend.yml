@@ -97,6 +97,7 @@ jobs:
         run: npm run build
 
       - name: Validate Render Blueprint and OpenAPI YAML
-        run: ruby -e "require 'yaml'; YAML.parse_file('render.yaml'); contract = YAML.load_file('documentacion/contrato-api.yaml'); abort 'OpenAPI must declare /quotes and /quotes/{id}' unless contract.fetch('paths').key?('/quotes') && contract.fetch('paths').key?('/quotes/{id}')"
+        run: |
+          ruby -e 'require "yaml"; YAML.parse_file("render.yaml"); begin; contract = YAML.load_file("documentacion/contrato-api.yaml"); abort "OpenAPI must declare /quotes and /quotes/{id}" unless contract.fetch("paths").key?("/quotes") && contract.fetch("paths").key?("/quotes/{id}"); rescue Psych::SyntaxError => error; abort "Invalid OpenAPI YAML at line #{error.line}, column #{error.column}: #{error.problem}"; end'
       - name: Build production API container
         run: docker build --pull --file backend/Dockerfile --tag thaigax-api:${{ github.sha }} backend
