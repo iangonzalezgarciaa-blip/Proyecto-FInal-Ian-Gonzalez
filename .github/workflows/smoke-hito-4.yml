@@ -88,10 +88,22 @@ jobs:
         run: |
           set -euo pipefail
           url="https://thaigax-hito3-preview.vercel.app/api/v1/quotes"
-          status="$(curl --silent --show-error --location --max-time 20 \
-            --output /tmp/thaigax-quotes.json --write-out '%{http_code}' "$url" || true)"
-          test "$status" = "401"
-          grep -Eq '"NO_AUTENTICADO"' /tmp/thaigax-quotes.json
+          passed=false
+          for attempt in $(seq 1 12); do
+            status="$(curl --silent --show-error --location --max-time 20 \
+              --output /tmp/thaigax-quotes.json --write-out '%{http_code}' "$url" || true)"
+            code="$(node -e "try { const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); process.stdout.write(d?.error?.code || '') } catch {}" /tmp/thaigax-quotes.json)"
+            if [ "$status" = "401" ] && [ "$code" = "NO_AUTENTICADO" ]; then
+              passed=true
+              break
+            fi
+            echo "Cotizaciones: intento $attempt/12; HTTP $status; código $code"
+            sleep 5
+          done
+          if [ "$passed" != "true" ]; then
+            cat /tmp/thaigax-quotes.json || true
+            exit 1
+          fi
           echo "Ruta de cotizaciones autenticada: OK (HTTP 401 sin sesión)"
 
       - name: Verificar catálogo público conectado a PostgreSQL
