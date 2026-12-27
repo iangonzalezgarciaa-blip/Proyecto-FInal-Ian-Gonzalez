@@ -4,8 +4,8 @@ info:
   version: 0.3.0
   description: >
     Contrato de las rutas actualmente implementadas en Express.
-    Pedidos, pagos, opiniones, comunidad persistente y atención privada
-    permanecen planificados y no forman parte de esta versión de la API.
+    Solicitudes de cotización de servicios profesionales están implementadas.
+    Contratación, pagos, opiniones, comunidad y atención privada siguen planificados.
 servers:
   - url: /api/v1
     description: Ruta base versionada.
@@ -14,6 +14,7 @@ tags:
   - name: Autenticación
   - name: Catálogo
   - name: Favoritos
+  - name: Cotizaciones
   - name: Administración
   - name: Marketplace
 paths:
@@ -513,6 +514,90 @@ patch:
         "400":
           $ref: "#/components/responses/Error"
         "401":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /quotes:
+    get:
+      tags: [Cotizaciones]
+      summary: Listar cotizaciones de la cuenta autenticada
+      description: Devuelve hasta 100 solicitudes propias en orden descendente de creación.
+      security:
+        - BearerAccess: []
+      responses:
+        "200":
+          description: Solicitudes propias.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaListaCotizaciones"
+        "401":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Cotizaciones]
+      summary: Crear solicitud de cotización
+      description: Requiere sesión y CSRF. La solicitud, sus ítems y el evento de auditoría se escriben en una transacción. Si no hay ítems, el mensaje requiere al menos 10 caracteres. No genera cobros.
+      security:
+        - BearerAccess: []
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NuevaCotizacion"
+      responses:
+        "201":
+          description: Solicitud persistida.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaCotizacion"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /quotes/{id}:
+    get:
+      tags: [Cotizaciones]
+      summary: Consultar una cotización propia
+      description: Solo el propietario puede consultar el detalle. Un registro de otra cuenta responde 404.
+      security:
+        - BearerAccess: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Detalle de la solicitud propia.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaCotizacion"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
           $ref: "#/components/responses/Error"
         default:
           $ref: "#/components/responses/Error"
@@ -1425,6 +1510,71 @@ components:
         data:
           type: array
           items: { $ref: "#/components/schemas/Servicio" }
+        meta:
+          type: object
+    NuevoItemCotizacion:
+      type: object
+      additionalProperties: false
+      required: [title]
+      properties:
+        serviceId:
+          type: string
+          maxLength: 64
+          description: UUID del servicio publicado, cuando corresponda. Los IDs históricos que no sean UUID pueden conservarse como snapshot sin FK.
+        title:
+          type: string
+          minLength: 3
+          maxLength: 120
+    NuevaCotizacion:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          maxItems: 20
+          default: []
+          items:
+            $ref: "#/components/schemas/NuevoItemCotizacion"
+        message:
+          type: string
+          maxLength: 4000
+          default: ""
+      description: Si items está vacío u omitido, message debe tener al menos 10 caracteres.
+    ItemCotizacion:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        serviceId: { type: string, format: uuid, nullable: true }
+        titulo: { type: string }
+        categoria: { type: string, nullable: true }
+        resumen: { type: string, nullable: true }
+    Cotizacion:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        status:
+          type: string
+          enum: [submitted, in_review, quoted, accepted, rejected, cancelled]
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemCotizacion"
+    RespuestaCotizacion:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/Cotizacion"
+        meta:
+          type: object
+    RespuestaListaCotizaciones:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Cotizacion"
         meta:
           type: object
     RevisionProfesional:
