@@ -389,6 +389,8 @@ paths:
           $ref: "#/components/responses/Error"
         default:
           $ref: "#/components/responses/Error"
+
+  /services/{id}:
     patch:
       tags: [Catálogo]
       summary: Actualizar una publicación propia
@@ -397,7 +399,7 @@ paths:
         - BearerAccess: []
       parameters:
         - in: path
-          name: slug
+          name: id
           required: true
           schema:
             type: string
@@ -432,7 +434,7 @@ paths:
         - BearerAccess: []
       parameters:
         - in: path
-          name: slug
+          name: id
           required: true
           schema:
             type: string
