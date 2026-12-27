@@ -1,8 +1,10 @@
 # Lista de comprobación — Hito 4: integración y despliegue
 
-**Alcance de trabajo del proyecto:** publicar y conectar frontend, API y PostgreSQL; demostrar persistencia real, configuración segura, recuperación y funcionamiento extremo a extremo.
+**Alcance oficial:** integrar y desplegar en internet la aplicación cliente, el backend y la base de datos; probar las funcionalidades desde el cliente y comprobar la persistencia en la base de datos online.
 
-> Este documento traduce el alcance del Hito 4 registrado en 08-continuidad-de-hitos.md y 12-matriz-cierre-produccion-y-legal.md. No reemplaza la rúbrica oficial del curso. La rúbrica académica específica del Hito 4 no está incorporada en el repositorio y debe cotejarse antes de declarar la entrega académicamente completa.
+**Fuentes académicas entregadas:** [instrucciones oficiales](08-continuidad-de-hitos.md) y [transcripción de la rúbrica oficial](rubrica-oficial-hito-4.md).
+
+**Puntaje:** las instrucciones declaran 2 + 2 + 2 + 4 = 10 puntos. La tabla de la rúbrica muestra 0,5 / 1 / 3 puntos para integración (máximo 3); por tanto, la tabla suma 9 puntos. Se conserva la discrepancia sin inventar un punto adicional.
 
 ## 1. Arquitectura que se debe desplegar
 
@@ -27,7 +29,7 @@ La vista previa actual de Vercel solo acredita que el frontend se puede publicar
 
 ## 3. Provisionamiento y secretos — pendiente de infraestructura real
 
-- [ ] Elegir/provisionar proveedor para API y PostgreSQL; confirmar plan y costo antes de crear recursos.
+- [ ] Conectar Render y Neon; usar plan gratuito solo para demostración académica. No contratar ni activar planes pagados sin autorización.
 - [ ] Registrar URL pública estable de la API.
 - [ ] Registrar una base PostgreSQL vacía y exclusiva para THAIGAX; no reutilizar la base de pruebas.
 - [ ] Configurar secretos en el gestor del proveedor; no guardarlos en GitHub ni en archivos versionados.
@@ -110,10 +112,13 @@ La propiedad y configuración DNS del dominio, certificados y control del provee
 
 ## 8. Bloqueos actuales para declarar el Hito 4 terminado
 
-- La rúbrica académica oficial del Hito 4 no está en los archivos del proyecto revisados ni en los archivos adjuntos de esta conversación.
-- El proyecto Vercel actual solo tiene frontend; no hay variables de entorno ni integraciones de base de datos instaladas.
-- No hay API pública ni PostgreSQL de producción conectados.
-- El repositorio no tiene actualmente credenciales de despliegue en GitHub; el vínculo Git del proyecto Vercel tampoco aparece configurado.
-- No se ha confirmado dominio propio ni presupuesto/proveedor para alojar API y base de datos.
+- La rúbrica ya está incorporada en `documentacion/rubrica-oficial-hito-4.md`; se mantiene pendiente aclarar con la institución la diferencia de un punto entre instrucciones y tabla.
+- Vercel tiene un deploy del frontend en estado READY, pero con destino `staging`; el proyecto no está marcado como `live` y no tiene integración Git conectada.
+- El proyecto Vercel no tiene variables de entorno configuradas; tampoco tiene integraciones de base de datos instaladas.
+- No hay API pública ni PostgreSQL online provisionados para THAIGAX.
+- Se incorporó `render.yaml` para crear el backend Docker en Render; faltan la conexión de cuenta, la provisión del proyecto PostgreSQL en Neon y los valores privados de conexión.
+- El cliente usa `/api/v1` como ruta por defecto, pero el `frontend/vercel.json` actual todavía no contiene un proxy de API. Debe añadirse la ruta de proxy cuando exista el hostname público de Render, antes del fallback SPA.
+- El pipeline de GitHub Actions valida API, migraciones, pruebas, build del cliente, Docker y sintaxis YAML; debe comprobarse el resultado de la ejecución disparada por el cambio actual.
+- Los planes gratuitos sirven para una demostración limitada: Render Free suspende servicios inactivos y Render Postgres Free caduca a los 30 días; se eligió Neon Free como base de datos externa para evitar esa caducidad. No se presenta esta arquitectura gratuita como plataforma comercial con SLA.
 
 **Regla de cierre:** no marcar el Hito 4 como completo hasta que las pruebas se ejecuten contra servicios desplegados y la evidencia pública se pueda reproducir. Mantener deshabilitado el checkout del marketplace.
