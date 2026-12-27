@@ -4,13 +4,13 @@
 
 THAIGAX conecta personas y empresas con profesionales mediante una experiencia clara, cercana y confiable. El proyecto está orientado al mercado de Chile y Latinoamérica y utiliza una identidad visual ejecutiva: azul marino, amarillo pastel y superficies claras.
 
-[![Validación continua](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml/badge.svg?branch=hito-3-backend)](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml)
+[![Validación continua](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml/badge.svg?branch=main)](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions/workflows/validar-backend.yml)
 
 ## Estado del proyecto
 
 - **Hito 1 — planificación y diseño:** documentación de alcance, interfaz, navegación, datos, API y seguridad.
 - **Hito 2 — frontend:** aplicación React/Vite adaptable, navegación, páginas corporativas, Context API y formularios.
-- **Hito 3 — backend:** API REST con Express y PostgreSQL, autenticación JWT, autorización por perfiles, controles de seguridad y pruebas de integración. La rama de entrega es [`hito-3-backend`](https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/tree/hito-3-backend).
+- **Hito 3 — backend:** API REST con Express y PostgreSQL, autenticación JWT, autorización por perfiles, controles de seguridad y pruebas de integración. El código consolidado se mantiene en `main`.
 - **Validación automática:** instalación reproducible, auditoría de dependencias, lint, migraciones PostgreSQL, pruebas de API y compilación frontend mediante GitHub Actions.
 
 ## Vista previa
@@ -176,13 +176,15 @@ En el catálogo de servicios aún están pendientes los flujos transaccionales d
 - [Condiciones preliminares para compradores](documentacion/10-condiciones-compradores-thaigax-shop.md)
 - [Revisión legal y tributaria del marketplace](documentacion/11-cumplimiento-legal-marketplace-chile.md)
 - [Matriz de cierre técnico y habilitación legal](documentacion/12-matriz-cierre-produccion-y-legal.md)
+- [Rúbrica oficial del Hito 4](documentacion/rubrica-oficial-hito-4.md)
+- [Checklist del Hito 4](documentacion/lista-comprobacion-hito-4.md)
 - [Contrato OpenAPI 3.1](documentacion/contrato-api.yaml)
 - [README del backend](backend/README.md)
 - [README del frontend](frontend/README.md)
 
 ## Hito 4 — integración y despliegue
 
-La preparación reproducible de contenedor y CI del backend está en backend/Dockerfile y .github/workflows/validar-backend.yml. La publicación pública de API y PostgreSQL sigue pendiente de elegir/provisionar proveedor, configurar secretos, dominio y conexión segura. Consulta la lista de comprobación del Hito 4 en documentacion/lista-comprobacion-hito-4.md; no se debe presentar la vista previa frontend como un despliegue integral.
+La API está preparada para Docker en backend/Dockerfile y para el despliegue en Render mediante render.yaml. El workflow .github/workflows/validar-backend.yml valida instalación, auditorías, lint, migraciones PostgreSQL, pruebas de integración, build frontend, sintaxis del Blueprint y construcción Docker. La publicación pública del backend y PostgreSQL aún requiere conectar las cuentas de Render y Neon, configurar DATABASE_URL y CORS_ORIGINS, ejecutar las migraciones en la base online y verificar persistencia desde el cliente. El frontend actual está publicado como vista previa Vercel; aún falta incorporar el proxy /api/v1 con la URL real del backend y desplegar la versión integrada. Consulta la [rúbrica oficial](documentacion/rubrica-oficial-hito-4.md) y el [checklist del Hito 4](documentacion/lista-comprobacion-hito-4.md). No se debe presentar el preview frontend como un despliegue integral.
 
 ## Repositorio y validaciones
 
