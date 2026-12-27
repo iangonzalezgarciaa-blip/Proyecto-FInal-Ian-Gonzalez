@@ -29,6 +29,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          echo "Verificación para el commit actual de main: $GITHUB_SHA"
           check_health() {
             local url="$1"
             local name="$2"
