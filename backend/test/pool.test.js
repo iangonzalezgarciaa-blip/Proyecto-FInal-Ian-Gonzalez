@@ -11,7 +11,7 @@ test("normaliza sslmode=require a verify-full y conserva otros parámetros", () 
 });
 
 test("normaliza modos TLS heredados que no verifican el hostname", () => {
-  for (const mode of ["prefer", "require", "verify-ca"]) {
+  for (const mode of ["disable", "allow", "prefer", "require", "verify-ca"]) {
     const result = new URL(normalizeDatabaseUrlForTls(
       "postgresql://user:password@db.example.test/thaigax?sslmode=" + mode,
     ));
@@ -20,7 +20,7 @@ test("normaliza modos TLS heredados que no verifican el hostname", () => {
 });
 
 test("conserva verify-full y los modos no relacionados con TLS", () => {
-  for (const mode of ["verify-full", "disable"]) {
+  for (const mode of ["verify-full"]) {
     const result = new URL(normalizeDatabaseUrlForTls(
       "postgresql://user:password@db.example.test/thaigax?sslmode=" + mode,
     ));
