@@ -368,13 +368,14 @@ paths:
         default:
           $ref: "#/components/responses/Error"
 
-  /services/{slug}:
+  /services/{identifier}:
     get:
       tags: [Catálogo]
       summary: Consultar el detalle de un servicio publicado
+      description: Para este método, identifier es el slug público del servicio.
       parameters:
         - in: path
-          name: slug
+          name: identifier
           required: true
           schema:
             type: string
@@ -389,17 +390,15 @@ paths:
           $ref: "#/components/responses/Error"
         default:
           $ref: "#/components/responses/Error"
-
-  /services/{id}:
     patch:
       tags: [Catálogo]
       summary: Actualizar una publicación propia
-      description: Solo propietario o administrador. La API verifica la propiedad en el servidor.
+      description: Para PATCH, identifier es el UUID del servicio. Solo propietario o administrador; la API verifica la propiedad en el servidor.
       security:
         - BearerAccess: []
       parameters:
         - in: path
-          name: id
+          name: identifier
           required: true
           schema:
             type: string
@@ -430,11 +429,12 @@ paths:
     delete:
       tags: [Catálogo]
       summary: Archivar una publicación
+      description: Para DELETE, identifier es el UUID del servicio.
       security:
         - BearerAccess: []
       parameters:
         - in: path
-          name: id
+          name: identifier
           required: true
           schema:
             type: string
