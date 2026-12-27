@@ -2,7 +2,7 @@
 
 ## Alcance
 
-Este contrato describe las rutas que están implementadas en el backend del Hito 3. Las funciones que pertenecen al diseño futuro —pedidos, pagos, paquetes, opiniones, comunidad y atención privada— no se consideran endpoints disponibles hasta que tengan controlador, persistencia y pruebas propias.
+Este contrato describe las rutas implementadas en el backend productivo de THAIGAX para los hitos 3 y 4. Los flujos de contratación, pagos, paquetes, opiniones, comunidad y atención privada que no tengan rutas descritas aquí siguen fuera del alcance operativo.
 
 La especificación OpenAPI 3.1 está en `contrato-api.yaml`. La ruta base es `/api/v1`.
 
@@ -28,6 +28,9 @@ La especificación OpenAPI 3.1 está en `contrato-api.yaml`. La ruta base es `/a
 | GET | `/favorites` | Bearer JWT | Consulta favoritos de la cuenta. |
 | POST | `/favorites` | Bearer JWT | Guarda un servicio publicado como favorito. |
 | DELETE | `/favorites/:serviceId` | Bearer JWT | Elimina un favorito propio. |
+| GET | `/quotes` | Bearer JWT | Lista hasta 100 solicitudes de cotización de la cuenta autenticada. |
+| GET | `/quotes/:id` | Bearer JWT | Consulta el detalle de una solicitud propia; los recursos de otra cuenta devuelven 404. |
+| POST | `/quotes` | Bearer JWT + CSRF | Crea una solicitud, sus snapshots de ítems y el evento de auditoría en una transacción. |
 | GET | `/admin/providers/pending` | Administrador | Lista solicitudes profesionales pendientes. |
 | PATCH | `/admin/providers/:id/review` | Administrador | Aprueba, rechaza o suspende un perfil. |
 
@@ -40,6 +43,17 @@ La especificación OpenAPI 3.1 está en `contrato-api.yaml`. La ruta base es `/a
 - El servidor revoca la familia cuando detecta reutilización de un refresh token sustituido. También invalida los JWT vinculados a esa familia.
 - El endpoint `GET /auth/csrf` establece una cookie CSRF y devuelve el token en JSON. El frontend lo guarda solo en memoria y lo envía en `X-CSRF-Token`; esto permite desplegar frontend y API en dominios distintos sin leer cookies de otro origen. Registro, inicio de sesión, Google, renovación y cierre de sesión exigen el token, la cookie y un `Origin` permitido.
 - La cookie de producción utiliza el prefijo `__Secure-`; requiere HTTPS.
+
+## Solicitudes de cotización de servicios profesionales
+
+La migración 008 crea `quote_requests` y `quote_request_items`. El flujo activo no cobra ni crea un pedido pagado: registra una solicitud que el equipo puede revisar posteriormente.
+
+- `GET /quotes`: devuelve las últimas 100 solicitudes de la cuenta autenticada, ordenadas desde la más reciente.
+- `GET /quotes/:id`: devuelve detalle solo si el identificador pertenece a la cuenta autenticada. Un UUID de otra cuenta se trata como no encontrado.
+- `POST /quotes`: requiere Bearer JWT y CSRF. Crea la solicitud, los ítems (si existen) y el evento `quote.submitted` dentro de una transacción PostgreSQL.
+- Cuerpo: `items` admite hasta 20 entradas con `title` (3–120 caracteres) y `serviceId` opcional. `message` admite hasta 4000 caracteres.
+- Sin ítems, el mensaje debe tener al menos 10 caracteres. Los IDs UUID de servicios se validan contra servicios publicados y categorías activas; los elementos heredados que no sean UUID conservan su título en el snapshot sin referencia al servicio.
+- Estados almacenados: `submitted`, `in_review`, `quoted`, `accepted`, `rejected` y `cancelled`.
 
 ## Perfiles profesionales
 
@@ -72,9 +86,9 @@ Las respuestas correctas siguen la estructura `{ data, meta }`. Los errores sigu
 
 ## Funciones planificadas, aún no expuestas
 
-Las siguientes funciones siguen en el alcance del proyecto, pero no deben consumirse como API real hasta implementar sus tablas, validaciones, control de acceso y pruebas:
+Las siguientes funciones siguen en el alcance futuro y no deben consumirse como API real hasta implementar sus tablas, validaciones, control de acceso y pruebas:
 
-- Solicitudes de cotización, pedidos, elementos de pedido y seguimiento.
+- Aceptación de una cotización, contratación, pedidos de servicios profesionales, elementos contratados y seguimiento.
 - Paquetes y entregables detallados de cada servicio.
 - Integración de pagos externa. No se guardan datos de tarjeta.
 - Reseñas vinculadas a pedidos completados.
@@ -107,4 +121,4 @@ Todas bajo `/api/v1`.
 
 Órdenes y datos de despacho del Shop están persistidos. El checkout requiere `MARKETPLACE_CHECKOUT_ENABLED` y `MARKETPLACE_LEGAL_REVIEWED`; ambos son false por defecto. Mercado Pago Split 1:1 es la primera integración prevista; PayPal no está conectado. La comisión es 0,5% del precio del producto más IVA aplicable sobre la comisión, despacho excluido de la base actual.
 
-La revisión tributaria es manual: un administrador confirma que revisó antecedentes originales y se registra su UUID y fecha. No existe integración automática SII, storage de certificados, emisión de DTE, conciliación ni reembolso automático de `refund_required`. Cotizaciones/pedidos del catálogo de servicios profesionales siguen planificados y son distintos de las órdenes del Shop.
+La revisión tributaria es manual: un administrador confirma que revisó antecedentes originales y se registra su UUID y fecha. No existe integración automática SII, storage de certificados, emisión de DTE, conciliación ni reembolso automático de `refund_required`. Las solicitudes de cotización de servicios profesionales sí están implementadas en `/quotes`; la contratación y los pedidos que podrían derivarse de una cotización siguen planificados y son distintos de las órdenes del Shop.
