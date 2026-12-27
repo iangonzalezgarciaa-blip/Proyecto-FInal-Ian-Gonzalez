@@ -229,8 +229,8 @@ export function AppProvider({ children }) {
 
   const crearCotizacion = useCallback(async (mensaje = "") => {
     if (!tokenAcceso) throw new Error("Debes iniciar sesión para enviar una solicitud.");
-    if (!local.carrito.length && mensaje.trim().length < 20) {
-      throw new Error("Describe tu necesidad en al menos 20 caracteres.");
+    if (!local.carrito.length && mensaje.trim().length < 10) {
+      throw new Error("Describe tu necesidad en al menos 10 caracteres.");
     }
     const items = local.carrito.map((item) => ({
       serviceId: String(item.id),
