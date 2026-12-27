@@ -29,7 +29,8 @@ La vista previa actual de Vercel solo acredita que el frontend se puede publicar
 
 ## 3. Provisionamiento y secretos — pendiente de infraestructura real
 
-- [ ] Conectar Render y Neon; usar plan gratuito solo para demostración académica. No contratar ni activar planes pagados sin autorización.
+- [x] Conectar Neon y crear PostgreSQL 16 gratuito en São Paulo (AWS South America East 1). Proyecto: `thaigax-hito4` (`quiet-sun-93273569`), rama `main`, base `thaigax`.
+- [ ] Conectar Render y crear el servicio Docker gratuito; no contratar ni activar planes pagados sin autorización.
 - [ ] Registrar URL pública estable de la API.
 - [ ] Registrar una base PostgreSQL vacía y exclusiva para THAIGAX; no reutilizar la base de pruebas.
 - [ ] Configurar secretos en el gestor del proveedor; no guardarlos en GitHub ni en archivos versionados.
@@ -75,9 +76,12 @@ La propiedad y configuración DNS del dominio, certificados y control del provee
 
 ## 5. Secuencia de despliegue
 
-- [ ] Crear PostgreSQL de producción y restringir su acceso de red.
+- [x] Crear PostgreSQL online en Neon (plan Free, proyecto `quiet-sun-93273569`, región `aws-sa-east-1`). No es una base comercial con SLA.
+- [x] Ejecutar y verificar las siete migraciones SQL versionadas en la rama `main` de Neon; registro `schema_migrations` confirma 7/7 y catálogo confirma 18 tablas.
+- [ ] Configurar restricciones de red y credenciales de aplicación para el servicio backend.
 - [ ] Guardar secretos en el proveedor de API.
-- [ ] Ejecutar npm run db:migrate una sola vez contra la base de destino; revisar el resultado de las siete migraciones.
+- [x] Ejecutar las siete migraciones en PostgreSQL online; verificadas en `schema_migrations`.
+- [ ] Automatizar `npm run db:migrate` durante el despliegue o desde el procedimiento controlado del backend.
 - [ ] Desplegar la API desde backend/Dockerfile.
 - [ ] Verificar GET /api/v1/health y la conexión TLS a PostgreSQL.
 - [ ] Crear/configurar el administrador mediante npm run admin:bootstrap usando variables temporales; retirarlas inmediatamente después.
@@ -112,13 +116,11 @@ La propiedad y configuración DNS del dominio, certificados y control del provee
 
 ## 8. Bloqueos actuales para declarar el Hito 4 terminado
 
-- La rúbrica ya está incorporada en `documentacion/rubrica-oficial-hito-4.md`; se mantiene pendiente aclarar con la institución la diferencia de un punto entre instrucciones y tabla.
-- Vercel tiene un deploy del frontend en estado READY, pero con destino `staging`; el proyecto no está marcado como `live` y no tiene integración Git conectada.
-- El proyecto Vercel no tiene variables de entorno configuradas; tampoco tiene integraciones de base de datos instaladas.
-- No hay API pública ni PostgreSQL online provisionados para THAIGAX.
-- Se incorporó `render.yaml` para crear el backend Docker en Render; faltan la conexión de cuenta, la provisión del proyecto PostgreSQL en Neon y los valores privados de conexión.
-- El cliente usa `/api/v1` como ruta por defecto, pero el `frontend/vercel.json` actual todavía no contiene un proxy de API. Debe añadirse la ruta de proxy cuando exista el hostname público de Render, antes del fallback SPA.
-- El pipeline de GitHub Actions valida API, migraciones, pruebas, build del cliente, Docker y sintaxis YAML; debe comprobarse el resultado de la ejecución disparada por el cambio actual.
-- Los planes gratuitos sirven para una demostración limitada: Render Free suspende servicios inactivos y Render Postgres Free caduca a los 30 días; se eligió Neon Free como base de datos externa para evitar esa caducidad. No se presenta esta arquitectura gratuita como plataforma comercial con SLA.
-
-**Regla de cierre:** no marcar el Hito 4 como completo hasta que las pruebas se ejecuten contra servicios desplegados y la evidencia pública se pueda reproducir. Mantener deshabilitado el checkout del marketplace.
+**Actualización verificada el 27 de diciembre de 2026:**
+- Neon: organización gratuita conectada; proyecto PostgreSQL 16 `thaigax-hito4`, ID `quiet-sun-93273569`, región São Paulo. Las siete migraciones están aplicadas y se verificaron 18 tablas.
+- GitHub Actions: ejecución `52082735935` aprobada para el commit de validación `7d64e674031454901c2333904369403bc97d64a7`. Incluye instalación, auditorías, lint, migraciones/pruebas PostgreSQL, build frontend, validación YAML y build Docker.
+- Render: la conexión de la aplicación sigue sin estar activa (`installed=false`); no hay servicio API creado.
+- Vercel: el proyecto `thaigax-hito3-preview` conserva una publicación READY de tipo `staging`; el proyecto no está `live`, carece de integración Git enlazada y no tiene variables de entorno configuradas.
+- No hay todavía URL HTTPS pública de API ni proxy de `/api/v1` desde el cliente al backend.
+- No se han ejecutado pruebas de extremo a extremo desde el navegador contra el backend y PostgreSQL online.
+- Las funciones de backup/restore y monitorización de producción no están demostradas.
