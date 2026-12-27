@@ -602,6 +602,7 @@ test("las solicitudes de cotización requieren autenticación y protección CSRF
 
   const account = await register();
   const missingCsrf = await api.post("/api/v1/quotes")
+    .set("Origin", "http://localhost:5173")
     .set("Authorization", "Bearer " + account.body.data.accessToken)
     .send({ items: [{ serviceId: "servicio-local", title: "Diseño gráfico" }] });
   assert.equal(missingCsrf.status, 403);
