@@ -65,7 +65,7 @@ Esta comprobación no utiliza una fila de demostración ni datos introducidos ma
 
 ## CI y smoke tests
 
-- Backend CI: ejecución **52092659586**, commit `5770fa0e1ea99cf06bd2da229e598e9e83900d8e`, resultado `success`. La suite del backend tiene 31 pruebas; el workflow incluye instalación limpia, audit, lint, migraciones PostgreSQL, API tests, build frontend, validación YAML y Docker build.
+- Backend CI: ejecución **52092659586**, commit `5770fa0e1ea99cf06bd2da229e598e9e83900d8e`, resultado `success`. La suite del backend tiene 35 pruebas; el workflow incluye instalación limpia, audit, lint, migraciones PostgreSQL, API tests, build frontend, validación YAML y Docker build.
 - Frontend CI: ejecución **52092654566**, resultado `success` para el código de frontend anterior al último ajuste de validación del mensaje; el deployment de frontend del commit `5770fa0` terminó `READY`.
 - Smoke test producción: ejecución **52092642439**, resultado `success`. Verifica API directa y por proxy, CORS, cookie y flujo CSRF/logout, ruta de cotizaciones protegida y catálogo. Se ejecutó antes del último cambio de texto de validación del formulario; la posterior prueba real desde la interfaz y consulta Neon confirmó el flujo de cotización nuevo.
 - Acciones: https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions
