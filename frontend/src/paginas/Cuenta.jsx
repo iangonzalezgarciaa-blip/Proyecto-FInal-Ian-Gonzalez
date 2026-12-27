@@ -634,6 +634,10 @@ export function Carrito() {
   async function enviarSolicitud(evento) {
     evento.preventDefault();
     setError("");
+    if (!carrito.length && mensaje.trim().length < 10) {
+      setError("Escribe al menos 10 caracteres para describir lo que necesitas.");
+      return;
+    }
     setEnviando(true);
     try {
       const creada = await crearCotizacion(mensaje);
@@ -691,7 +695,8 @@ export function Carrito() {
             placeholder="Describe el objetivo, el alcance aproximado y cualquier detalle importante." />
         </label>
         {error && <p className="aviso-google" role="alert">{error}</p>}
-        <button className="boton boton-principal" type="submit" disabled={enviando || (!carrito.length && mensaje.trim().length < 20)}>
+        <p className="texto-secundario texto-pequeno">Si no seleccionaste servicios, escribe al menos 10 caracteres para explicar tu necesidad.</p>
+        <button className="boton boton-principal" type="submit" disabled={enviando}>
           {enviando ? "Enviando solicitud…" : "Enviar solicitud de cotización"}
         </button>
         <p className="texto-secundario texto-pequeno mt-2">Al enviar, la solicitud y sus servicios seleccionados quedarán guardados en el servidor y asociados a tu cuenta.</p>
