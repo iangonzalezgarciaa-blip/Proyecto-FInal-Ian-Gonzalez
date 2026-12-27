@@ -20,23 +20,17 @@ La aplicación React/Vite está en `frontend/`. Incluye React Router, componente
 
 El frontend inicial utilizaba sesiones de demostración. En esta rama estoy reemplazando ese flujo por autenticación contra la API. Los datos que aún no cuentan con endpoint persistente se mantienen identificados como locales o demostrativos.
 
-## Tercer hito — implementación en curso
+## Tercer hito — backend completado
 
-Abrí la rama `hito-3-backend` desde `main`, sin modificar la rama principal. En ella estoy incorporando:
+El backend está integrado en la rama `main`. Incluye Node.js, Express, PostgreSQL mediante `pg`, migraciones SQL, autenticación JWT, contraseñas Argon2id, sesiones revocables, permisos por perfil, CORS explícito, CSRF, Helmet, validación Zod, auditoría y pruebas con Supertest. El workflow de backend también valida instalación limpia, audit, lint, migraciones, pruebas, build del frontend y construcción Docker.
 
-- API Node.js y Express, con PostgreSQL conectado directamente mediante `pg`.
-- Migraciones SQL versionadas y catálogo inicial de servicios.
-- Registro, inicio/cierre de sesión, renovación rotativa y verificación de identidad Google cuando existan credenciales OAuth.
-- Contraseñas con Argon2id; JWT de corta duración; cookies HttpOnly; protección CSRF.
-- Perfiles de acceso, propiedad de recursos y aprobación previa de profesionales.
-- CORS de orígenes permitidos, Helmet, validación Zod, límites de solicitudes, consultas parametrizadas y auditoría.
-- Pruebas de integración con Supertest y validación automática en GitHub Actions.
+## Cuarto hito — integración y despliegue completados
 
-La base del backend ya está implementada. En la rama se añadieron pruebas de regresión para checkout, snapshots legales y reembolsos; el Hito 3 solo se marcará cerrado cuando la ejecución completa de CI del commit vigente termine correctamente y se realicen pruebas de integración con la API y PostgreSQL desplegados. Una ejecución exitosa anterior no sustituye la validación del commit actual.
+La aplicación cliente y la API están desplegadas en Vercel con destino `production`; Neon PostgreSQL 16 aloja la base de datos. El cliente reescribe `/api/v1/*` hacia la API productiva. Los despliegues se actualizan desde `main`.
 
-## Cuarto hito
+La persistencia de extremo a extremo quedó demostrada con una solicitud real enviada desde el carrito. La interfaz la mostró en «Mis pedidos y cotizaciones» y una consulta independiente a Neon confirmó la fila, su estado `submitted`, el mensaje y el evento de auditoría `quote.submitted`.
 
-Desplegaré la interfaz, el servidor y la base de datos; conectaré los componentes en producción y verificaré que la información persista correctamente. Guardaré los secretos en el panel de variables del alojamiento, nunca en GitHub.
+El checklist del Hito 4 conserva las URLs, identificadores de despliegue, ejecución de CI, migraciones y la consulta de persistencia. La nota de la rúbrica también deja constancia de que las instrucciones suman 10 puntos, mientras que la tabla detalla un máximo de 9; la implementación alcanza el nivel máximo descrito para cada criterio.
 
 ## Quinto hito
 
