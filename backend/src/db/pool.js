@@ -4,7 +4,7 @@ const { Pool } = pg;
 export function normalizeDatabaseUrlForTls(connectionString) {
   const url = new URL(connectionString);
   const sslMode = url.searchParams.get("sslmode");
-  if (["prefer", "require", "verify-ca"].includes(sslMode)) {
+  if (["disable", "allow", "prefer", "require", "verify-ca"].includes(sslMode)) {
     url.searchParams.set("sslmode", "verify-full");
   }
   return url.toString();
