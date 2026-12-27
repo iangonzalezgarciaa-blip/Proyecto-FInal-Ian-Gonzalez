@@ -1,0 +1,72 @@
+name: Smoke Test Producción THAIGAX
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/api/**"
+      - "backend/src/**"
+      - "backend/package.json"
+      - "backend/package-lock.json"
+      - "frontend/vercel.json"
+      - ".github/workflows/smoke-hito-4.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thaigax-production-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Comprobar frontend, API y PostgreSQL online
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Esperar y comprobar API pública
+        shell: bash
+        run: |
+          set -euo pipefail
+          check_health() {
+            local url="$1"
+            local name="$2"
+            local attempt=1
+            local body
+            local status
+            body="$(mktemp)"
+            trap 'rm -f "$body"' RETURN
+            while [ "$attempt" -le 36 ]; do
+              status="$(curl --silent --show-error --location --max-time 20 --output "$body" --write-out '%{http_code}' "$url" || true)"
+              if [ "$status" = "200" ] && grep -Eq '"estado"[[:space:]]*:[[:space:]]*"disponible"' "$body"; then
+                echo "$name: OK (HTTP 200, PostgreSQL disponible)"
+                return 0
+              fi
+              echo "$name: intento $attempt/36, HTTP ${status:-sin respuesta}; esperando despliegue o DB..."
+              sleep 10
+              attempt=$((attempt + 1))
+            done
+            echo "$name: no respondió con estado disponible."
+            cat "$body" || true
+            return 1
+          }
+          check_health "https://thaigax-api.vercel.app/api/v1/health" "API directa"
+          check_health "https://thaigax-hito3-preview.vercel.app/api/v1/health" "API a través del frontend"
+
+      - name: Verificar catálogo público conectado a PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://thaigax-hito3-preview.vercel.app/api/v1/services"
+          for attempt in $(seq 1 12); do
+            status="$(curl --silent --show-error --location --max-time 20 --output /tmp/thaigax-services.json --write-out '%{http_code}' "$url" || true)"
+            if [ "$status" = "200" ] && grep -Eq '"data"[[:space:]]*:' /tmp/thaigax-services.json; then
+              echo "Catálogo: OK (HTTP 200, respuesta JSON de PostgreSQL)"
+              exit 0
+            fi
+            echo "Catálogo: intento $attempt/12, HTTP ${status:-sin respuesta}"
+            sleep 5
+          done
+          cat /tmp/thaigax-services.json || true
+          exit 1
