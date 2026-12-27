@@ -1,4 +1,4 @@
-# THAIGAX API — Hito 3
+# THAIGAX API — Hitos 3 y 4
 
 API REST de THAIGAX construida con Node.js, Express y PostgreSQL mediante el paquete `pg` (sin ORM).
 
@@ -55,6 +55,9 @@ API local: `http://localhost:4000/api/v1`.
 | GET | `/services/:slug` | Detalle público. |
 | PATCH/DELETE | `/services/:id` | Profesional aprobado; solo su propia publicación. |
 | GET/POST/DELETE | `/favorites` | Cuenta autenticada; favoritos propios. |
+| GET | `/quotes` | Cuenta autenticada; historial de cotizaciones propias. |
+| GET | `/quotes/:id` | Cuenta autenticada; detalle limitado a su propietario. |
+| POST | `/quotes` | Cuenta autenticada + CSRF; crea cotización e ítems en una transacción PostgreSQL. También admite solicitud libre con mensaje de al menos 10 caracteres. |
 | GET | `/admin/providers/pending` | Administrador. |
 | PATCH | `/admin/providers/:id/review` | Administrador; decisión auditada. |
 
@@ -89,7 +92,7 @@ npm run lint
 npm test
 ```
 
-La suite contiene 25 pruebas con Node.js Test Runner y Supertest. Comprueba, entre otros escenarios, health check, inicialización CSRF, registro, login, JWT, CORS, autorización, renovación/reutilización de refresh tokens, cierre de sesión, revisión profesional y favoritos entre cuentas.
+La suite contiene 31 pruebas con Node.js Test Runner y Supertest. Comprueba, entre otros escenarios, health check, inicialización CSRF, registro, login, JWT, CORS, autorización, renovación/reutilización de refresh tokens, cierre de sesión, revisión profesional y favoritos entre cuentas.
 
 Las pruebas requieren una base PostgreSQL exclusiva. La suite elimina los usuarios antes de cada prueba; no uses una base con información real.
 
@@ -154,6 +157,17 @@ La verificación tributaria es manual; no hay integración automática al SII, c
 
 La suite incluye escenarios para verificar el estado público del Shop, rechazo de solicitudes sin CSRF, conexión de pagos deshabilitada sin credenciales, aceptación versionada del contrato, bloqueo a vendedores no aprobados, aprobación administrativa con confirmación de verificación tributaria, moderación de producto y aparición en el catálogo solo después de aprobar.
 
+
+## Despliegue productivo — Hito 4
+
+- API: [https://thaigax-api.vercel.app](https://thaigax-api.vercel.app)
+- Health: [https://thaigax-api.vercel.app/api/v1/health](https://thaigax-api.vercel.app/api/v1/health)
+- Cliente: [https://thaigax-hito3-preview.vercel.app](https://thaigax-hito3-preview.vercel.app)
+- PostgreSQL: Neon, PostgreSQL 16, proyecto `thaigax-hito4`, región AWS São Paulo.
+- La base tiene 8 migraciones y 20 tablas públicas. La migración `008_quote_requests.sql` crea `quote_requests` y `quote_request_items`.
+- La API se ejecuta como función Vercel desde `backend/api/index.js`; los despliegues de frontend y backend se disparan desde `main`.
+
+La ruta de cotizaciones se validó con una solicitud real enviada desde el navegador: se confirmó la fila en PostgreSQL, estado `submitted`, mensaje guardado y evento de auditoría. Los planes gratuitos no incluyen SLA; no se ha acreditado un ejercicio de restauración de backups.
 
 ## Contenedor de despliegue
 
