@@ -96,8 +96,28 @@ jobs:
         working-directory: frontend
         run: npm run build
 
-      - name: Validate Render Blueprint and OpenAPI YAML
+      - name: Install temporary OpenAPI parser
+        working-directory: backend
+        run: npm install --no-save --package-lock=false --ignore-scripts yaml@2.8.1
+      - name: Validate Render Blueprint and OpenAPI 3.1
         run: |
-          ruby -e 'require "yaml"; YAML.parse_file("render.yaml"); file = "documentacion/contrato-api.yaml"; keys = File.readlines(file).filter_map { |line| match = /\A  "?([^":]+)"?:\s*\z/.match(line); match && match[1].start_with?("/") ? match[1] : nil }; duplicates = keys.tally.select { |_key, count| count > 1 }.keys; abort "Duplicate OpenAPI paths: #{duplicates.join(", ")}" unless duplicates.empty?; begin; contract = YAML.load_file(file); rescue Psych::SyntaxError => error; abort "Invalid OpenAPI YAML line=#{error.line} column=#{error.column} problem=#{error.problem.inspect}"; end; abort "OpenAPI must declare /quotes and /quotes/{id}" unless contract.fetch("paths").key?("/quotes") && contract.fetch("paths").key?("/quotes/{id}")'
+          ruby -e 'require "yaml"; YAML.parse_file("render.yaml")'
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          import { parseDocument } from "./backend/node_modules/yaml/dist/index.js";
+          const source = readFileSync("documentacion/contrato-api.yaml", "utf8");
+          const document = parseDocument(source, { uniqueKeys: true });
+          if (document.errors.length) {
+            for (const error of document.errors) console.error(error.message);
+            process.exit(1);
+          }
+          const contract = document.toJS();
+          if (contract.openapi !== "3.1.0") throw new Error("OpenAPI version must be 3.1.0");
+          const paths = contract.paths ?? {};
+          if (!paths["/quotes"]?.get || !paths["/quotes"]?.post || !paths["/quotes/{id}"]?.get) {
+            throw new Error("OpenAPI must declare GET/POST /quotes and GET /quotes/{id}");
+          }
+          console.log("OpenAPI 3.1 YAML valid; quote paths and unique mapping keys verified.");
+          NODE
       - name: Build production API container
         run: docker build --pull --file backend/Dockerfile --tag thaigax-api:${{ github.sha }} backend
