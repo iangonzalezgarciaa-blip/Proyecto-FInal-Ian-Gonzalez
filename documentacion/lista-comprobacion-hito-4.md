@@ -1,63 +1,84 @@
 # Lista de comprobación — Hito 4: integración y despliegue
 
-**Alcance oficial:** desplegar cliente, backend y base de datos; integrar el cliente con el backend en producción; probar las funciones y demostrar persistencia real en la base de datos en línea.
+**Fecha de cierre técnico:** 27 de diciembre de 2026  
+**Repositorio:** `iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez`  
+**Rama activa:** `main` (única rama existente al verificar).
 
-**Pauta académica:** las instrucciones declaran 2 + 2 + 2 + 4 = 10 puntos. La tabla de evaluación muestra un máximo de 3 puntos para integración, por lo que sus máximos suman 9. Se conserva la discrepancia literal de la pauta; no se inventa el punto faltante.
+## Criterios oficiales
 
-## Estado de entrega — 27 de diciembre de 2026
+Las instrucciones asignan 2 puntos al cliente, 2 al backend, 2 a la base de datos y 4 a la integración: 10 puntos declarados. La tabla de evaluación muestra, respectivamente, máximos de 2, 2, 2 y 3 puntos. La diferencia se conserva y se explica en `rubrica-oficial-hito-4.md`; no se inventa el punto que no está distribuido en la tabla.
 
-| Criterio | Evidencia comprobada | Estado |
+| Criterio | Evidencia objetiva | Estado |
 |---|---|---|
-| Cliente desplegado | Vercel, HTTPS, recursos estáticos y SPA; URL pública estable. | [x] |
-| Backend desplegado | Express en Vercel, HTTPS y rutas /api/v1. | [x] |
-| Base de datos desplegada | Neon PostgreSQL 16, región São Paulo; 8 migraciones y 20 tablas. | [x] |
-| Integración cliente → backend | Proxy same-origin /api/v1 desde el cliente a la API; health y catálogo responden desde el dominio del frontend. | [x] |
-| CORS, cookies y CSRF | Origen productivo explícito; smoke test verificó cookie CSRF y logout por el proxy. | [x] |
-| Persistencia de cuenta | Cuenta real activa; perfil cliente y tres sesiones activas comprobadas en Neon. | [x] |
-| Persistencia de perfil profesional | Solicitud del usuario guardada en Neon, estado pending. | [x] |
-| Persistencia de favoritos | Rutas autenticadas y tabla favorites cubiertas por pruebas de integración. | [x] |
-| Persistencia de cotizaciones | API autenticada, migración 008, ítems con snapshots, historial por propietario y pruebas PostgreSQL en CI. | [x] |
-| Envío manual de una cotización desde la sesión existente | Requiere que el usuario pulse «Enviar solicitud de cotización» con su carrito actual para acreditar la persistencia de esa cotización concreta. | [ ] |
+| Deploy de la aplicación cliente (2) | Frontend HTTPS público en Vercel, deployment `READY`, destino `production`, servido desde `main`. | [x] Nivel máximo |
+| Deploy de la aplicación backend (2) | API HTTPS pública en Vercel, deployment `READY`, destino `production`; health check consulta PostgreSQL. | [x] Nivel máximo |
+| Deploy de la base de datos (2) | Neon PostgreSQL 16 online; 8 migraciones aplicadas y 20 tablas públicas. | [x] Nivel máximo |
+| Integración cliente-backend (máximo 3 en la tabla; 4 en instrucciones) | Proxy del cliente a API productiva; autenticación, cookies/CSRF, rutas protegidas; solicitud real persistida en Neon y recuperada en el historial. | [x] Nivel máximo descrito |
 
-## Direcciones de entrega
+## URLs de entrega
 
-- Frontend: https://thaigax-hito3-preview.vercel.app
-- Backend: https://thaigax-api.vercel.app
-- Health API: https://thaigax-api.vercel.app/api/v1/health
-- Health a través del proxy del frontend: https://thaigax-hito3-preview.vercel.app/api/v1/health
-- Repositorio: iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez, rama main.
-- Último commit de main al actualizar esta lista: 3b9458adca15dbc85bf0163fbb59d112fe3b715e.
-- Base: Neon PostgreSQL 16, proyecto quiet-sun-93273569, rama br-autumn-cake-b6flyzji, DB thaigax.
+- **Aplicación cliente:** https://thaigax-hito3-preview.vercel.app
+- **Backend:** https://thaigax-api.vercel.app
+- **Health API directa:** https://thaigax-api.vercel.app/api/v1/health
+- **Health API a través del cliente:** https://thaigax-hito3-preview.vercel.app/api/v1/health
+- **Repositorio:** https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/tree/main
 
-## Evidencias automatizadas
+El proyecto Vercel del frontend conserva el nombre histórico `thaigax-hito3-preview`, pero el deployment verificado tiene destino `production`; no debe confundirse el nombre del proyecto con el ambiente efectivo.
 
-- Backend CI: ejecución 52091077146, commit 8bea4632e44c0a87563dd34a7b25c64b8bb9e034 — success. Incluye instalación, audit, lint, migraciones PostgreSQL, 31 tests API, build frontend, validación YAML y build Docker.
-- Smoke de producción: ejecución 52091081571, commit 3b9458adca15dbc85bf0163fbb59d112fe3b715e — success. Comprueba API directa, proxy, CSRF/cookie/logout, ruta protegida de cotizaciones y catálogo.
-- Frontend CI: ejecución 52090928684, commit 0321f3a1ce81aaeb622d17187e40dc2b42da865e — success.
-- Verificación online: GET /api/v1/health directo y a través del proxy respondieron HTTP 200 con estado disponible.
-- Verificación de seguridad de la nueva ruta: GET /api/v1/quotes sin sesión respondió HTTP 401 NO_AUTENTICADO.
-- Neon: 8 migraciones; tablas quote_requests y quote_request_items creadas. La cuenta existente continúa activa, con tres sesiones activas y el perfil profesional pending.
-- Al momento de esta verificación, quote_requests y quote_request_items tienen cero filas. No se inventó una solicitud en nombre del usuario.
+## Despliegues comprobados
 
-## Funcionalidades de persistencia
+Los dos proyectos tienen deployment `READY` desde el commit de código `5770fa0e1ea99cf06bd2da229e598e9e83900d8e`:
 
-- Registro, autenticación, refresh token y cierre de sesión.
-- Perfil profesional y revisión administrativa.
-- Catálogo desde PostgreSQL y publicación profesional mediante API.
-- Favoritos de usuarios autenticados.
-- Solicitudes de cotización: creación transaccional, mensaje, ítems, snapshots históricos, estado, auditoría e historial limitado al usuario propietario.
-- Los ítems que llegan del carrito local antiguo conservan su título como snapshot, aunque su ID de servicio no exista como UUID publicado. Los UUID se validan contra el catálogo publicado.
-- Las solicitudes no generan cobros ni habilitan pagos reales.
+- Frontend: `dpl_J6GERSZvwfn6x6efLmMJdkuDbtVj`, producción.
+- API: `dpl_3GEUvqKfzbdiePvgmfves1ygxzy8`, producción.
+- Los dos checks de Vercel del commit aparecen como `success`.
 
-## Límites y exclusiones
+## Prueba real cliente → API → PostgreSQL
 
-- Frontend, API y DB operan en planes gratuitos; no hay SLA comercial ni garantía de disponibilidad.
-- No se ha acreditado una restauración de backup. Revisar límites y opciones vigentes del plan Neon antes de cualquier operación comercial.
-- Los servicios de ejemplo permanecen en borrador para no presentarlos como ofertas reales. El catálogo público estará vacío hasta que un perfil profesional aprobado publique servicios reales.
-- Google OAuth no está configurado; el acceso habilitado es correo y contraseña.
-- El marketplace, Mercado Pago y el checkout siguen desactivados hasta revisión legal, tributaria y técnica independiente.
-- La recuperación de acceso por correo todavía no está implementada.
+El usuario envió la solicitud desde el carrito y luego abrió «Mis pedidos y cotizaciones». La pantalla mostró «Recibida», el mensaje «quiero una web» y la fecha 27-12-2026 a las 7:21:50 a. m. (hora de Chile).
 
-## Criterio de cierre
+La consulta de solo lectura ejecutada directamente en Neon confirmó:
 
-La infraestructura, el despliegue y la integración cliente → backend → PostgreSQL están operativos y aprobados por CI y smoke test. Para completar la evidencia de punta a punta de la cotización que conserva el navegador, falta enviar esa solicitud desde la sesión del usuario y verificar su nueva fila en Neon. No marcar esa última prueba manual como completada antes de ver la fila persistida.
+| Campo | Resultado |
+|---|---|
+| ID mostrado en interfaz | `D968B22D` |
+| UUID en PostgreSQL | `d968b22d-09c6-4777-bfb7-56cd69396397` |
+| Estado interno | `submitted` |
+| Mensaje | `quiero una web` |
+| Creación | `2026-12-27 10:21:50.564 UTC` |
+| Ítems de servicio | 0 (solicitud personalizada sin servicios seleccionados) |
+| Evento de auditoría `quote.submitted` | 1 |
+| Migraciones aplicadas | 8 |
+| Tablas públicas | 20 |
+
+Esta comprobación no utiliza una fila de demostración ni datos introducidos manualmente: corresponde a la solicitud real enviada por el usuario a través de la interfaz en producción.
+
+## Persistencia y seguridad implementadas
+
+- Creación de cotizaciones autenticadas; lista y detalle limitados al propietario.
+- Creación transaccional de solicitud, ítems y evento de auditoría.
+- Validación de UUID de servicios publicados; snapshot histórico del nombre y detalles del servicio.
+- Solicitud libre sin ítems admitida con mensaje de al menos 10 caracteres.
+- Protección CSRF para operaciones de escritura y sesión autenticada.
+- Pruebas automatizadas de cotización: requiere autenticación, rechaza CSRF inválido, persiste mensaje e ítems, aísla cuentas y evita acceso cruzado a detalles.
+- Catálogo público responde desde la API conectada a PostgreSQL.
+
+## CI y smoke tests
+
+- Backend CI: ejecución **52092659586**, commit `5770fa0e1ea99cf06bd2da229e598e9e83900d8e`, resultado `success`. La suite del backend tiene 31 pruebas; el workflow incluye instalación limpia, audit, lint, migraciones PostgreSQL, API tests, build frontend, validación YAML y Docker build.
+- Frontend CI: ejecución **52092654566**, resultado `success` para el código de frontend anterior al último ajuste de validación del mensaje; el deployment de frontend del commit `5770fa0` terminó `READY`.
+- Smoke test producción: ejecución **52092642439**, resultado `success`. Verifica API directa y por proxy, CORS, cookie y flujo CSRF/logout, ruta de cotizaciones protegida y catálogo. Se ejecutó antes del último cambio de texto de validación del formulario; la posterior prueba real desde la interfaz y consulta Neon confirmó el flujo de cotización nuevo.
+- Acciones: https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions
+
+## Límites conocidos, documentados y fuera de los criterios de despliegue
+
+- Vercel y Neon están en planes gratuitos; no se declara SLA comercial.
+- No se ha realizado un ejercicio documentado de restauración de backup.
+- No hay monitoreo externo ni pentest/certificación de seguridad declarados.
+- Google OAuth y recuperación de contraseña por correo requieren configuración/desarrollo adicional.
+- Mercado Pago, checkout y operaciones del marketplace permanecen deshabilitados hasta revisión legal, tributaria y técnica independiente.
+- Servicios de demostración permanecen en borrador para no publicar ofertas ficticias.
+
+## Dictamen técnico
+
+Los cuatro criterios oficiales alcanzan el nivel máximo descrito por la pauta: frontend desplegado, backend desplegado, base de datos online e integración productiva con persistencia demostrada. La calificación final depende de la persona evaluadora. Como la tabla oficial solo distribuye 9 puntos aunque las instrucciones declaran 10, se recomienda pedir a Desafío Latam que confirme cómo asignará el punto de diferencia.
