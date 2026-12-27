@@ -8,6 +8,9 @@ on:
       - "render.yaml"
       - "documentacion/lista-comprobacion-hito-4.md"
       - "documentacion/rubrica-oficial-hito-4.md"
+      - "documentacion/05-modelo-de-datos.md"
+      - "documentacion/06-contrato-api.md"
+      - "documentacion/contrato-api.yaml"
       - ".github/workflows/validar-backend.yml"
   pull_request:
     branches: [main]
@@ -16,6 +19,9 @@ on:
       - "render.yaml"
       - "documentacion/lista-comprobacion-hito-4.md"
       - "documentacion/rubrica-oficial-hito-4.md"
+      - "documentacion/05-modelo-de-datos.md"
+      - "documentacion/06-contrato-api.md"
+      - "documentacion/contrato-api.yaml"
       - ".github/workflows/validar-backend.yml"
   workflow_dispatch:
 
@@ -90,7 +96,7 @@ jobs:
         working-directory: frontend
         run: npm run build
 
-      - name: Validate Render Blueprint YAML
-        run: ruby -e "require 'yaml'; YAML.parse_file('render.yaml')"
+      - name: Validate Render Blueprint and OpenAPI YAML
+        run: ruby -e "require 'yaml'; YAML.parse_file('render.yaml'); contract = YAML.load_file('documentacion/contrato-api.yaml'); abort 'OpenAPI must declare /quotes and /quotes/{id}' unless contract.fetch('paths').key?('/quotes') && contract.fetch('paths').key?('/quotes/{id}')"
       - name: Build production API container
         run: docker build --pull --file backend/Dockerfile --tag thaigax-api:${{ github.sha }} backend
