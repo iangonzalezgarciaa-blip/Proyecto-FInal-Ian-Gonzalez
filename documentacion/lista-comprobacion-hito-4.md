@@ -27,11 +27,11 @@ El proyecto Vercel del frontend conserva el nombre histórico `thaigax-hito3-pre
 
 ## Despliegues comprobados
 
-Los dos proyectos tienen deployment `READY` desde el commit de código `5770fa0e1ea99cf06bd2da229e598e9e83900d8e`:
+Los dos proyectos tienen deployment `READY` desde el commit de documentación `29cd24821afccbad11111e1bcab9c8019f3d1968`:
 
-- Frontend: `dpl_J6GERSZvwfn6x6efLmMJdkuDbtVj`, producción.
-- API: `dpl_3GEUvqKfzbdiePvgmfves1ygxzy8`, producción.
-- Los dos checks de Vercel del commit aparecen como `success`.
+- Frontend: `dpl_D5HAZc4iyEtL678pzJYq5GJ1mrKe`, producción.
+- API: `dpl_2H1QVQB8LTc7Wbe1eXEt8VSx9otJ`, producción.
+- Los dos checks de Vercel de ese commit aparecen como `success`.
 
 ## Prueba real cliente → API → PostgreSQL
 
@@ -65,9 +65,9 @@ Esta comprobación no utiliza una fila de demostración ni datos introducidos ma
 
 ## CI y smoke tests
 
-- Backend CI: ejecución **52092659586**, commit `5770fa0e1ea99cf06bd2da229e598e9e83900d8e`, resultado `success`. La suite del backend tiene 35 pruebas; el workflow incluye instalación limpia, audit, lint, migraciones PostgreSQL, API tests, build frontend, validación YAML y Docker build.
-- Frontend CI: ejecución **52092654566**, resultado `success` para el código de frontend anterior al último ajuste de validación del mensaje; el deployment de frontend del commit `5770fa0` terminó `READY`.
-- Smoke test producción: ejecución **52092642439**, resultado `success`. Verifica API directa y por proxy, CORS, cookie y flujo CSRF/logout, ruta de cotizaciones protegida y catálogo. Se ejecutó antes del último cambio de texto de validación del formulario; la posterior prueba real desde la interfaz y consulta Neon confirmó el flujo de cotización nuevo.
+- CI integral Hito 4: ejecución **52098692661** (run #92), commit `29cd24821afccbad11111e1bcab9c8019f3d1968`, resultado `success`. Se completaron instalación limpia, auditoría de dependencias backend y frontend, lint, migraciones PostgreSQL, **35 pruebas automatizadas de backend**, compilación frontend, validación OpenAPI 3.1 con claves únicas y construcción de la imagen Docker de la API.
+- Smoke test producción: ejecución **52097276730** (run #9), commit `63f4c9096f71cbf17b47cfdfd421ea4345a0578d`, resultado `success`. Verificó API directa y mediante proxy, CORS, cookie CSRF, cierre de sesión sin sesión, protección de `/quotes` y catálogo público conectado a PostgreSQL. La solicitud real posterior demuestra además creación, consulta del historial y persistencia de datos desde una cuenta autenticada.
+- Los checks de Vercel de ambos proyectos sobre el commit actual de `main` también finalizaron en `success`, con los dos deployments `READY` en producción.
 - Acciones: https://github.com/iangonzalezgarciaa-blip/Proyecto-FInal-Ian-Gonzalez/actions
 
 ## Límites conocidos, documentados y fuera de los criterios de despliegue
