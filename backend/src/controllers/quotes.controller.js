@@ -10,11 +10,11 @@ const quoteSchema = z.object({
   items: z.array(quoteItemSchema).max(20).default([]),
   message: z.string().trim().max(4000).default(""),
 }).strict().superRefine((input, context) => {
-  if (!input.items.length && input.message.length < 20) {
+  if (!input.items.length && input.message.length < 10) {
     context.addIssue({
       code: "custom",
       path: ["message"],
-      message: "Describe tu necesidad en al menos 20 caracteres si no seleccionaste servicios.",
+      message: "Describe tu necesidad en al menos 10 caracteres si no seleccionaste servicios.",
     });
   }
 });
